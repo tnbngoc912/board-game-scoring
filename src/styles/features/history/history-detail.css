@@ -329,37 +329,3 @@
   font-size: 14px;
   line-height: 15px;
 }
-
-@media (min-width: 768px) {
-  .history-detail-overlay {
-    max-width: min(860px, 94vw);
-    box-shadow: 0 0 32px rgba(74, 52, 34, 0.12);
-    border-left: 1px solid rgba(147, 101, 63, 0.14);
-    border-right: 1px solid rgba(147, 101, 63, 0.14);
-  }
-
-  .detail-action-menu {
-    max-width: min(860px, 94vw);
-  }
-
-  .match-summary-strip {
-    padding: 16px 24px;
-  }
-
-  .history-detail-note,
-  .history-memory-section {
-    margin: 20px 24px 0;
-  }
-
-  .history-memory-grid {
-    grid-template-columns: repeat(3, minmax(0, 180px));
-    gap: 16px;
-  }
-}
-
-@media (min-width: 1024px) {
-  .history-detail-overlay,
-  .detail-action-menu {
-    max-width: 860px;
-  }
-}

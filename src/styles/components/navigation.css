@@ -251,33 +251,3 @@
 .ios-install-prompt-btn-dismiss:active {
   background-color: var(--color-brand-100);
 }
-
-@media (min-width: 768px) {
-  .bottom-nav {
-    left: 50%;
-    transform: translateX(-50%);
-    width: min(600px, 100vw);
-    border-left: 1px solid rgba(147, 101, 63, 0.14);
-    border-right: 1px solid rgba(147, 101, 63, 0.14);
-  }
-
-  .app-shell.screen-setup .bottom-nav,
-  .app-shell.screen-history .bottom-nav,
-  .app-shell.screen-achievements .bottom-nav,
-  .app-shell.screen-account .bottom-nav {
-    left: 50%;
-    transform: translateX(-50%);
-    width: min(960px, 96vw);
-    border-left: 1px solid rgba(147, 101, 63, 0.14);
-    border-right: 1px solid rgba(147, 101, 63, 0.14);
-  }
-}
-
-@media (min-width: 1024px) {
-  .app-shell.screen-setup .bottom-nav,
-  .app-shell.screen-history .bottom-nav,
-  .app-shell.screen-achievements .bottom-nav,
-  .app-shell.screen-account .bottom-nav {
-    width: min(1080px, 96vw);
-  }
-}
