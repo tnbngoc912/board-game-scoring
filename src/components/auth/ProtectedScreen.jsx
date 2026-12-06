@@ -3,6 +3,7 @@ import { useRouter, usePathname } from 'next/navigation'
 import { useShallow } from 'zustand/react/shallow'
 import { useAuthStore } from '../../store/authStore'
 import { useGroupStore } from '../../store/groupStore'
+import { getActiveGroupId } from '../../api/backendService'
 import { LoadingState } from '../ui/LoadingState'
 import { GroupOnboardingView } from '../group/GroupOnboardingView'
 import { Toast } from '../Toast'
@@ -52,9 +53,13 @@ export function ProtectedScreen({ children }) {
     fetchMyGroups().catch(() => {})
   }, [isAuthLoading, token, user, router, pathname, fetchMyGroups])
 
+  const hasStoredActiveGroup = Boolean(getActiveGroupId())
+
   if (isAuthLoading) return <LoadingState label="Đang tải..." />
   if (!token || !user) return <LoadingState label="Đang chuyển hướng..." />
-  if (!hasLoadedGroups && isLoadingGroups) return <LoadingState label="Đang tải nhóm..." />
+  if (!hasLoadedGroups && isLoadingGroups && !hasStoredActiveGroup) {
+    return <LoadingState label="Đang tải nhóm..." />
+  }
 
   const activeGroups = (groups || []).filter((g) => (g.my_status || 'ACTIVE') === 'ACTIVE')
 

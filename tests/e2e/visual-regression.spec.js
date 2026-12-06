@@ -8,6 +8,9 @@ async function waitForStableUi(page) {
 
 test.describe('Visual Regression & Layout Guard (Mobile 390x844)', () => {
   test('Login screen khớp UI chuẩn', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.sessionStorage.setItem('bg_splash_shown', 'true')
+    })
     await page.goto('/login')
     await expect(page.locator('form')).toBeVisible()
     await waitForStableUi(page)
