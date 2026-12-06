@@ -998,6 +998,8 @@ export function HistoryScreen({ onNewGame, onShowSetup, toast }) {
                   fallbackText={entry.gameName?.slice(0, 2).toUpperCase() || 'BG'}
                   background={`linear-gradient(135deg, ${startColor}, ${endColor})`}
                   className="game-card--history"
+                  priority={index < 2}
+                  lazy={index >= 6}
                   role="button"
                   tabIndex={0}
                   onClick={() => openMatchDetail(entry)}

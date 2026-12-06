@@ -47,6 +47,11 @@
   padding: var(--space-3) var(--space-4) calc(72px + env(safe-area-inset-bottom, 0px));
 }
 
+.home-game-list > .game-card:nth-child(n + 8) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 96px;
+}
+
 .home-notification-banner {
   box-sizing: border-box;
   display: flex;

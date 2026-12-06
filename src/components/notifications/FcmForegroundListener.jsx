@@ -1,17 +1,23 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import {
-  hasEnabledFcmNotifications,
-  listenForegroundNotifications,
-  showFcmNotification,
-} from '../../api/firebaseNotifications'
+
+const FCM_ENABLED_KEY = 'scorekeeper_fcm_enabled'
+
+function isFcmEnabledLocally() {
+  if (typeof window === 'undefined') return false
+  try {
+    return window.localStorage.getItem(FCM_ENABLED_KEY) === 'true'
+  } catch {
+    return false
+  }
+}
 
 export function FcmForegroundListener() {
   const [isEnabled, setIsEnabled] = useState(false)
 
   useEffect(() => {
-    setIsEnabled(hasEnabledFcmNotifications())
+    setIsEnabled(isFcmEnabledLocally())
 
     function handleEnabled() {
       setIsEnabled(true)
@@ -34,7 +40,11 @@ export function FcmForegroundListener() {
 
     let unsubscribe = null
     let isMounted = true
-    listenForegroundNotifications(showFcmNotification)
+
+    import('../../api/firebaseNotifications')
+      .then(({ listenForegroundNotifications, showFcmNotification }) =>
+        listenForegroundNotifications(showFcmNotification)
+      )
       .then((nextUnsubscribe) => {
         if (!isMounted) {
           nextUnsubscribe?.()

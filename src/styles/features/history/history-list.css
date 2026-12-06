@@ -21,6 +21,11 @@
   gap: var(--space-3);
 }
 
+.history-list > .game-card:nth-child(n + 8) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 96px;
+}
+
 .history-winner-line {
   color: var(--color-subtext);
   font-size: 14px;
