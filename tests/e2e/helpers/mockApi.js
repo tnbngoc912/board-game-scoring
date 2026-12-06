@@ -330,6 +330,101 @@ export async function setupAuthenticatedSession(page) {
         },
       })
     }
+    if (path.endsWith('/matches/m-1/comments')) {
+      return route.fulfill({
+        json: {
+          success: true,
+          data: [
+            {
+              _id: 'cmt-1',
+              content: 'Ván này căng quá!',
+              created_at: '2026-12-06T02:00:00.000Z',
+              user_id: { _id: 'u-lam', name: 'Lâm', avatar_url: SVG_AVATAR },
+            },
+          ],
+        },
+      })
+    }
+    if (path.endsWith('/matches/m-1')) {
+      return route.fulfill({
+        json: {
+          success: true,
+          data: {
+            ...MOCK_MATCHES[0],
+            board_game: MOCK_BOARD_GAMES[0],
+            score_columns: MOCK_BOARD_GAMES[0].score_columns,
+            image_attachments: [],
+            players: [
+              {
+                user_id: MOCK_USER_ID,
+                name: 'Luân',
+                avatar_url: SVG_AVATAR,
+                total_score: 14,
+                rank: 1,
+                is_winner: true,
+                scores: { 'col-1': 14 },
+              },
+              {
+                user_id: 'u-lam',
+                name: 'Lâm',
+                avatar_url: SVG_AVATAR,
+                total_score: 11,
+                rank: 2,
+                is_winner: false,
+                scores: { 'col-1': 11 },
+              },
+              {
+                user_id: 'u-ngoc',
+                name: 'Ngọc',
+                avatar_url: SVG_AVATAR,
+                total_score: 9,
+                rank: 3,
+                is_winner: false,
+                scores: { 'col-1': 9 },
+              },
+            ],
+          },
+        },
+      })
+    }
+    if (path.includes('/board-games/') && path.endsWith('/overview')) {
+      return route.fulfill({
+        json: {
+          success: true,
+          data: {
+            ...MOCK_BOARD_GAMES[0],
+            highest_score: 14,
+            highest_score_player: { user_id: MOCK_USER_ID, name: 'Luân', score: 14, avatar_url: SVG_AVATAR },
+            leaderboard: [
+              { user_id: MOCK_USER_ID, name: 'Luân', avatar_url: SVG_AVATAR, win_count: 9, wins: 9, rank: 1 },
+              { user_id: 'u-lam', name: 'Lâm', avatar_url: SVG_AVATAR, win_count: 6, wins: 6, rank: 2 },
+              { user_id: 'u-ngoc', name: 'Ngọc', avatar_url: SVG_AVATAR, win_count: 4, wins: 4, rank: 3 },
+            ],
+            user_record: {
+              highest_score: 14,
+              highest_score_match_id: 'm-1',
+              rank: 1,
+              wins: 9,
+              last_places: 2,
+            },
+          },
+        },
+      })
+    }
+    if (path.includes('/board-games/') && path.endsWith('/my-record')) {
+      return route.fulfill({
+        json: {
+          success: true,
+          data: {
+            highest_score: 14,
+            highest_score_match_id: 'm-1',
+            rank: 1,
+            wins: 9,
+            last_places: 2,
+          },
+        },
+      })
+    }
     if (path.endsWith('/users')) {
       return route.fulfill({
         json: {

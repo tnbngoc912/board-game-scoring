@@ -87,4 +87,45 @@ test.describe('Visual Regression & Layout Guard (Mobile 390x844)', () => {
 
     await expect(page).toHaveScreenshot('account-mobile.png')
   })
+
+  test('Forgot Password screen khớp UI chuẩn', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.sessionStorage.setItem('bg_splash_shown', 'true')
+    })
+    await page.goto('/forgot-password')
+    await expect(page.locator('form')).toBeVisible()
+    await waitForStableUi(page)
+
+    await expect(page).toHaveScreenshot('forgot-password-mobile.png')
+  })
+
+  test('Change Password screen khớp UI chuẩn', async ({ page }) => {
+    await setupAuthenticatedSession(page)
+    await page.goto('/change-password')
+    await expect(page.locator('form')).toBeVisible()
+    await waitForStableUi(page)
+
+    await expect(page).toHaveScreenshot('change-password-mobile.png')
+  })
+
+  test('History Detail screen (/history/[id]) khớp UI chuẩn', async ({ page }) => {
+    await setupAuthenticatedSession(page)
+    await page.goto('/history/m-1')
+    await expect(page.getByText('Dune: Imperium – Uprising').first()).toBeVisible()
+    await waitForStableUi(page)
+
+    await expect(page).toHaveScreenshot('history-detail-mobile.png')
+  })
+
+  test('Game Overview screen (/game) khớp UI chuẩn', async ({ page }) => {
+    await setupAuthenticatedSession(page)
+    await page.goto('/')
+    await expect(page.getByText('Dune: Imperium – Uprising')).toBeVisible()
+    await page.getByText('Dune: Imperium – Uprising').click()
+    await expect(page).toHaveURL(/\/game/)
+    await expect(page.getByText('Dune: Imperium – Uprising')).toBeVisible()
+    await waitForStableUi(page)
+
+    await expect(page).toHaveScreenshot('game-overview-mobile.png')
+  })
 })

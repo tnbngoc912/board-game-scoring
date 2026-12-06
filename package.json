@@ -11,7 +11,8 @@
     "test:watch": "vitest",
     "test:ui": "playwright test",
     "test:ui:update": "playwright test --update-snapshots",
-    "test:all": "npm run test && npm run test:ui"
+    "test:perf": "npm run build && playwright test -c playwright.perf.config.mjs",
+    "test:all": "npm run test && npm run test:ui && npm run test:perf"
   },
   "dependencies": {
     "clsx": "^2.1.1",
