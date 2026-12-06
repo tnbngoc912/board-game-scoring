@@ -87,6 +87,17 @@ body > div:first-child {
     border-right: 1px solid rgba(147, 101, 63, 0.14);
   }
 
+  .app-shell.screen-setup,
+  .app-shell.screen-history,
+  .app-shell.screen-achievements,
+  .app-shell.screen-account {
+    max-width: min(960px, 96vw);
+  }
+
+  .app-shell.screen-setup:has(.login-screen) {
+    max-width: 600px;
+  }
+
   .app-shell.screen-game,
   .app-shell.screen-history:has(.history-detail-screen),
   .app-shell.screen-history:has(.history-detail-overlay) {
@@ -95,6 +106,17 @@ body > div:first-child {
 }
 
 @media (min-width: 1024px) {
+  .app-shell.screen-setup,
+  .app-shell.screen-history,
+  .app-shell.screen-achievements,
+  .app-shell.screen-account {
+    max-width: min(1080px, 96vw);
+  }
+
+  .app-shell.screen-setup:has(.login-screen) {
+    max-width: 600px;
+  }
+
   .app-shell.screen-game,
   .app-shell.screen-history:has(.history-detail-screen),
   .app-shell.screen-history:has(.history-detail-overlay) {
