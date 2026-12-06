@@ -125,26 +125,45 @@ test.describe('Responsive Layout Guard & Visual Baseline (Desktop 1280x800)', ()
       }
 
       if (route.path === '/') {
-        const navMetrics = await page.evaluate(() => {
+        const homeMetrics = await page.evaluate(() => {
           const shell = document.querySelector('.app-shell')
           const nav = document.querySelector('.bottom-nav')
-          if (!shell || !nav) return null
+          const list = document.querySelector('.home-game-list')
+          const cards = Array.from(document.querySelectorAll('.home-game-list > .game-card'))
+          if (!shell || !nav || !list || cards.length < 2) return null
           const shellRect = shell.getBoundingClientRect()
           const navRect = nav.getBoundingClientRect()
+          const computedColumns = window
+            .getComputedStyle(list)
+            .gridTemplateColumns.split(' ')
+            .filter(Boolean).length
+          const firstRect = cards[0].getBoundingClientRect()
+          const secondRect = cards[1].getBoundingClientRect()
           return {
             shellLeft: shellRect.left,
             shellRight: shellRect.right,
+            shellWidth: shellRect.width,
             shellCenter: shellRect.left + shellRect.width / 2,
             navLeft: navRect.left,
             navRight: navRect.right,
+            navWidth: navRect.width,
             navCenter: navRect.left + navRect.width / 2,
+            computedColumns,
+            firstTop: Math.round(firstRect.top),
+            secondTop: Math.round(secondRect.top),
+            firstRight: Math.round(firstRect.right),
+            secondLeft: Math.round(secondRect.left),
           }
         })
 
-        expect(navMetrics).not.toBeNull()
-        expect(navMetrics.navLeft).toBeGreaterThanOrEqual(navMetrics.shellLeft - 1)
-        expect(navMetrics.navRight).toBeLessThanOrEqual(navMetrics.shellRight + 1)
-        expect(Math.abs(navMetrics.navCenter - navMetrics.shellCenter)).toBeLessThanOrEqual(2)
+        expect(homeMetrics).not.toBeNull()
+        expect(homeMetrics.computedColumns).toBeGreaterThanOrEqual(2)
+        expect(Math.abs(homeMetrics.firstTop - homeMetrics.secondTop)).toBeLessThanOrEqual(2)
+        expect(homeMetrics.secondLeft).toBeGreaterThanOrEqual(homeMetrics.firstRight - 1)
+        expect(homeMetrics.navLeft).toBeGreaterThanOrEqual(homeMetrics.shellLeft - 1)
+        expect(homeMetrics.navRight).toBeLessThanOrEqual(homeMetrics.shellRight + 1)
+        expect(Math.abs(homeMetrics.navWidth - homeMetrics.shellWidth)).toBeLessThanOrEqual(2)
+        expect(Math.abs(homeMetrics.navCenter - homeMetrics.shellCenter)).toBeLessThanOrEqual(2)
 
         await expect(page).toHaveScreenshot('home-desktop.png')
       }

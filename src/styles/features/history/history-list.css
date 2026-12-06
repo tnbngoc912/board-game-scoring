@@ -89,3 +89,24 @@
 .history-clear-btn {
   margin: 0;
 }
+
+@media (min-width: 768px) {
+  .history-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .history-list > .game-card {
+    height: 100%;
+    min-width: 0;
+  }
+
+  .history-list > .history-scroll-sentinel,
+  .history-list > .custom-empty-state-container,
+  .history-list > .empty-state {
+    grid-column: 1 / -1;
+  }
+}
+
