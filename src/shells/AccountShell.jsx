@@ -17,7 +17,8 @@ import { Header } from '../components/Header'
 import { PullToRefresh } from '../components/ui/PullToRefresh'
 import { Icon } from '../components/ui/Icon'
 import { useIsStandalone } from '../hooks/useIsStandalone'
-import { disableFcmNotifications, enableFcmNotifications, hasEnabledFcmNotifications } from '../api/firebaseNotifications'
+
+const FCM_ENABLED_KEY = 'scorekeeper_fcm_enabled'
 
 export function AccountShell() {
   const router = useRouter()
@@ -74,7 +75,11 @@ export function AccountShell() {
   }, [refreshMemberData])
 
   useEffect(() => {
-    setIsPushEnabled(hasEnabledFcmNotifications())
+    try {
+      setIsPushEnabled(window.localStorage.getItem(FCM_ENABLED_KEY) === 'true')
+    } catch {
+      setIsPushEnabled(false)
+    }
   }, [])
 
   useEffect(() => {
@@ -92,10 +97,12 @@ export function AccountShell() {
     setIsUpdatingPush(true)
     try {
       if (isPushEnabled) {
+        const { disableFcmNotifications } = await import('../api/firebaseNotifications')
         await disableFcmNotifications()
         setIsPushEnabled(false)
         showToast('Đã tắt thông báo')
       } else {
+        const { enableFcmNotifications } = await import('../api/firebaseNotifications')
         await enableFcmNotifications()
         setIsPushEnabled(true)
         showToast('Đã bật thông báo')

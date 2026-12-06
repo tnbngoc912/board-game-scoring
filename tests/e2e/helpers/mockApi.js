@@ -248,13 +248,14 @@ export const MOCK_MATCHES = [
 export async function setupAuthenticatedSession(page) {
   await page.addInitScript(
     ({ token, groupId, user }) => {
+      window.sessionStorage.setItem('bg_splash_shown', 'true')
       window.localStorage.setItem('scorekeeper_auth_token', token)
       window.localStorage.setItem('active_group_id', groupId)
       window.localStorage.setItem(
         'scorekeeper-auth',
         JSON.stringify({ state: { token, user }, version: 0 })
       )
-      window.localStorage.setItem('bgscore_notification_prompt_dismissed', 'true')
+      window.localStorage.setItem('scorekeeper_fcm_prompt_dismissed', String(Date.now() + 86400000))
       window.localStorage.setItem('ios_install_prompt_dismissed', 'true')
     },
     { token: 'mock-jwt-token-for-visual-test', groupId: MOCK_GROUP_ID, user: MOCK_USER }
