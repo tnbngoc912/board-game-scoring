@@ -3,37 +3,33 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import { Icon } from '../ui/Icon'
 import { Button } from '../ui/Button'
-import { enableFcmNotifications, hasEnabledFcmNotifications } from '../../api/firebaseNotifications'
 
 const NOTIFICATION_PROMPT_DISMISSED_KEY = 'scorekeeper_fcm_prompt_dismissed'
+const FCM_ENABLED_KEY = 'scorekeeper_fcm_enabled'
 const NOTIFICATION_PROMPT_SNOOZE_MS = 7 * 24 * 60 * 60 * 1000
+const ALLOWED_STEPS = ['games', 'history-detail']
+
+function shouldShowNotificationPrompt(activeStep) {
+  if (typeof window === 'undefined') return false
+  if (!ALLOWED_STEPS.includes(activeStep)) return false
+  try {
+    if (window.localStorage.getItem(FCM_ENABLED_KEY) === 'true') return false
+    if (activeStep === 'games') {
+      const dismissedUntil = Number(window.localStorage.getItem(NOTIFICATION_PROMPT_DISMISSED_KEY)) || 0
+      return Date.now() > dismissedUntil
+    }
+    return true
+  } catch {
+    return false
+  }
+}
 
 export function NotificationPrompt({ toast, activeStep }) {
-  const [isVisible, setIsVisible] = useState(false)
+  const [isVisible, setIsVisible] = useState(() => shouldShowNotificationPrompt(activeStep))
   const [isEnabling, setIsEnabling] = useState(false)
 
   useEffect(() => {
-    // Hiển thị ở trang chủ ('games') hoặc chi tiết lịch sử ('history-detail')
-    const allowedSteps = ['games', 'history-detail']
-    if (!allowedSteps.includes(activeStep)) {
-      setIsVisible(false)
-      return
-    }
-    
-    // Nếu đã bật thông báo rồi thì không hiện ở bất kỳ đâu
-    if (hasEnabledFcmNotifications()) {
-      setIsVisible(false)
-      return
-    }
-
-    if (activeStep === 'games') {
-      // Ở trang chủ (home): Check thêm hạn snooze 7 ngày trong localStorage
-      const dismissedUntil = Number(window.localStorage.getItem(NOTIFICATION_PROMPT_DISMISSED_KEY)) || 0
-      setIsVisible(Date.now() > dismissedUntil)
-    } else {
-      // Ở trang chi tiết lịch sử: Luôn luôn hiển thị
-      setIsVisible(true)
-    }
+    setIsVisible(shouldShowNotificationPrompt(activeStep))
   }, [activeStep])
 
   const handleEnable = useCallback(async () => {
@@ -41,6 +37,7 @@ export function NotificationPrompt({ toast, activeStep }) {
 
     setIsEnabling(true)
     try {
+      const { enableFcmNotifications } = await import('../../api/firebaseNotifications')
       await enableFcmNotifications()
       setIsVisible(false)
       if (toast) toast('Đã bật thông báo')
