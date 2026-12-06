@@ -452,6 +452,8 @@ export function SetupScreen({ onStart, homeResetToken, toast, initialStep = 'gam
                           thumbnailUrl={game.thumbnail_url || game.thumbnailUrl}
                           fallbackText={game.name?.slice(0, 2).toUpperCase() || 'BG'}
                           background={`linear-gradient(135deg, ${startColor}, ${endColor})`}
+                          priority={index < 2}
+                          lazy={index >= 6}
                           onClick={() => handleChooseGame(game)}
                         >
                           <p>{formatPlayerRange(game)}</p>

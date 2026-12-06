@@ -1,5 +1,4 @@
 import React from 'react'
-import { motion } from 'framer-motion'
 import { getOptimizedImageUrl } from '../utils/imagePreloader'
 
 export function GameCard({
@@ -11,14 +10,16 @@ export function GameCard({
   className = '',
   thumbClassName = '',
   contentClassName = '',
+  priority = false,
+  lazy = false,
   children,
   ...props
 }) {
-  const MotionComponent = as === 'article' ? 'article' : 'button'
+  const CardTag = as === 'article' ? 'article' : 'button'
   const imageSrc = getOptimizedImageUrl(thumbnailUrl, 160)
 
   return (
-    <MotionComponent className={`game-card ${className}`.trim()} {...props}>
+    <CardTag className={`game-card ${className}`.trim()} {...props}>
       <div
         className={`game-card-thumb ${thumbClassName}`.trim()}
         style={{ background }}
@@ -30,9 +31,9 @@ export function GameCard({
             alt=""
             width={80}
             height={80}
-            loading="eager"
-            decoding="sync"
-            fetchPriority="high"
+            loading={priority ? 'eager' : lazy ? 'lazy' : 'eager'}
+            decoding="async"
+            fetchPriority={priority ? 'high' : undefined}
             className="game-card-img"
           />
         ) : (
@@ -43,6 +44,6 @@ export function GameCard({
         <h2>{title}</h2>
         {children}
       </div>
-    </MotionComponent>
+    </CardTag>
   )
 }

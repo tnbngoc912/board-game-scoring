@@ -31,6 +31,9 @@ const BACKEND_TARGET = process.env.BACKEND_PROXY_TARGET || 'https://api.homeboar
 
 const nextConfig = {
   outputFileTracingRoot: __dirname,
+  experimental: {
+    inlineCss: true,
+  },
   async rewrites() {
     return [
       {

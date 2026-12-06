@@ -82,10 +82,6 @@ export function LoginShell() {
     }
   }
 
-  if (isAuthLoading) {
-    return <LoadingState label="Đang tải..." />
-  }
-
   if (token && user) {
     return <LoadingState label="Đang chuyển hướng..." />
   }
