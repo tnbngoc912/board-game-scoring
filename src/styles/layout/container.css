@@ -74,3 +74,30 @@ body > div:first-child {
 .history-detail-screen {
   padding-bottom: 72px;
 }
+
+@media (min-width: 768px) {
+  body {
+    background: #ebe2d0;
+  }
+
+  .app-shell {
+    background: var(--color-bg);
+    box-shadow: 0 0 32px rgba(74, 52, 34, 0.12);
+    border-left: 1px solid rgba(147, 101, 63, 0.14);
+    border-right: 1px solid rgba(147, 101, 63, 0.14);
+  }
+
+  .app-shell.screen-game,
+  .app-shell.screen-history:has(.history-detail-screen),
+  .app-shell.screen-history:has(.history-detail-overlay) {
+    max-width: min(860px, 94vw);
+  }
+}
+
+@media (min-width: 1024px) {
+  .app-shell.screen-game,
+  .app-shell.screen-history:has(.history-detail-screen),
+  .app-shell.screen-history:has(.history-detail-overlay) {
+    max-width: 860px;
+  }
+}
