@@ -1,4 +1,5 @@
 import { Barlow_Semi_Condensed } from 'next/font/google'
+import Script from 'next/script'
 import '../index.css'
 import { ScrollRestorer } from '../components/navigation/ScrollRestorer'
 import { FcmForegroundListener } from '../components/notifications/FcmForegroundListener'
@@ -66,6 +67,8 @@ export const viewport = {
 }
 
 export default function RootLayout({ children }) {
+  const adsenseClientId = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID
+
   return (
     <html lang="vi" className={barlow.variable} suppressHydrationWarning>
       <head>
@@ -77,6 +80,15 @@ export default function RootLayout({ children }) {
       </head>
       <ScrollRestorer />
       <body className={barlow.className} suppressHydrationWarning>
+        {adsenseClientId ? (
+          <Script
+            id="google-adsense"
+            strategy="afterInteractive"
+            async
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClientId}`}
+            crossOrigin="anonymous"
+          />
+        ) : null}
         <SplashScreen />
         <FcmForegroundListener />
         {children}

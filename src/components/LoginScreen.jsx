@@ -1,4 +1,5 @@
 import Image from "next/image"
+import Link from "next/link"
 import React, { useState } from 'react'
 import { Eye, EyeOff, User as UserIcon } from 'lucide-react'
 import { Header } from './Header'
@@ -164,6 +165,16 @@ export function LoginScreen({
             </button>
           ) : null}
         </section>
+
+        <nav className="login-footer-links" aria-label="Liên kết thông tin công khai">
+          <Link href="/games">Thư viện Game</Link>
+          <span className="login-footer-sep" aria-hidden="true">·</span>
+          <Link href="/about">Giới thiệu</Link>
+          <span className="login-footer-sep" aria-hidden="true">·</span>
+          <Link href="/privacy-policy">Bảo mật</Link>
+          <span className="login-footer-sep" aria-hidden="true">·</span>
+          <Link href="/terms">Điều khoản</Link>
+        </nav>
       </div>
     </div>
   )

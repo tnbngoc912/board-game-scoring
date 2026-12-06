@@ -1,0 +1,305 @@
+'use client'
+
+import React, { useEffect, useState } from 'react'
+import Link from 'next/link'
+import {
+  ArrowLeft,
+  Clock,
+  Layers,
+  ListChecks,
+  LogIn,
+  Shield,
+  Sparkles,
+  Users,
+} from 'lucide-react'
+
+const SCORING_TYPE_INFO = {
+  COLUMN_BASED: {
+    label: 'Tính điểm theo cột',
+    note: 'Tổng điểm được cộng tự động từ từng hạng mục điểm bên dưới.',
+  },
+  TOTAL_SCORE_ONLY: {
+    label: 'Nhập tổng điểm',
+    note: 'Người chơi nhập trực tiếp tổng điểm cuối ván đấu.',
+  },
+  WINNER_ONLY: {
+    label: 'Chọn người thắng',
+    note: 'Chỉ cần đánh dấu người chơi hoặc phe giành chiến thắng.',
+  },
+}
+
+const COLUMN_TYPE_LABELS = {
+  number: 'Điểm số',
+  boolean: 'Có / Không',
+  text: 'Ghi chú',
+}
+
+function getGameInitials(name = '') {
+  const words = name.trim().split(/\s+/).filter(Boolean)
+  if (words.length === 0) return 'BG'
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase()
+  return `${words[0][0]}${words[1][0]}`.toUpperCase()
+}
+
+function formatPlayers(min, max) {
+  if (!min && !max) return '2+ người'
+  if (min && max && min !== max) return `${min}–${max} người`
+  return `${min || max} người`
+}
+
+function formatPlayTime(min, max) {
+  if (!min && !max) return 'Linh hoạt'
+  if (min && max && min !== max) return `${min}–${max} phút`
+  return `${min || max} phút`
+}
+
+export function GameDetailClient({ slug, initialGame = null }) {
+  const [game, setGame] = useState(initialGame)
+  const [loading, setLoading] = useState(!initialGame)
+  const [notFoundState, setNotFoundState] = useState(false)
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function loadDetail() {
+      try {
+        const res = await fetch(`/api/v1/public/games/${encodeURIComponent(slug)}`, {
+          signal: controller.signal,
+        })
+
+        if (!res.ok) {
+          if (!initialGame) {
+            setNotFoundState(true)
+          }
+          return
+        }
+
+        const payload = await res.json()
+        const detail = payload?.data
+        if (detail && detail.name) {
+          setGame(detail)
+          setNotFoundState(false)
+        } else if (!initialGame) {
+          setNotFoundState(true)
+        }
+      } catch (err) {
+        if (err?.name !== 'AbortError' && !initialGame) {
+          setNotFoundState(true)
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false)
+        }
+      }
+    }
+
+    loadDetail()
+    return () => controller.abort()
+  }, [slug, initialGame])
+
+  const scoringInfo = SCORING_TYPE_INFO[game?.scoring_type] || SCORING_TYPE_INFO.COLUMN_BASED
+  const categories = Array.isArray(game?.category_ids) ? game.category_ids : []
+  const scoreColumns = Array.isArray(game?.score_columns) ? game.score_columns : []
+  const factions = Array.isArray(game?.factions) ? game.factions : []
+
+  return (
+    <div className="public-hub-page">
+      <header className="public-hub-header">
+        <div className="public-hub-header-inner">
+          <Link href="/games" className="public-hub-brand" aria-label="BGScore Thư viện BoardGame">
+            <span className="public-hub-brand-mark" aria-hidden="true">BG</span>
+            <span>BGScore</span>
+          </Link>
+
+          <nav className="public-hub-header-actions" aria-label="Điều hướng chính">
+            <Link href="/games" className="public-hub-nav-link">
+              Thư viện game
+            </Link>
+            <Link href="/login" className="public-hub-login-btn">
+              <LogIn size={16} aria-hidden="true" />
+              <span>Đăng nhập</span>
+            </Link>
+          </nav>
+        </div>
+      </header>
+
+      <main className="public-hub-container">
+        <Link href="/games" className="public-detail-back">
+          <ArrowLeft size={16} aria-hidden="true" />
+          <span>Quay lại Thư viện BoardGame</span>
+        </Link>
+
+        {loading ? (
+          <div className="public-hub-grid-wrap" aria-label="Đang tải thông tin BoardGame">
+            <div className="public-game-skeleton" style={{ height: 156, marginBottom: 16 }} />
+            <div className="public-game-skeleton" style={{ height: 140, marginBottom: 16 }} />
+          </div>
+        ) : notFoundState || !game ? (
+          <section className="public-hub-empty">
+            <h2>Không tìm thấy BoardGame</h2>
+            <p>Tựa game bạn đang tìm kiếm không tồn tại hoặc chưa được công khai trên BGScore.</p>
+            <Link href="/games" className="public-hub-btn-secondary">
+              Khám phá các BoardGame khác
+            </Link>
+          </section>
+        ) : (
+          <>
+            <section className="public-detail-hero">
+              <div className="public-detail-thumb">
+                {game.thumbnail_url ? (
+                  <img
+                    src={game.thumbnail_url}
+                    alt={game.name}
+                    width={120}
+                    height={120}
+                    loading="eager"
+                    decoding="async"
+                    fetchPriority="high"
+                  />
+                ) : (
+                  <span aria-hidden="true">{getGameInitials(game.name)}</span>
+                )}
+              </div>
+
+              <div className="public-detail-hero-info">
+                <h1 className="public-detail-title">{game.name}</h1>
+
+                {categories.length > 0 ? (
+                  <div className="public-game-tags">
+                    {categories.map((cat) => (
+                      <span key={cat._id || cat.name} className="public-game-tag">
+                        {typeof cat === 'string' ? cat : cat.name}
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
+
+                <div className="public-detail-stats">
+                  <span className="public-detail-stat">
+                    <Users size={15} aria-hidden="true" />
+                    {formatPlayers(game.min_players, game.max_players)}
+                  </span>
+                  <span className="public-detail-stat">
+                    <Clock size={15} aria-hidden="true" />
+                    {formatPlayTime(game.min_play_time, game.max_play_time)}
+                  </span>
+                  <span className="public-detail-stat">
+                    <Layers size={15} aria-hidden="true" />
+                    {scoringInfo.label}
+                  </span>
+                </div>
+              </div>
+            </section>
+
+            <section className="public-detail-section">
+              <h2 className="public-detail-section-title">Giới thiệu BoardGame</h2>
+              <p className="public-detail-description">
+                {game.description ||
+                  `${game.name} là tựa BoardGame hỗ trợ ${formatPlayers(game.min_players, game.max_players)} với thời lượng trung bình ${formatPlayTime(game.min_play_time, game.max_play_time)}.`}
+              </p>
+            </section>
+
+            <section className="public-detail-section">
+              <h2 className="public-detail-section-title">
+                <ListChecks size={18} aria-hidden="true" />
+                <span>Cấu trúc bảng điểm mẫu</span>
+              </h2>
+              <p className="public-hub-subtitle" style={{ marginBottom: 14 }}>
+                {scoringInfo.note}
+              </p>
+
+              {scoreColumns.length > 0 ? (
+                <ul className="public-score-columns">
+                  {scoreColumns.map((col, idx) => (
+                    <li key={col.id || col._id || col.name || idx} className="public-score-column-item">
+                      <span className="public-score-column-name">
+                        <span className="public-score-column-index">{idx + 1}</span>
+                        <span>{col.name}</span>
+                      </span>
+                      <span className="public-score-column-type">
+                        {COLUMN_TYPE_LABELS[col.type] || 'Điểm số'}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="public-hub-subtitle">
+                  Tựa game này sử dụng bảng điểm tổng đơn giản — bạn chỉ cần nhập điểm cuối ván trên BGScore.
+                </p>
+              )}
+            </section>
+
+            {factions.length > 0 ? (
+              <section className="public-detail-section">
+                <h2 className="public-detail-section-title">
+                  <Shield size={18} aria-hidden="true" />
+                  <span>Danh sách phe phái / Nhân vật ({factions.length})</span>
+                </h2>
+                <ul className="public-factions-grid">
+                  {factions.map((faction, idx) => (
+                    <li key={faction.id || faction._id || faction.name || idx} className="public-faction-item">
+                      {faction.icon_url ? (
+                        <img
+                          src={faction.icon_url}
+                          alt=""
+                          width={24}
+                          height={24}
+                          loading="lazy"
+                          className="public-faction-icon"
+                        />
+                      ) : (
+                        <span
+                          className="public-faction-dot"
+                          style={faction.color ? { backgroundColor: faction.color } : undefined}
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span>{faction.name}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+
+            <section className="public-detail-cta">
+              <div>
+                <h2>Sẵn sàng bắt đầu ván {game.name}?</h2>
+                <p>
+                  Tạo bảng điểm tự động, lưu lịch sử trận đấu và theo dõi bảng xếp hạng cùng nhóm bạn ngay trên
+                  BGScore.
+                </p>
+              </div>
+              <Link href="/login" className="public-detail-cta-btn">
+                <Sparkles size={17} aria-hidden="true" />
+                <span>Ghi điểm ngay trên BGScore</span>
+              </Link>
+            </section>
+          </>
+        )}
+
+        <footer className="public-hub-footer">
+          <div className="public-hub-footer-links">
+            <Link href="/games" className="public-hub-footer-link">
+              Thư viện BoardGame
+            </Link>
+            <Link href="/about" className="public-hub-footer-link">
+              Giới thiệu
+            </Link>
+            <Link href="/privacy-policy" className="public-hub-footer-link">
+              Chính sách bảo mật
+            </Link>
+            <Link href="/terms" className="public-hub-footer-link">
+              Điều khoản sử dụng
+            </Link>
+            <Link href="/login" className="public-hub-footer-link">
+              Đăng nhập
+            </Link>
+          </div>
+          <p className="public-hub-footer-copy">
+            BGScore — Ứng dụng ghi điểm &amp; lưu trữ lịch sử BoardGame cho hội bạn chơi.
+          </p>
+        </footer>
+      </main>
+    </div>
+  )
+}
