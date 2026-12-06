@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { setupAuthenticatedSession } from './helpers/mockApi.js'
+import { setupAuthenticatedSession, setupPublicApiMocks } from './helpers/mockApi.js'
 
 async function waitForStableUi(page) {
   await page.evaluate(() => document.fonts.ready)
@@ -127,5 +127,63 @@ test.describe('Visual Regression & Layout Guard (Mobile 390x844)', () => {
     await waitForStableUi(page)
 
     await expect(page).toHaveScreenshot('game-overview-mobile.png')
+  })
+
+  test('Public Games Hub (/games) khớp UI chuẩn và cuộn được độc lập', async ({ page }) => {
+    await setupPublicApiMocks(page)
+    await page.goto('/games')
+    await expect(page.getByText('Dune: Imperium – Uprising')).toBeVisible()
+    await waitForStableUi(page)
+
+    const overflowY = await page.evaluate(() => {
+      const el = document.querySelector('.public-hub-page')
+      return el ? window.getComputedStyle(el).overflowY : null
+    })
+    expect(overflowY).toBe('auto')
+
+    await expect(page).toHaveScreenshot('games-hub-mobile.png')
+  })
+
+  test('Public Game Detail (/games/dune-imperium-uprising) khớp UI chuẩn', async ({ page }) => {
+    await setupPublicApiMocks(page)
+    await page.goto('/games/dune-imperium-uprising')
+    await expect(page.getByRole('heading', { name: 'Dune: Imperium – Uprising', exact: true })).toBeVisible()
+    await expect(page.getByText('Cấu trúc bảng điểm mẫu')).toBeVisible()
+    await waitForStableUi(page)
+
+    await expect(page).toHaveScreenshot('game-detail-public-mobile.png')
+  })
+
+  test('Privacy Policy (/privacy-policy) khớp UI chuẩn và cuộn được độc lập', async ({ page }) => {
+    await setupPublicApiMocks(page)
+    await page.goto('/privacy-policy')
+    await expect(page.getByRole('heading', { name: 'Chính sách bảo mật' })).toBeVisible()
+    await waitForStableUi(page)
+
+    const overflowY = await page.evaluate(() => {
+      const el = document.querySelector('.legal-page')
+      return el ? window.getComputedStyle(el).overflowY : null
+    })
+    expect(overflowY).toBe('auto')
+
+    await expect(page).toHaveScreenshot('privacy-policy-mobile.png')
+  })
+
+  test('Terms (/terms) khớp UI chuẩn', async ({ page }) => {
+    await setupPublicApiMocks(page)
+    await page.goto('/terms')
+    await expect(page.getByRole('heading', { name: 'Điều khoản sử dụng' })).toBeVisible()
+    await waitForStableUi(page)
+
+    await expect(page).toHaveScreenshot('terms-mobile.png')
+  })
+
+  test('About (/about) khớp UI chuẩn', async ({ page }) => {
+    await setupPublicApiMocks(page)
+    await page.goto('/about')
+    await expect(page.getByRole('heading', { name: 'Giới thiệu BGScore' })).toBeVisible()
+    await waitForStableUi(page)
+
+    await expect(page).toHaveScreenshot('about-mobile.png')
   })
 })

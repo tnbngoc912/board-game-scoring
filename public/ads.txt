@@ -1,0 +1,5 @@
+# Google AdSense ads.txt placeholder for BGScore / HomeBoard
+# Hướng dẫn: Sau khi được Google AdSense cấp Publisher ID, hãy bỏ dấu # ở dòng dưới
+# và thay thế pub-XXXXXXXXXXXXXXXX bằng Publisher ID thực tế của bạn.
+#
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
