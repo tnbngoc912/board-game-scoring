@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { setupAuthenticatedSession } from './helpers/mockApi.js'
+import { setupAuthenticatedSession, setupPublicApiMocks } from './helpers/mockApi.js'
 
 const CWV_BUDGET = {
   maxLcpMs: 2500, // Google Core Web Vitals "Good" threshold
@@ -72,6 +72,10 @@ const ROUTES_TO_AUDIT = [
   { path: '/group-games', auth: true, readyText: 'Dune: Imperium – Uprising' },
   { path: '/account', auth: true, readyText: 'CLB Homefun' },
   { path: '/change-password', auth: true, readySelector: 'form' },
+  { path: '/games', auth: false, publicApi: true, readyText: 'Dune: Imperium – Uprising' },
+  { path: '/privacy-policy', auth: false, readySelector: '.legal-title' },
+  { path: '/terms', auth: false, readySelector: '.legal-title' },
+  { path: '/about', auth: false, readySelector: '.legal-title' },
 ]
 
 test.describe('Core Web Vitals Performance Budget (Production Build, Mobile 390x844)', () => {
@@ -82,6 +86,8 @@ test.describe('Core Web Vitals Performance Budget (Production Build, Mobile 390x
       await attachPerformanceObservers(page)
       if (route.auth) {
         await setupAuthenticatedSession(page)
+      } else if (route.publicApi) {
+        await setupPublicApiMocks(page)
       } else {
         await page.addInitScript(() => {
           window.sessionStorage.setItem('bg_splash_shown', 'true')

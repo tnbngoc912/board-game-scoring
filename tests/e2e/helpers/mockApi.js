@@ -245,6 +245,102 @@ export const MOCK_MATCHES = [
   },
 ]
 
+export const MOCK_PUBLIC_CATEGORIES = [
+  { _id: 'cat-1', name: 'Strategy' },
+  { _id: 'cat-2', name: 'Eurogame' },
+]
+
+export const MOCK_PUBLIC_GAMES = [
+  {
+    ...MOCK_BOARD_GAMES[0],
+    slug: 'dune-imperium-uprising',
+  },
+  {
+    ...MOCK_BOARD_GAMES[1],
+    slug: 'seti-search-for-extraterrestrial-intelligence',
+  },
+  {
+    ...MOCK_BOARD_GAMES[2],
+    slug: 'eclipse-second-dawn-for-the-galaxy',
+  },
+  {
+    ...MOCK_BOARD_GAMES[3],
+    slug: 'race-for-the-galaxy',
+  },
+]
+
+function handlePublicApiRoute(route, url) {
+  const path = url.pathname
+
+  if (path.endsWith('/public/categories')) {
+    return route.fulfill({ json: { success: true, data: MOCK_PUBLIC_CATEGORIES } })
+  }
+
+  if (path.endsWith('/public/games')) {
+    const search = (url.searchParams.get('search') || '').trim().toLowerCase()
+    const categoryId = url.searchParams.get('categoryId') || ''
+    const pageNum = Math.max(1, Number(url.searchParams.get('page') || 1))
+    const limit = Math.max(1, Number(url.searchParams.get('limit') || 12))
+
+    let filtered = MOCK_PUBLIC_GAMES
+    if (search) {
+      filtered = filtered.filter((g) => g.name.toLowerCase().includes(search))
+    }
+    if (categoryId) {
+      filtered = filtered.filter((g) =>
+        (g.category_ids || []).some((cat) => String(cat._id || cat) === categoryId)
+      )
+    }
+
+    const totalResults = filtered.length
+    const totalPages = Math.max(1, Math.ceil(totalResults / limit))
+    const start = (pageNum - 1) * limit
+    const results = filtered.slice(start, start + limit)
+
+    return route.fulfill({
+      json: {
+        success: true,
+        data: {
+          results,
+          page: pageNum,
+          limit,
+          totalPages,
+          totalResults,
+        },
+      },
+    })
+  }
+
+  const publicDetailMatch = path.match(/\/public\/games\/([^/]+)$/)
+  if (publicDetailMatch) {
+    const slug = decodeURIComponent(publicDetailMatch[1])
+    const found = MOCK_PUBLIC_GAMES.find((g) => g.slug === slug || g._id === slug)
+    if (!found) {
+      return route.fulfill({
+        status: 404,
+        json: { success: false, message: 'Không tìm thấy BoardGame' },
+      })
+    }
+    return route.fulfill({ json: { success: true, data: found } })
+  }
+
+  return null
+}
+
+export async function setupPublicApiMocks(page) {
+  await page.addInitScript(() => {
+    window.sessionStorage.setItem('bg_splash_shown', 'true')
+    window.localStorage.setItem('ios_install_prompt_dismissed', 'true')
+  })
+
+  await page.route('**/api/v1/public/**', async (route) => {
+    const url = new URL(route.request().url())
+    const handled = handlePublicApiRoute(route, url)
+    if (handled) return handled
+    return route.fulfill({ json: { success: true, data: [] } })
+  })
+}
+
 export async function setupAuthenticatedSession(page) {
   await page.addInitScript(
     ({ token, groupId, user }) => {
@@ -264,6 +360,9 @@ export async function setupAuthenticatedSession(page) {
   await page.route('**/api/v1/**', async (route) => {
     const url = new URL(route.request().url())
     const path = url.pathname
+
+    const publicHandled = handlePublicApiRoute(route, url)
+    if (publicHandled) return publicHandled
 
     if (path.endsWith('/users/me')) {
       return route.fulfill({ json: { success: true, data: MOCK_USER } })

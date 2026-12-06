@@ -118,3 +118,31 @@
   font-size: 16px;
   text-align: center;
 }
+
+.login-footer-links {
+  margin-top: var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 8px;
+  font-size: 13px;
+  color: var(--color-subtext);
+}
+
+.login-footer-links a {
+  color: var(--color-subtext);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+
+.login-footer-links a:hover {
+  color: var(--color-brand);
+  text-decoration: underline;
+}
+
+.login-footer-sep {
+  color: var(--color-muted);
+  user-select: none;
+}
