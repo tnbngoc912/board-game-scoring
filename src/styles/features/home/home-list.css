@@ -44,7 +44,7 @@
 }
 
 .home-screen .home-content {
-  padding: var(--space-3) var(--space-4) 24px;
+  padding: var(--space-3) var(--space-4) calc(72px + env(safe-area-inset-bottom, 0px));
 }
 
 .home-notification-banner {

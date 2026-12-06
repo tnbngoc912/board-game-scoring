@@ -67,7 +67,10 @@ body > div:first-child {
 }
 
 .home-screen,
-.history-screen,
+.history-screen {
+  padding-bottom: 0;
+}
+
 .history-detail-screen {
   padding-bottom: 72px;
 }
