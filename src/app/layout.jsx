@@ -55,6 +55,9 @@ export const metadata = {
         description: "Ứng dụng lưu điểm BoardGame",
         images: ["/og-image.png"],
     },
+    other: {
+        "google-adsense-account": "ca-pub-4255488699019892",
+    },
 };
 
 export const viewport = {
