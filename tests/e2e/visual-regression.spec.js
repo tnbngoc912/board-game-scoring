@@ -186,4 +186,26 @@ test.describe('Visual Regression & Layout Guard (Mobile 390x844)', () => {
 
     await expect(page).toHaveScreenshot('about-mobile.png')
   })
+
+  test('Random Game Wheel (/random) khớp UI chuẩn, cuộn độc lập và quay được kết quả', async ({ page }) => {
+    await setupPublicApiMocks(page)
+    await page.goto('/random')
+    await expect(page.getByRole('heading', { name: 'Vòng quay chọn BoardGame ngẫu nhiên' })).toBeVisible()
+    await expect(page.getByText('Dune: Imperium – Uprising')).toBeVisible()
+    await expect(page.locator('.random-wheel-canvas')).toBeVisible()
+    await waitForStableUi(page)
+
+    const overflowY = await page.evaluate(() => {
+      const el = document.querySelector('.random-page')
+      return el ? window.getComputedStyle(el).overflowY : null
+    })
+    expect(overflowY).toBe('auto')
+
+    await expect(page).toHaveScreenshot('random-mobile.png')
+
+    const spinBtn = page.getByRole('button', { name: 'Quay ngay!' })
+    await expect(spinBtn).toBeEnabled()
+    await spinBtn.click()
+    await expect(page.locator('.random-result-card')).toBeVisible({ timeout: 8000 })
+  })
 })

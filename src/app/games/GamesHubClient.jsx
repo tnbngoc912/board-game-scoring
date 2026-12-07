@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { Clock, Search, Users, X, LogIn, BookOpen } from 'lucide-react'
+import { Clock, Search, Users, X, LogIn, BookOpen, Dices } from 'lucide-react'
 
 const SCORING_TYPE_LABELS = {
   COLUMN_BASED: 'Tính theo cột điểm',
@@ -176,6 +176,9 @@ export function GamesHubClient() {
           </Link>
 
           <nav className="public-hub-header-actions" aria-label="Điều hướng chính">
+            <Link href="/random" className="public-hub-nav-link">
+              Vòng quay
+            </Link>
             <Link href="/about" className="public-hub-nav-link">
               Giới thiệu
             </Link>
@@ -195,6 +198,12 @@ export function GamesHubClient() {
             Tra cứu thông tin số người chơi, thời lượng, cấu trúc cột điểm và danh sách phe phái của các tựa
             BoardGame phổ biến trước khi bắt đầu ván đấu trên BGScore.
           </p>
+          <div style={{ marginTop: 12 }}>
+            <Link href="/random" className="public-hub-btn-secondary">
+              <Dices size={16} aria-hidden="true" />
+              <span>Vòng quay chọn game ngẫu nhiên</span>
+            </Link>
+          </div>
         </section>
 
         <section className="public-hub-controls" aria-label="Tìm kiếm và lọc BoardGame">
