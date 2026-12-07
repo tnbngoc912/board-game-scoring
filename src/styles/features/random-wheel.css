@@ -1,3 +1,15 @@
+@property --fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
 .random-page {
   height: 100%;
   width: 100%;
@@ -658,30 +670,188 @@
   cursor: not-allowed;
 }
 
-.random-games-list {
+/* Search & Quick Actions */
+.random-picker-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: var(--space-2);
+}
+
+.random-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.random-search-icon {
+  position: absolute;
+  left: 11px;
+  color: var(--color-muted);
+  pointer-events: none;
+}
+
+.random-search-input {
+  width: 100%;
+  height: 38px;
+  padding: 0 32px 0 34px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-control);
+  background: var(--color-white);
+  color: var(--color-text);
+  font-family: var(--font-main);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.random-search-input::placeholder {
+  color: var(--color-muted);
+}
+
+.random-search-input:focus {
+  border-color: var(--color-brand);
+  box-shadow: 0 0 0 3px rgba(147, 101, 63, 0.14);
+}
+
+.random-search-clear {
+  position: absolute;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: var(--radius-round);
+  background: transparent;
+  color: var(--color-subtext);
+  cursor: pointer;
+  padding: 0;
+}
+
+.random-search-clear:hover {
+  background: var(--color-brand-100);
+  color: var(--color-brand-700);
+}
+
+.random-quick-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  max-height: 310px;
-  overflow-y: auto;
-  padding: 2px 2px 4px;
 }
 
-.random-game-item {
+.random-quick-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  max-width: 100%;
-  padding: 6px 10px;
+  gap: 5px;
+  padding: 5px 11px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--color-border-control);
   background: var(--color-bg);
   color: var(--color-subtext);
-  font-size: 13px;
-  font-weight: 600;
+  font-family: var(--font-main);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.random-quick-btn:hover:not(:disabled) {
+  border-color: var(--color-brand);
+  color: var(--color-brand-700);
+  background: var(--color-brand-50);
+}
+
+.random-quick-btn.is-active {
+  background: var(--color-brand-100);
+  border-color: var(--color-brand);
+  color: var(--color-brand-700);
+}
+
+.random-quick-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Game Card Grid with Scroll Fade & Custom Scrollbar */
+.random-games-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 2px 4px 12px 2px;
+  scroll-padding-block: 24px;
+  --scrollbar-thumb: var(--color-brand-400);
+  --scrollbar-track: var(--color-bg);
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  --fade-size: 24px;
+  mask:
+    linear-gradient(black, black) no-clip subtract,
+    linear-gradient(to bottom, black, transparent) 0 0 / 100% var(--fade-start) no-repeat no-clip,
+    linear-gradient(to bottom, transparent, black) 0 100% / 100% var(--fade-end) no-repeat no-clip;
+  animation: random-reveal-fade-start linear both, random-hide-fade-end linear both;
+  animation-timeline: scroll(self block);
+  animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+}
+
+@keyframes random-reveal-fade-start {
+  to {
+    --fade-start: var(--fade-size);
+  }
+}
+
+@keyframes random-hide-fade-end {
+  from {
+    --fade-end: var(--fade-size);
+  }
+}
+
+@supports not (scrollbar-color: auto) {
+  .random-games-list {
+    scrollbar-width: auto;
+  }
+
+  .random-games-list::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .random-games-list::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: var(--radius-pill);
+  }
+
+  .random-games-list::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+}
+
+.random-game-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 7px 9px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-light);
+  background: var(--color-bg);
+  color: var(--color-subtext);
   cursor: pointer;
   user-select: none;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.random-game-item:hover {
+  border-color: var(--color-brand-400);
+  background: var(--color-brand-50);
+}
+
+.random-game-item:has(.random-game-checkbox:focus-visible) {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 1px;
 }
 
 .random-game-item.is-selected {
@@ -690,28 +860,97 @@
   color: var(--color-brand-700);
 }
 
-.random-game-item input[type='checkbox'] {
-  accent-color: var(--color-brand);
-  width: 15px;
-  height: 15px;
+.random-game-checkbox {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
   margin: 0;
-  cursor: pointer;
+  pointer-events: none;
+}
+
+.random-game-thumb {
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--color-card);
+  border: 1px solid var(--color-border-extra-light);
+  color: var(--color-brand-700);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.random-game-thumb img {
+  width: 32px;
+  height: 32px;
+  object-fit: cover;
+  display: block;
+}
+
+.random-game-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .random-game-item-name {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--color-heading);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 210px;
+}
+
+.random-game-item:not(.is-selected) .random-game-item-name {
+  color: var(--color-subtext);
+}
+
+.random-game-item-meta {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-muted);
+  line-height: 1.2;
+}
+
+.random-game-item.is-selected .random-game-item-meta {
+  color: var(--color-brand-700);
+  opacity: 0.85;
+}
+
+.random-game-check {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border-radius: var(--radius-round);
+  border: 1.5px solid var(--color-border-control);
+  background: var(--color-card);
+  color: var(--color-white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.random-game-item.is-selected .random-game-check {
+  background: var(--color-brand);
+  border-color: var(--color-brand);
 }
 
 .random-game-item-remove {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border: none;
   border-radius: var(--radius-round);
   background: rgba(96, 66, 41, 0.12);
@@ -797,6 +1036,13 @@
   }
 }
 
+/* Tablet (>= 640px): 2-column game card grid */
+@media (min-width: 640px) {
+  .random-games-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* Tablet (>= 768px) */
 @media (min-width: 768px) {
   .random-header-inner {
@@ -828,7 +1074,7 @@
   }
 
   .random-games-list {
-    max-height: 360px;
+    max-height: 368px;
   }
 }
 

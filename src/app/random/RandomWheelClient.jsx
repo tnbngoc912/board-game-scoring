@@ -4,15 +4,19 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import {
   Ban,
+  Check,
   Clock,
   Dices,
   ExternalLink,
+  Filter,
   Globe,
   Library,
   LogIn,
   Play,
   Plus,
   RotateCw,
+  Search,
+  Shuffle,
   Sparkles,
   Users,
   X,
@@ -70,6 +74,12 @@ function getGameInitials(name = '') {
 
 function formatPlayers(min, max) {
   if (!min && !max) return 'Linh hoạt người chơi'
+  if (min && max && min !== max) return `${min}–${max} người`
+  return `${min || max} người`
+}
+
+function formatPlayersShort(min, max) {
+  if (!min && !max) return ''
   if (min && max && min !== max) return `${min}–${max} người`
   return `${min || max} người`
 }
@@ -153,6 +163,8 @@ export function RandomWheelClient() {
   const [apiGames, setApiGames] = useState([])
   const [customGames, setCustomGames] = useState([])
   const [customInput, setCustomInput] = useState('')
+  const [searchQuery, setSearchQuery] = useState('')
+  const [showSelectedOnly, setShowSelectedOnly] = useState(false)
   const [playerFilter, setPlayerFilter] = useState('all')
   const [excludedIds, setExcludedIds] = useState(() => new Set())
   const [loading, setLoading] = useState(true)
@@ -314,6 +326,15 @@ export function RandomWheelClient() {
     () => filteredGames.filter((game) => !excludedIds.has(game.id)),
     [filteredGames, excludedIds]
   )
+
+  const visibleGames = useMemo(() => {
+    const normalized = searchQuery.trim().toLowerCase()
+    return filteredGames.filter((game) => {
+      if (showSelectedOnly && excludedIds.has(game.id)) return false
+      if (normalized && !game.name.toLowerCase().includes(normalized)) return false
+      return true
+    })
+  }, [filteredGames, showSelectedOnly, excludedIds, searchQuery])
 
   const drawWheel = useCallback(
     (gamesToDraw, currentRotation) => {
@@ -514,6 +535,28 @@ export function RandomWheelClient() {
       filteredGames.forEach((game) => next.add(game.id))
       return next
     })
+  }
+
+  function handlePickRandomFive() {
+    if (isSpinning || filteredGames.length === 0) return
+    const pool = [...filteredGames]
+    for (let i = pool.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1))
+      ;[pool[i], pool[j]] = [pool[j], pool[i]]
+    }
+    const pickedIds = new Set(pool.slice(0, Math.min(5, pool.length)).map((game) => game.id))
+    setExcludedIds((prev) => {
+      const next = new Set(prev)
+      filteredGames.forEach((game) => {
+        if (pickedIds.has(game.id)) {
+          next.delete(game.id)
+        } else {
+          next.add(game.id)
+        }
+      })
+      return next
+    })
+    setSearchQuery('')
   }
 
   function handleAddCustomGame(event) {
@@ -847,6 +890,52 @@ export function RandomWheelClient() {
                 </div>
               </div>
 
+              <div className="random-picker-tools">
+                <div className="random-search-wrap">
+                  <Search size={15} className="random-search-icon" aria-hidden="true" />
+                  <input
+                    type="search"
+                    className="random-search-input"
+                    placeholder="Tìm nhanh tên game..."
+                    value={searchQuery}
+                    onChange={(event) => setSearchQuery(event.target.value)}
+                    aria-label="Tìm nhanh game trong danh sách"
+                  />
+                  {searchQuery ? (
+                    <button
+                      type="button"
+                      className="random-search-clear"
+                      aria-label="Xóa từ khóa tìm kiếm"
+                      onClick={() => setSearchQuery('')}
+                    >
+                      <X size={14} aria-hidden="true" />
+                    </button>
+                  ) : null}
+                </div>
+
+                <div className="random-quick-actions">
+                  <button
+                    type="button"
+                    aria-pressed={showSelectedOnly}
+                    className={`random-quick-btn ${showSelectedOnly ? 'is-active' : ''}`}
+                    disabled={isSpinning || filteredGames.length === 0}
+                    onClick={() => setShowSelectedOnly((prev) => !prev)}
+                  >
+                    <Filter size={13} aria-hidden="true" />
+                    <span>Chỉ xem đã chọn</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="random-quick-btn"
+                    disabled={isSpinning || filteredGames.length === 0}
+                    onClick={handlePickRandomFive}
+                  >
+                    <Shuffle size={13} aria-hidden="true" />
+                    <span>Chọn ngẫu nhiên 5</span>
+                  </button>
+                </div>
+              </div>
+
               {loading ? (
                 <div className="random-status-box">
                   <p>Đang tải danh sách BoardGame...</p>
@@ -864,10 +953,29 @@ export function RandomWheelClient() {
                     </button>
                   ) : null}
                 </div>
+              ) : visibleGames.length === 0 ? (
+                <div className="random-status-box">
+                  <p>
+                    {showSelectedOnly && activeGames.length === 0
+                      ? 'Chưa có game nào được chọn.'
+                      : 'Không tìm thấy game phù hợp với từ khóa.'}
+                  </p>
+                  <button
+                    type="button"
+                    className="random-btn-secondary"
+                    onClick={() => {
+                      setSearchQuery('')
+                      setShowSelectedOnly(false)
+                    }}
+                  >
+                    Hiển thị lại tất cả
+                  </button>
+                </div>
               ) : (
                 <div className="random-games-list" role="group" aria-label="Danh sách game trên vòng quay">
-                  {filteredGames.map((game) => {
+                  {visibleGames.map((game) => {
                     const isSelected = !excludedIds.has(game.id)
+                    const playersBadge = formatPlayersShort(game.minPlayers, game.maxPlayers)
                     return (
                       <label
                         key={game.id}
@@ -875,12 +983,32 @@ export function RandomWheelClient() {
                       >
                         <input
                           type="checkbox"
+                          className="random-game-checkbox"
                           checked={isSelected}
                           disabled={isSpinning}
                           onChange={() => handleToggleGame(game.id)}
                         />
-                        <span className="random-game-item-name" title={game.name}>
-                          {game.name}
+                        <span className="random-game-thumb" aria-hidden="true">
+                          {game.thumbnailUrl ? (
+                            <img
+                              src={game.thumbnailUrl}
+                              alt=""
+                              width={32}
+                              height={32}
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          ) : (
+                            <span>{getGameInitials(game.name)}</span>
+                          )}
+                        </span>
+                        <span className="random-game-info">
+                          <span className="random-game-item-name" title={game.name}>
+                            {game.name}
+                          </span>
+                          <span className="random-game-item-meta">
+                            {game.isCustom ? 'Tự thêm' : playersBadge || 'Linh hoạt'}
+                          </span>
                         </span>
                         {game.isCustom ? (
                           <button
@@ -895,6 +1023,9 @@ export function RandomWheelClient() {
                             <X size={12} aria-hidden="true" />
                           </button>
                         ) : null}
+                        <span className="random-game-check" aria-hidden="true">
+                          {isSelected ? <Check size={12} strokeWidth={3} /> : null}
+                        </span>
                       </label>
                     )
                   })}
