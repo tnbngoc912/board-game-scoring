@@ -1,0 +1,929 @@
+'use client'
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import Link from 'next/link'
+import {
+  Ban,
+  Clock,
+  Dices,
+  ExternalLink,
+  Globe,
+  Library,
+  LogIn,
+  Play,
+  Plus,
+  RotateCw,
+  Sparkles,
+  Users,
+  X,
+} from 'lucide-react'
+import '../../styles/features/random-wheel.css'
+
+const AUTH_TOKEN_KEY = 'scorekeeper_auth_token'
+const ACTIVE_GROUP_KEY = 'active_group_id'
+const TWO_PI = Math.PI * 2
+const POINTER_ANGLE = -Math.PI / 2
+
+const PLAYER_FILTERS = [
+  { id: 'all', label: 'Tất cả' },
+  { id: '2', label: '2 người' },
+  { id: '3', label: '3 người' },
+  { id: '4', label: '4 người' },
+  { id: '5', label: '5 người' },
+  { id: '6+', label: '6+ người' },
+]
+
+const WHEEL_PALETTE = [
+  { bg: '#93653F', text: '#FFFFFF' },
+  { bg: '#F2BC95', text: '#38322E' },
+  { bg: '#5B7A53', text: '#FFFFFF' },
+  { bg: '#E3A43B', text: '#38322E' },
+  { bg: '#B85D43', text: '#FFFFFF' },
+  { bg: '#EDE0CF', text: '#38322E' },
+  { bg: '#73533C', text: '#FFFFFF' },
+  { bg: '#CC854E', text: '#FFFFFF' },
+  { bg: '#4E6E63', text: '#FFFFFF' },
+  { bg: '#D9A760', text: '#38322E' },
+]
+
+const CONFETTI_PIECES = [
+  { left: '8%', delay: '0s', drift: '-18px', rot: '310deg', color: '#F1A625' },
+  { left: '16%', delay: '0.08s', drift: '22px', rot: '420deg', color: '#93653F' },
+  { left: '24%', delay: '0.04s', drift: '-12px', rot: '280deg', color: '#50B46C' },
+  { left: '32%', delay: '0.14s', drift: '16px', rot: '390deg', color: '#E8A97B' },
+  { left: '40%', delay: '0.02s', drift: '-24px', rot: '350deg', color: '#BB6250' },
+  { left: '48%', delay: '0.1s', drift: '14px', rot: '460deg', color: '#F1A625' },
+  { left: '56%', delay: '0.06s', drift: '-20px', rot: '300deg', color: '#5B7A53' },
+  { left: '64%', delay: '0.16s', drift: '26px', rot: '410deg', color: '#CC854E' },
+  { left: '72%', delay: '0.05s', drift: '-14px', rot: '340deg', color: '#F1A625' },
+  { left: '80%', delay: '0.12s', drift: '18px', rot: '380deg', color: '#93653F' },
+  { left: '88%', delay: '0.03s', drift: '-22px', rot: '320deg', color: '#50B46C' },
+  { left: '94%', delay: '0.15s', drift: '10px', rot: '440deg', color: '#BB6250' },
+]
+
+function getGameInitials(name = '') {
+  const words = name.trim().split(/\s+/).filter(Boolean)
+  if (words.length === 0) return 'BG'
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase()
+  return `${words[0][0]}${words[1][0]}`.toUpperCase()
+}
+
+function formatPlayers(min, max) {
+  if (!min && !max) return 'Linh hoạt người chơi'
+  if (min && max && min !== max) return `${min}–${max} người`
+  return `${min || max} người`
+}
+
+function formatPlayTime(min, max) {
+  if (!min && !max) return 'Thời lượng linh hoạt'
+  if (min && max && min !== max) return `${min}–${max} phút`
+  return `${min || max} phút`
+}
+
+function unwrapGamesArray(payload) {
+  if (Array.isArray(payload)) return payload
+  if (Array.isArray(payload?.data?.results)) return payload.data.results
+  if (Array.isArray(payload?.data)) return payload.data
+  if (Array.isArray(payload?.results)) return payload.results
+  if (Array.isArray(payload?.items)) return payload.items
+  if (Array.isArray(payload?.board_games)) return payload.board_games
+  if (Array.isArray(payload?.boardGames)) return payload.boardGames
+  return []
+}
+
+function normalizeGameItem(raw, index) {
+  const name = String(raw?.name || '').trim()
+  const slug = typeof raw?.slug === 'string' && raw.slug.trim() ? raw.slug.trim() : ''
+  const id = String(raw?._id || raw?.id || slug || `game-${index}`)
+  const minPlayers = Number(raw?.min_players ?? raw?.minPlayers ?? 0) || null
+  const maxPlayers = Number(raw?.max_players ?? raw?.maxPlayers ?? 0) || null
+  const minPlayTime = Number(raw?.min_play_time ?? raw?.minPlayTime ?? 0) || null
+  const maxPlayTime = Number(raw?.max_play_time ?? raw?.maxPlayTime ?? 0) || null
+
+  return {
+    id,
+    name,
+    slug,
+    thumbnailUrl: raw?.thumbnail_url || raw?.thumbnailUrl || '',
+    minPlayers,
+    maxPlayers,
+    minPlayTime,
+    maxPlayTime,
+    isCustom: false,
+  }
+}
+
+function matchesPlayerFilter(game, filterId) {
+  if (filterId === 'all' || game.isCustom) return true
+  const min = game.minPlayers
+  const max = game.maxPlayers
+  if (!min && !max) return true
+
+  if (filterId === '6+') {
+    return (max || 99) >= 6
+  }
+
+  const target = Number(filterId)
+  if (!Number.isFinite(target)) return true
+  return (min || 1) <= target && (max || 99) >= target
+}
+
+function truncateLabel(ctx, text, maxWidth) {
+  if (ctx.measureText(text).width <= maxWidth) return text
+  let trimmed = text
+  while (trimmed.length > 1 && ctx.measureText(`${trimmed}…`).width > maxWidth) {
+    trimmed = trimmed.slice(0, -1)
+  }
+  return `${trimmed}…`
+}
+
+// Smooth deceleration easing matching cubic-bezier(0.12, 0.8, 0.18, 1) feel
+function easeOutQuartic(t) {
+  return 1 - Math.pow(1 - t, 3.6)
+}
+
+export function RandomWheelClient() {
+  const [authContext, setAuthContext] = useState({
+    checked: false,
+    token: null,
+    groupId: null,
+  })
+  const [source, setSource] = useState('public')
+  const [sourceNote, setSourceNote] = useState('')
+  const [apiGames, setApiGames] = useState([])
+  const [customGames, setCustomGames] = useState([])
+  const [customInput, setCustomInput] = useState('')
+  const [playerFilter, setPlayerFilter] = useState('all')
+  const [excludedIds, setExcludedIds] = useState(() => new Set())
+  const [loading, setLoading] = useState(true)
+  const [errorMessage, setErrorMessage] = useState('')
+
+  const [isSpinning, setIsSpinning] = useState(false)
+  const [winner, setWinner] = useState(null)
+  const [confettiKey, setConfettiKey] = useState(0)
+
+  const canvasRef = useRef(null)
+  const stageRef = useRef(null)
+  const rotationRef = useRef(0)
+  const animFrameRef = useRef(null)
+  const [canvasSize, setCanvasSize] = useState(340)
+
+  const hasGroupAccess = Boolean(authContext.token && authContext.groupId)
+
+  // Detect auth & active group from localStorage on client mount
+  useEffect(() => {
+    try {
+      const token = window.localStorage.getItem(AUTH_TOKEN_KEY)
+      const groupId = window.localStorage.getItem(ACTIVE_GROUP_KEY)
+      const canUseGroup = Boolean(token && groupId)
+      setAuthContext({ checked: true, token: token || null, groupId: groupId || null })
+      setSource(canUseGroup ? 'group' : 'public')
+    } catch {
+      setAuthContext({ checked: true, token: null, groupId: null })
+      setSource('public')
+    }
+  }, [])
+
+  // Fetch games based on active source
+  useEffect(() => {
+    if (!authContext.checked) return
+
+    const controller = new AbortController()
+
+    async function fetchPublicGames() {
+      const res = await fetch('/api/v1/public/games?limit=50', {
+        signal: controller.signal,
+      })
+      if (!res.ok) {
+        throw new Error('Không thể tải kho BoardGame công khai.')
+      }
+      const payload = await res.json()
+      return unwrapGamesArray(payload)
+        .map(normalizeGameItem)
+        .filter((game) => game.name)
+    }
+
+    async function loadGames() {
+      setLoading(true)
+      setErrorMessage('')
+      setSourceNote('')
+
+      try {
+        if (source === 'group' && authContext.token && authContext.groupId) {
+          try {
+            const res = await fetch(
+              `/api/v1/groups/${encodeURIComponent(authContext.groupId)}/board-games`,
+              {
+                headers: {
+                  Authorization: `Bearer ${authContext.token}`,
+                },
+                signal: controller.signal,
+              }
+            )
+
+            if (res.ok) {
+              const payload = await res.json()
+              const groupList = unwrapGamesArray(payload)
+                .map(normalizeGameItem)
+                .filter((game) => game.name)
+
+              if (groupList.length > 0) {
+                setApiGames(groupList)
+                setExcludedIds(new Set())
+                return
+              }
+            }
+
+            // Fallback to public games if group shelf is empty or request failed
+            const publicList = await fetchPublicGames()
+            setApiGames(publicList)
+            setExcludedIds(new Set())
+            setSource('public')
+            setSourceNote('Tủ game nhóm hiện chưa có game nên đã tự chuyển sang Kho game công khai.')
+            return
+          } catch (groupErr) {
+            if (groupErr?.name === 'AbortError') return
+            const publicList = await fetchPublicGames()
+            setApiGames(publicList)
+            setExcludedIds(new Set())
+            setSource('public')
+            setSourceNote('Không thể tải tủ game nhóm, đã tự chuyển sang Kho game công khai.')
+            return
+          }
+        }
+
+        const publicList = await fetchPublicGames()
+        setApiGames(publicList)
+        setExcludedIds(new Set())
+      } catch (err) {
+        if (err?.name === 'AbortError') return
+        setApiGames([])
+        setErrorMessage('Không thể tải danh sách BoardGame. Bạn vẫn có thể tự thêm tên game ở ô bên dưới!')
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false)
+        }
+      }
+    }
+
+    loadGames()
+    return () => controller.abort()
+  }, [authContext.checked, authContext.token, authContext.groupId, source])
+
+  // Track responsive canvas stage width
+  useEffect(() => {
+    const stageEl = stageRef.current
+    if (!stageEl) return
+
+    const updateSize = () => {
+      const width = Math.round(stageEl.getBoundingClientRect().width)
+      if (width > 0) {
+        setCanvasSize(width)
+      }
+    }
+
+    updateSize()
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver(updateSize)
+      observer.observe(stageEl)
+      return () => observer.disconnect()
+    }
+
+    window.addEventListener('resize', updateSize)
+    return () => window.removeEventListener('resize', updateSize)
+  }, [])
+
+  // Cleanup animation on unmount
+  useEffect(() => {
+    return () => {
+      if (animFrameRef.current) {
+        cancelAnimationFrame(animFrameRef.current)
+      }
+    }
+  }, [])
+
+  const allGames = useMemo(() => [...customGames, ...apiGames], [customGames, apiGames])
+
+  const filteredGames = useMemo(
+    () => allGames.filter((game) => matchesPlayerFilter(game, playerFilter)),
+    [allGames, playerFilter]
+  )
+
+  const activeGames = useMemo(
+    () => filteredGames.filter((game) => !excludedIds.has(game.id)),
+    [filteredGames, excludedIds]
+  )
+
+  const drawWheel = useCallback(
+    (gamesToDraw, currentRotation) => {
+      const canvas = canvasRef.current
+      if (!canvas) return
+
+      const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1
+      const size = Math.max(220, canvasSize)
+      if (canvas.width !== Math.round(size * dpr) || canvas.height !== Math.round(size * dpr)) {
+        canvas.width = Math.round(size * dpr)
+        canvas.height = Math.round(size * dpr)
+      }
+
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return
+
+      ctx.save()
+      ctx.scale(dpr, dpr)
+      ctx.clearRect(0, 0, size, size)
+
+      const center = size / 2
+      const radius = center - 4
+
+      if (!gamesToDraw || gamesToDraw.length === 0) {
+        // Empty wheel placeholder
+        ctx.beginPath()
+        ctx.arc(center, center, radius, 0, TWO_PI)
+        ctx.fillStyle = '#EDE0CF'
+        ctx.fill()
+        ctx.lineWidth = 3
+        ctx.strokeStyle = '#D8C9B7'
+        ctx.stroke()
+
+        ctx.fillStyle = '#70655C'
+        ctx.font = '700 15px Barlow, Arial, sans-serif'
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        ctx.fillText('Chọn hoặc thêm game để quay', center, center)
+        ctx.restore()
+        return
+      }
+
+      const count = gamesToDraw.length
+      const sliceAngle = TWO_PI / count
+
+      gamesToDraw.forEach((game, index) => {
+        const startAngle = currentRotation + index * sliceAngle
+        const endAngle = startAngle + sliceAngle
+        const paletteItem = WHEEL_PALETTE[index % WHEEL_PALETTE.length]
+
+        ctx.beginPath()
+        ctx.moveTo(center, center)
+        ctx.arc(center, center, radius, startAngle, endAngle)
+        ctx.closePath()
+        ctx.fillStyle = paletteItem.bg
+        ctx.fill()
+
+        ctx.lineWidth = count > 18 ? 1 : 2
+        ctx.strokeStyle = '#FFFAF7'
+        ctx.stroke()
+
+        // Slice label
+        ctx.save()
+        ctx.translate(center, center)
+        ctx.rotate(startAngle + sliceAngle / 2)
+        ctx.fillStyle = paletteItem.text
+        const fontSize = count > 20 ? 10 : count > 12 ? 12 : 14
+        ctx.font = `700 ${fontSize}px Barlow, Arial, sans-serif`
+        ctx.textAlign = 'right'
+        ctx.textBaseline = 'middle'
+
+        const maxTextWidth = radius * 0.64
+        const displayName = truncateLabel(ctx, game.name, maxTextWidth)
+        ctx.fillText(displayName, radius - 14, 0)
+        ctx.restore()
+      })
+
+      // Outer rim
+      ctx.beginPath()
+      ctx.arc(center, center, radius, 0, TWO_PI)
+      ctx.lineWidth = 4
+      ctx.strokeStyle = '#604229'
+      ctx.stroke()
+
+      // Center hub
+      const hubRadius = Math.max(20, size * 0.075)
+      ctx.beginPath()
+      ctx.arc(center, center, hubRadius, 0, TWO_PI)
+      ctx.fillStyle = '#FFFAF7'
+      ctx.fill()
+      ctx.lineWidth = 3.5
+      ctx.strokeStyle = '#93653F'
+      ctx.stroke()
+
+      ctx.fillStyle = '#604229'
+      ctx.font = `800 ${Math.round(hubRadius * 0.62)}px Barlow, Arial, sans-serif`
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.fillText('BG', center, center + 0.5)
+
+      ctx.restore()
+    },
+    [canvasSize]
+  )
+
+  // Redraw wheel whenever active games or canvas size changes (when idle)
+  useEffect(() => {
+    if (!isSpinning) {
+      drawWheel(activeGames, rotationRef.current)
+    }
+  }, [activeGames, canvasSize, drawWheel, isSpinning])
+
+  const startSpin = useCallback(
+    (gamesList) => {
+      if (isSpinning || !gamesList || gamesList.length === 0) return
+
+      if (animFrameRef.current) {
+        cancelAnimationFrame(animFrameRef.current)
+      }
+
+      const count = gamesList.length
+      const sliceAngle = TWO_PI / count
+      const targetIndex = Math.floor(Math.random() * count)
+      const sliceOffset = 0.2 + Math.random() * 0.6
+
+      const startRotation = rotationRef.current
+      const desiredMod =
+        (((POINTER_ANGLE - (targetIndex + sliceOffset) * sliceAngle) % TWO_PI) + TWO_PI) % TWO_PI
+      const currentMod = ((startRotation % TWO_PI) + TWO_PI) % TWO_PI
+      const deltaMod = ((desiredMod - currentMod) + TWO_PI) % TWO_PI
+
+      const prefersReducedMotion =
+        typeof window !== 'undefined' &&
+        window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+      const extraTurns = prefersReducedMotion ? 1 : 5 + Math.floor(Math.random() * 3)
+      const totalDelta = extraTurns * TWO_PI + deltaMod
+      const duration = prefersReducedMotion ? 320 : 4000
+
+      setIsSpinning(true)
+      setWinner(null)
+
+      const startTime = performance.now()
+
+      const step = (now) => {
+        const elapsed = now - startTime
+        const progress = Math.min(1, elapsed / duration)
+        const eased = easeOutQuartic(progress)
+        const currentRotation = startRotation + totalDelta * eased
+
+        rotationRef.current = currentRotation
+        drawWheel(gamesList, currentRotation)
+
+        if (progress < 1) {
+          animFrameRef.current = requestAnimationFrame(step)
+        } else {
+          animFrameRef.current = null
+          rotationRef.current = startRotation + totalDelta
+          drawWheel(gamesList, rotationRef.current)
+          setIsSpinning(false)
+          setWinner(gamesList[targetIndex])
+          setConfettiKey((k) => k + 1)
+        }
+      }
+
+      animFrameRef.current = requestAnimationFrame(step)
+    },
+    [drawWheel, isSpinning]
+  )
+
+  function handleToggleGame(gameId) {
+    if (isSpinning) return
+    setExcludedIds((prev) => {
+      const next = new Set(prev)
+      if (next.has(gameId)) {
+        next.delete(gameId)
+      } else {
+        next.add(gameId)
+      }
+      return next
+    })
+  }
+
+  function handleSelectAll() {
+    if (isSpinning) return
+    setExcludedIds((prev) => {
+      const next = new Set(prev)
+      filteredGames.forEach((game) => next.delete(game.id))
+      return next
+    })
+  }
+
+  function handleDeselectAll() {
+    if (isSpinning) return
+    setExcludedIds((prev) => {
+      const next = new Set(prev)
+      filteredGames.forEach((game) => next.add(game.id))
+      return next
+    })
+  }
+
+  function handleAddCustomGame(event) {
+    event.preventDefault()
+    const trimmed = customInput.trim()
+    if (!trimmed) return
+
+    const exists = allGames.some(
+      (game) => game.name.toLowerCase() === trimmed.toLowerCase()
+    )
+    if (exists) {
+      setCustomInput('')
+      return
+    }
+
+    const newGame = {
+      id: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      name: trimmed,
+      slug: '',
+      thumbnailUrl: '',
+      minPlayers: null,
+      maxPlayers: null,
+      minPlayTime: null,
+      maxPlayTime: null,
+      isCustom: true,
+    }
+
+    setCustomGames((prev) => [newGame, ...prev])
+    setCustomInput('')
+  }
+
+  function handleRemoveCustomGame(gameId) {
+    if (isSpinning) return
+    setCustomGames((prev) => prev.filter((game) => game.id !== gameId))
+    setExcludedIds((prev) => {
+      const next = new Set(prev)
+      next.delete(gameId)
+      return next
+    })
+    if (winner?.id === gameId) {
+      setWinner(null)
+    }
+  }
+
+  function handleExcludeWinnerAndSpin() {
+    if (!winner || isSpinning) return
+    const nextExcluded = new Set(excludedIds)
+    nextExcluded.add(winner.id)
+    setExcludedIds(nextExcluded)
+
+    const remaining = activeGames.filter((game) => game.id !== winner.id)
+    if (remaining.length > 0) {
+      startSpin(remaining)
+    } else {
+      setWinner(null)
+    }
+  }
+
+  function handleSwitchSource(nextSource) {
+    if (isSpinning || nextSource === source) return
+    setWinner(null)
+    setSource(nextSource)
+  }
+
+  const canSpin = !isSpinning && activeGames.length > 0
+  const remainingAfterWinner = winner
+    ? activeGames.filter((game) => game.id !== winner.id).length
+    : 0
+
+  return (
+    <div className="random-page">
+      <header className="random-header">
+        <div className="random-header-inner">
+          <Link href="/games" className="random-brand" aria-label="BGScore Trang chủ thư viện">
+            <span className="random-brand-mark" aria-hidden="true">BG</span>
+            <span>BGScore</span>
+          </Link>
+
+          <nav className="random-header-actions" aria-label="Điều hướng chính">
+            <Link href="/games" className="random-nav-link">
+              Thư viện
+            </Link>
+            <Link href="/about" className="random-nav-link">
+              Giới thiệu
+            </Link>
+            <Link href={hasGroupAccess ? '/' : '/login'} className="random-login-btn">
+              <LogIn size={16} aria-hidden="true" />
+              <span>{hasGroupAccess ? 'Vào ứng dụng' : 'Đăng nhập'}</span>
+            </Link>
+          </nav>
+        </div>
+      </header>
+
+      <main className="random-container">
+        <section className="random-hero">
+          <span className="random-badge">
+            <Dices size={14} aria-hidden="true" />
+            Công cụ chọn game nhanh
+          </span>
+          <h1 className="random-title">Vòng quay chọn BoardGame ngẫu nhiên</h1>
+          <p className="random-subtitle">
+            Phân vân không biết hội bạn nên mở hộp game nào tối nay? Lọc theo số người chơi, bỏ bớt game
+            vừa chơi rồi bấm quay để chốt kèo công tâm trong 4 giây.
+          </p>
+        </section>
+
+        <div className="random-layout">
+          {/* Left / Top: Wheel & Result */}
+          <section className="random-wheel-card" aria-label="Vòng quay may mắn">
+            {winner && confettiKey > 0 ? (
+              <div key={confettiKey} className="random-confetti-layer" aria-hidden="true">
+                {CONFETTI_PIECES.map((piece, idx) => (
+                  <span
+                    key={idx}
+                    className="random-confetti-piece"
+                    style={{
+                      left: piece.left,
+                      animationDelay: piece.delay,
+                      backgroundColor: piece.color,
+                      '--drift': piece.drift,
+                      '--rot': piece.rot,
+                    }}
+                  />
+                ))}
+              </div>
+            ) : null}
+
+            <div ref={stageRef} className="random-wheel-stage">
+              <div className="random-wheel-pointer" aria-hidden="true" />
+              <canvas
+                ref={canvasRef}
+                className="random-wheel-canvas"
+                aria-label="Vòng quay danh sách BoardGame"
+                role="img"
+              />
+            </div>
+
+            <div className="random-spin-actions">
+              <button
+                type="button"
+                className="random-spin-btn"
+                disabled={!canSpin}
+                onClick={() => startSpin(activeGames)}
+              >
+                <Dices size={20} aria-hidden="true" />
+                <span>{isSpinning ? 'Đang quay...' : 'Quay ngay!'}</span>
+              </button>
+
+              <p className="random-wheel-hint">
+                {activeGames.length > 0
+                  ? `Đang có ${activeGames.length} tựa game trên vòng quay`
+                  : 'Hãy chọn hoặc thêm ít nhất 1 game để bắt đầu quay'}
+              </p>
+            </div>
+
+            {winner ? (
+              <div className="random-result-card" role="status" aria-live="polite">
+                <div className="random-result-label">
+                  <Sparkles size={14} aria-hidden="true" />
+                  <span>Kết quả trúng thưởng</span>
+                </div>
+
+                <div className="random-result-body">
+                  <div className="random-result-thumb">
+                    {winner.thumbnailUrl ? (
+                      <img
+                        src={winner.thumbnailUrl}
+                        alt={winner.name}
+                        width={72}
+                        height={72}
+                      />
+                    ) : (
+                      <span aria-hidden="true">{getGameInitials(winner.name)}</span>
+                    )}
+                  </div>
+
+                  <div className="random-result-info">
+                    <h2 className="random-result-name">{winner.name}</h2>
+                    <div className="random-result-meta">
+                      <span className="random-result-meta-item">
+                        <Users size={14} aria-hidden="true" />
+                        {formatPlayers(winner.minPlayers, winner.maxPlayers)}
+                      </span>
+                      <span className="random-result-meta-item">
+                        <Clock size={14} aria-hidden="true" />
+                        {formatPlayTime(winner.minPlayTime, winner.maxPlayTime)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="random-result-actions">
+                  <button
+                    type="button"
+                    className="random-btn-primary"
+                    disabled={isSpinning || activeGames.length === 0}
+                    onClick={() => startSpin(activeGames)}
+                  >
+                    <RotateCw size={15} aria-hidden="true" />
+                    <span>Quay lại</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="random-btn-secondary"
+                    disabled={isSpinning || remainingAfterWinner === 0}
+                    onClick={handleExcludeWinnerAndSpin}
+                  >
+                    <Ban size={15} aria-hidden="true" />
+                    <span>Loại game này &amp; quay tiếp</span>
+                  </button>
+
+                  {winner.slug ? (
+                    <Link
+                      href={`/games/${encodeURIComponent(winner.slug)}`}
+                      className="random-btn-outline"
+                    >
+                      <ExternalLink size={15} aria-hidden="true" />
+                      <span>Xem chi tiết</span>
+                    </Link>
+                  ) : (
+                    <Link
+                      href={hasGroupAccess ? '/' : '/login'}
+                      className="random-btn-outline"
+                    >
+                      <Play size={15} aria-hidden="true" />
+                      <span>Ghi điểm ngay</span>
+                    </Link>
+                  )}
+                </div>
+              </div>
+            ) : null}
+          </section>
+
+          {/* Right / Bottom: Filters, Custom Add & Game Picker */}
+          <section className="random-controls-card" aria-label="Tùy chỉnh danh sách game">
+            {hasGroupAccess ? (
+              <div>
+                <p className="random-section-label">Nguồn danh sách game</p>
+                <div className="random-source-tabs" role="tablist" aria-label="Chọn nguồn game">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={source === 'group'}
+                    className={`random-source-tab ${source === 'group' ? 'is-active' : ''}`}
+                    onClick={() => handleSwitchSource('group')}
+                  >
+                    <Library size={15} aria-hidden="true" />
+                    <span>Tủ game nhóm</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={source === 'public'}
+                    className={`random-source-tab ${source === 'public' ? 'is-active' : ''}`}
+                    onClick={() => handleSwitchSource('public')}
+                  >
+                    <Globe size={15} aria-hidden="true" />
+                    <span>Kho game công khai</span>
+                  </button>
+                </div>
+                {sourceNote ? <p className="random-source-note">{sourceNote}</p> : null}
+              </div>
+            ) : null}
+
+            <div>
+              <p className="random-section-label">Lọc theo số người chơi</p>
+              <div className="random-filter-chips" role="group" aria-label="Lọc số người chơi">
+                {PLAYER_FILTERS.map((filter) => {
+                  const isActive = playerFilter === filter.id
+                  return (
+                    <button
+                      key={filter.id}
+                      type="button"
+                      aria-pressed={isActive}
+                      className={`random-chip ${isActive ? 'is-active' : ''}`}
+                      onClick={() => setPlayerFilter(filter.id)}
+                    >
+                      {filter.label}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            <div>
+              <p className="random-section-label">Thêm nhanh game ngoài danh sách</p>
+              <form className="random-custom-form" onSubmit={handleAddCustomGame}>
+                <input
+                  type="text"
+                  className="random-custom-input"
+                  placeholder="Nhập tên game bất kỳ (vd: Ma Sói, Uno...)"
+                  value={customInput}
+                  onChange={(event) => setCustomInput(event.target.value)}
+                  aria-label="Tên BoardGame tùy chỉnh"
+                  maxLength={60}
+                />
+                <button
+                  type="submit"
+                  className="random-custom-add-btn"
+                  disabled={!customInput.trim()}
+                >
+                  <Plus size={16} aria-hidden="true" />
+                  <span>Thêm</span>
+                </button>
+              </form>
+            </div>
+
+            <div>
+              <div className="random-list-toolbar">
+                <span className="random-list-count">
+                  Đang chọn <strong>{activeGames.length}</strong> / {filteredGames.length} game
+                </span>
+                <div className="random-list-bulk">
+                  <button
+                    type="button"
+                    className="random-text-btn"
+                    disabled={isSpinning || filteredGames.length === 0 || activeGames.length === filteredGames.length}
+                    onClick={handleSelectAll}
+                  >
+                    Chọn tất cả
+                  </button>
+                  <button
+                    type="button"
+                    className="random-text-btn"
+                    disabled={isSpinning || activeGames.length === 0}
+                    onClick={handleDeselectAll}
+                  >
+                    Bỏ chọn
+                  </button>
+                </div>
+              </div>
+
+              {loading ? (
+                <div className="random-status-box">
+                  <p>Đang tải danh sách BoardGame...</p>
+                </div>
+              ) : filteredGames.length === 0 ? (
+                <div className="random-status-box">
+                  <p>{errorMessage || 'Không có game nào khớp số người chơi đã chọn.'}</p>
+                  {playerFilter !== 'all' ? (
+                    <button
+                      type="button"
+                      className="random-btn-secondary"
+                      onClick={() => setPlayerFilter('all')}
+                    >
+                      Xem tất cả số người chơi
+                    </button>
+                  ) : null}
+                </div>
+              ) : (
+                <div className="random-games-list" role="group" aria-label="Danh sách game trên vòng quay">
+                  {filteredGames.map((game) => {
+                    const isSelected = !excludedIds.has(game.id)
+                    return (
+                      <label
+                        key={game.id}
+                        className={`random-game-item ${isSelected ? 'is-selected' : ''}`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={isSelected}
+                          disabled={isSpinning}
+                          onChange={() => handleToggleGame(game.id)}
+                        />
+                        <span className="random-game-item-name" title={game.name}>
+                          {game.name}
+                        </span>
+                        {game.isCustom ? (
+                          <button
+                            type="button"
+                            className="random-game-item-remove"
+                            aria-label={`Xóa ${game.name}`}
+                            onClick={(event) => {
+                              event.preventDefault()
+                              handleRemoveCustomGame(game.id)
+                            }}
+                          >
+                            <X size={12} aria-hidden="true" />
+                          </button>
+                        ) : null}
+                      </label>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          </section>
+        </div>
+
+        <footer className="random-footer">
+          <div className="random-footer-links">
+            <Link href="/games" className="random-footer-link">
+              Thư viện BoardGame
+            </Link>
+            <Link href="/about" className="random-footer-link">
+              Giới thiệu
+            </Link>
+            <Link href="/privacy-policy" className="random-footer-link">
+              Chính sách bảo mật
+            </Link>
+            <Link href="/terms" className="random-footer-link">
+              Điều khoản sử dụng
+            </Link>
+          </div>
+          <p className="random-footer-copy">
+            BGScore — Vòng quay chọn game &amp; Ứng dụng ghi điểm BoardGame cho hội bạn chơi.
+          </p>
+        </footer>
+      </main>
+    </div>
+  )
+}

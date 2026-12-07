@@ -9,6 +9,7 @@ const VIEWPORTS = [
 const PUBLIC_ROUTES = [
   { path: '/games', readyText: 'Dune: Imperium – Uprising' },
   { path: '/games/dune-imperium-uprising', readyText: 'Dune: Imperium – Uprising' },
+  { path: '/random', readyText: 'Dune: Imperium – Uprising' },
   { path: '/privacy-policy', readyText: 'Chính sách bảo mật' },
   { path: '/terms', readyText: 'Điều khoản sử dụng' },
   { path: '/about', readyText: 'BGScore' },
@@ -50,6 +51,11 @@ for (const vp of VIEWPORTS) {
           expect(gridInfo).not.toBeNull()
           expect(Math.abs(gridInfo.firstTop - gridInfo.secondTop)).toBeLessThanOrEqual(2)
           await expect(page).toHaveScreenshot('games-desktop.png')
+        }
+
+        if (vp.name === 'Desktop' && route.path === '/random') {
+          await expect(page.locator('.random-wheel-canvas')).toBeVisible()
+          await expect(page).toHaveScreenshot('random-desktop.png')
         }
       })
     }

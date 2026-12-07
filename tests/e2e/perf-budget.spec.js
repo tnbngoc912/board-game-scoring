@@ -73,6 +73,7 @@ const ROUTES_TO_AUDIT = [
   { path: '/account', auth: true, readyText: 'CLB Homefun' },
   { path: '/change-password', auth: true, readySelector: 'form' },
   { path: '/games', auth: false, publicApi: true, readyText: 'Dune: Imperium – Uprising' },
+  { path: '/random', auth: false, publicApi: true, readyText: 'Dune: Imperium – Uprising' },
   { path: '/privacy-policy', auth: false, readySelector: '.legal-title' },
   { path: '/terms', auth: false, readySelector: '.legal-title' },
   { path: '/about', auth: false, readySelector: '.legal-title' },
