@@ -3,7 +3,7 @@ export default function robots() {
     rules: [
       {
         userAgent: '*',
-        allow: ['/', '/games', '/privacy-policy', '/terms', '/about', '/login'],
+        allow: ['/', '/games', '/random', '/privacy-policy', '/terms', '/about', '/login'],
         disallow: ['/api/'],
       },
     ],
