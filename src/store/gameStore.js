@@ -29,6 +29,12 @@ function pickColor(index) { return PLAYER_COLORS[index % PLAYER_COLORS.length] }
 function initials(name) { return name.trim().split(/\s+/).map(w => w[0]).join('').toUpperCase().slice(0, 2) }
 function normalizeLabel(value) { return value.trim() }
 
+function parsePlayerLimit(value) {
+  if (value === null || value === undefined || value === '') return null
+  const parsed = Number(value)
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null
+}
+
 function slugify(value) {
   return value
     .normalize('NFD')
@@ -118,6 +124,8 @@ export const useGameStore = create(
     (set, get) => ({
       gameName: '',
       boardGameId: '',
+      minPlayers: null,
+      maxPlayers: null,
       gameFlow: 'overview',
       boardGameOverview: null,
       scoringType: 'COLUMN_BASED',
@@ -148,6 +156,8 @@ export const useGameStore = create(
           set({
             gameName: '',
             boardGameId: '',
+            minPlayers: null,
+            maxPlayers: null,
             gameFlow: 'overview',
             boardGameOverview: null,
             scoringType: 'COLUMN_BASED',
@@ -160,6 +170,8 @@ export const useGameStore = create(
 
         const boardGameId = game.id || game._id || ''
         const gameName = game.name
+        const minPlayers = parsePlayerLimit(game.min_players ?? game.minPlayers ?? game.player_min ?? game.minPlayer)
+        const maxPlayers = parsePlayerLimit(game.max_players ?? game.maxPlayers ?? game.player_max ?? game.maxPlayer)
         const scoringType = game.scoringType || game.scoring_type || 'COLUMN_BASED'
         const categories = game.categories.map((category, index) => ({
           id: getScoreColumnId(category, index),
@@ -170,6 +182,8 @@ export const useGameStore = create(
         set({
           boardGameId,
           gameName,
+          minPlayers,
+          maxPlayers,
           gameFlow: 'overview',
           boardGameOverview: null,
           scoringType,
@@ -189,10 +203,14 @@ export const useGameStore = create(
           id: getScoreColumnId(category, index),
           ...normalizeCategory(category),
         }))
+        const minPlayers = parsePlayerLimit(overview.min_players ?? overview.minPlayers) ?? get().minPlayers
+        const maxPlayers = parsePlayerLimit(overview.max_players ?? overview.maxPlayers) ?? get().maxPlayers
         const nextScores = ensureScoreRows(categories, get().players, get().publishedScores)
         set({
           boardGameId: overview.id || get().boardGameId,
           gameName: overview.name || get().gameName,
+          minPlayers,
+          maxPlayers,
           boardGameOverview: overview,
           scoringType: overview.scoringType || get().scoringType,
           categories,
@@ -365,6 +383,8 @@ export const useGameStore = create(
         set({
           gameName: '',
           boardGameId: '',
+          minPlayers: null,
+          maxPlayers: null,
           gameFlow: 'overview',
           boardGameOverview: null,
           scoringType: 'COLUMN_BASED',

@@ -87,9 +87,24 @@ export function SetupScreen({ onStart, homeResetToken, toast, initialStep = 'gam
   const [selectedGenres, setSelectedGenres] = useState([])
   const [selectedUserIds, setSelectedUserIds] = useState([])
   const [selectedUsersById, setSelectedUsersById] = useState({})
-  const { gameName, players, categories, selectGame, addPlayer, removePlayer, playDateTime, setPlayDateTime } = useGameStore(
+  const {
+    gameName,
+    boardGameId,
+    boardGameOverview,
+    maxPlayers: storeMaxPlayers,
+    players,
+    categories,
+    selectGame,
+    addPlayer,
+    removePlayer,
+    playDateTime,
+    setPlayDateTime,
+  } = useGameStore(
     useShallow((state) => ({
       gameName: state.gameName,
+      boardGameId: state.boardGameId,
+      boardGameOverview: state.boardGameOverview,
+      maxPlayers: state.maxPlayers,
       players: state.players,
       categories: state.categories,
       selectGame: state.selectGame,
@@ -137,17 +152,18 @@ export function SetupScreen({ onStart, homeResetToken, toast, initialStep = 'gam
     async function loadSetupData() {
       try {
         const shouldForce = homeResetToken > 0
-        await Promise.all([
-          fetchBoardGames({ force: shouldForce }),
-          fetchUsers({ force: shouldForce }),
-        ])
+        const tasks = [fetchUsers({ force: shouldForce })]
+        if (initialStep === 'games') {
+          tasks.push(fetchBoardGames({ force: shouldForce }))
+        }
+        await Promise.all(tasks)
       } catch {
         toast('Không tải được dữ liệu')
       }
     }
 
     loadSetupData()
-  }, [fetchBoardGames, fetchUsers, toast, homeResetToken, activeGroupId])
+  }, [fetchBoardGames, fetchUsers, toast, homeResetToken, activeGroupId, initialStep])
 
   useEffect(() => {
     setSetupStep(initialStep)
@@ -176,10 +192,24 @@ export function SetupScreen({ onStart, homeResetToken, toast, initialStep = 'gam
     return () => clearTimeout(timer)
   }, [gameSearchTerm, playerCountFilter, fetchBoardGames, toast])
 
-  const selectedGame = useMemo(
-    () => gameList.find((game) => game.name === gameName) || null,
-    [gameList, gameName]
-  )
+  const selectedGame = useMemo(() => {
+    const matchedFromList =
+      gameList.find((game) => (
+        (boardGameId && String(game.id || game._id || '') === String(boardGameId)) ||
+        (gameName && game.name === gameName)
+      )) || null
+
+    if (matchedFromList) return matchedFromList
+    if (boardGameOverview) return boardGameOverview
+    if (gameName || boardGameId) {
+      return {
+        id: boardGameId,
+        name: gameName,
+        maxPlayers: storeMaxPlayers,
+      }
+    }
+    return null
+  }, [gameList, boardGameId, gameName, boardGameOverview, storeMaxPlayers])
   const canStart = players.length >= 2 && players.every((player) => player.name.trim())
   const maxPlayersAllowed = selectedGame ? getMaxPlayers(selectedGame) : Number.POSITIVE_INFINITY
   const isPickerAtMaxPlayers = players.length + selectedUserIds.length >= maxPlayersAllowed
