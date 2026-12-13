@@ -8,6 +8,7 @@ import { IosInstallPrompt } from '../components/IosInstallPrompt'
 import { SplashScreen } from '../components/ui/SplashScreen'
 import { ChristmasSnowfall } from '../components/ui/ChristmasSnowfall'
 import { TetPetalsFall } from '../components/ui/TetPetalsFall'
+import { buildPageMetadata, fetchSeoPagesConfig } from '../lib/seo'
 
 const barlow = Barlow_Semi_Condensed({
   subsets: ['latin', 'latin-ext', 'vietnamese'],
@@ -18,65 +19,36 @@ const barlow = Barlow_Semi_Condensed({
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.homeboard.fun').replace(/\/+$/, '');
 
-export const metadata = {
+export async function generateMetadata() {
+  const seoPages = await fetchSeoPagesConfig()
+
+  return buildPageMetadata('home', seoPages, {
     metadataBase: new URL(SITE_URL),
-    title: "BGScore — Tính điểm Board Game online miễn phí",
-    description: "Web tính điểm, ghi điểm và lưu lịch sử chơi board game miễn phí trên điện thoại. Có sẵn bảng điểm nhiều tựa boardgame phổ biến và vòng quay chọn game ngẫu nhiên.",
-    keywords: [
-        "tính điểm board game",
-        "ghi điểm boardgame",
-        "chấm điểm board game",
-        "bảng điểm boardgame",
-        "app tính điểm board game",
-        "lưu điểm board game",
-        "board game online",
-        "chọn board game ngẫu nhiên",
-        "BGScore",
-        "HomeBoard",
-    ],
-    applicationName: "BGScore",
+    applicationName: 'BGScore',
     alternates: {
-        canonical: "/",
+      canonical: '/',
     },
-    manifest: "/manifest.webmanifest",
+    manifest: '/manifest.webmanifest',
     icons: {
-        icon: [
-            { url: "/favicon-32x32.png?v=2", sizes: "32x32", type: "image/png" },
-            { url: "/favicon.png?v=2", sizes: "64x64", type: "image/png" },
-            { url: "/icon-192x192.png?v=2", sizes: "192x192", type: "image/png" },
-            { url: "/icon-512x512.png?v=2", sizes: "512x512", type: "image/png" },
-        ],
-        shortcut: "/favicon.png?v=2",
-        apple: [
-            { url: "/apple-touch-icon.png?v=2", sizes: "180x180", type: "image/png" },
-        ],
+      icon: [
+        { url: '/favicon-32x32.png?v=2', sizes: '32x32', type: 'image/png' },
+        { url: '/favicon.png?v=2', sizes: '64x64', type: 'image/png' },
+        { url: '/icon-192x192.png?v=2', sizes: '192x192', type: 'image/png' },
+        { url: '/icon-512x512.png?v=2', sizes: '512x512', type: 'image/png' },
+      ],
+      shortcut: '/favicon.png?v=2',
+      apple: [
+        { url: '/apple-touch-icon.png?v=2', sizes: '180x180', type: 'image/png' },
+      ],
     },
     openGraph: {
-        title: "BGScore — Tính điểm Board Game online miễn phí",
-        description: "Tính điểm, ghi điểm và lưu lịch sử chơi board game miễn phí trên điện thoại. Có sẵn bảng điểm nhiều tựa boardgame phổ biến.",
-        type: "website",
-        locale: "vi_VN",
-        siteName: "BGScore",
-        url: SITE_URL,
-        images: [
-            {
-                url: "/og-image.png?v=2",
-                width: 1200,
-                height: 1200,
-                alt: "BGScore — Tính điểm Board Game online miễn phí",
-            },
-        ],
-    },
-    twitter: {
-        card: "summary_large_image",
-        title: "BGScore — Tính điểm Board Game online miễn phí",
-        description: "Tính điểm, ghi điểm và lưu lịch sử chơi board game miễn phí trên điện thoại.",
-        images: ["/og-image.png?v=2"],
+      url: SITE_URL,
     },
     other: {
-        "google-adsense-account": "ca-pub-4255488699019892",
+      'google-adsense-account': 'ca-pub-4255488699019892',
     },
-};
+  })
+}
 
 export const viewport = {
   width: 'device-width',

@@ -1,39 +1,23 @@
 import '../../styles/features/public-hub.css'
 import { GamesHubClient } from './GamesHubClient'
+import { buildPageMetadata, fetchSeoPagesConfig } from '../../lib/seo'
 
 const SITE_URL = 'https://www.homeboard.fun'
 const BACKEND_URL = process.env.BACKEND_PROXY_TARGET || 'https://api.homeboard.fun'
 
 export const revalidate = 300
 
-export const metadata = {
-  title: 'Danh sách Board Game & Tính điểm online | BGScore',
-  description:
-    'Tra cứu các tựa board game phổ biến, số người chơi, thời gian chơi, cách tính điểm và phe phái. Chọn game và ghi điểm nhanh miễn phí trên BGScore.',
-  keywords: [
-    'danh sách board game',
-    'các game board game hay',
-    'tính điểm board game',
-    'bảng điểm boardgame',
-    'cách tính điểm board game',
-    'boardgame việt nam',
-  ],
-  alternates: {
-    canonical: `${SITE_URL}/games`,
-  },
-  openGraph: {
-    title: 'Danh sách Board Game & Tính điểm online | BGScore',
-    description:
-      'Tra cứu các tựa board game phổ biến, số người chơi, cách tính điểm và phe phái miễn phí trên BGScore.',
-    url: `${SITE_URL}/games`,
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Danh sách Board Game & Tính điểm online | BGScore',
-    description:
-      'Tra cứu các tựa board game phổ biến, số người chơi, cách tính điểm và phe phái miễn phí trên BGScore.',
-  },
+export async function generateMetadata() {
+  const seoPages = await fetchSeoPagesConfig()
+
+  return buildPageMetadata('games', seoPages, {
+    alternates: {
+      canonical: `${SITE_URL}/games`,
+    },
+    openGraph: {
+      url: `${SITE_URL}/games`,
+    },
+  })
 }
 
 const GAMES_HUB_FAQS = [
@@ -117,7 +101,10 @@ async function fetchInitialHubData() {
 }
 
 export default async function PublicGamesPage() {
-  const { games, totalResults, totalPages, categories } = await fetchInitialHubData()
+  const [{ games, totalResults, totalPages, categories }, seoPages] = await Promise.all([
+    fetchInitialHubData(),
+    fetchSeoPagesConfig(),
+  ])
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -127,7 +114,7 @@ export default async function PublicGamesPage() {
         name: 'Danh sách Board Game & Tính điểm online',
         url: `${SITE_URL}/games`,
         inLanguage: 'vi-VN',
-        description: metadata.description,
+        description: seoPages.games.description,
       },
       {
         '@type': 'BreadcrumbList',
