@@ -29,6 +29,7 @@
 @import './components/toast.css';
 @import './components/splash-screen.css';
 @import './components/christmas-theme.css';
+@import './components/tet-theme.css';
 
 /* features */
 @import './features/auth/login.css';
