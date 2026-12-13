@@ -18,7 +18,7 @@ import { PullToRefresh } from '../components/ui/PullToRefresh'
 import { Icon } from '../components/ui/Icon'
 import { useIsStandalone } from '../hooks/useIsStandalone'
 import { useSeasonalEffects } from '../hooks/useChristmasTheme'
-import { Sparkles } from 'lucide-react'
+import { PartyPopper } from 'lucide-react'
 
 const FCM_ENABLED_KEY = 'scorekeeper_fcm_enabled'
 
@@ -264,7 +264,7 @@ export function AccountShell() {
                   showToast(next ? 'Đã bật hiệu ứng theo mùa' : 'Đã tắt hiệu ứng theo mùa')
                 }}
               >
-                <Sparkles
+                <PartyPopper
                   size={22}
                   color={isSeasonalEnabled ? 'var(--color-brand)' : '#70655C'}
                   style={{ flexShrink: 0 }}
