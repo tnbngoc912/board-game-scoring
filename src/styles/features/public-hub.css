@@ -908,3 +908,36 @@
     margin-top: var(--space-3);
   }
 }
+
+/* FAQ (AI Mode / GEO) */
+.public-faq-section {
+  margin-top: var(--space-4);
+}
+
+.public-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.public-faq-item {
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  padding: var(--space-3);
+}
+
+.public-faq-question {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-heading);
+  line-height: 1.45;
+}
+
+.public-faq-answer {
+  margin: var(--space-2) 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--color-subtext);
+}

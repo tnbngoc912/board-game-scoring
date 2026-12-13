@@ -16,17 +16,28 @@ const barlow = Barlow_Semi_Condensed({
   // variable: '--font-barlow',
 })
 
-const appUrl = process.env.NEXT_PUBLIC_VERCEL_URL
-    ? (process.env.NEXT_PUBLIC_VERCEL_URL.startsWith('http')
-        ? process.env.NEXT_PUBLIC_VERCEL_URL
-        : `https://${process.env.NEXT_PUBLIC_VERCEL_URL}`)
-    : 'http://localhost:3000';
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.homeboard.fun').replace(/\/+$/, '');
 
 export const metadata = {
-    metadataBase: new URL(appUrl),
-    title: "BG Score",
-    description: "Ứng dụng lưu điểm BoardGame",
+    metadataBase: new URL(SITE_URL),
+    title: "BGScore — Tính điểm Board Game online miễn phí",
+    description: "Web tính điểm, ghi điểm và lưu lịch sử chơi board game miễn phí trên điện thoại. Có sẵn bảng điểm nhiều tựa boardgame phổ biến và vòng quay chọn game ngẫu nhiên.",
+    keywords: [
+        "tính điểm board game",
+        "ghi điểm boardgame",
+        "chấm điểm board game",
+        "bảng điểm boardgame",
+        "app tính điểm board game",
+        "lưu điểm board game",
+        "board game online",
+        "chọn board game ngẫu nhiên",
+        "BGScore",
+        "HomeBoard",
+    ],
     applicationName: "BGScore",
+    alternates: {
+        canonical: "/",
+    },
     manifest: "/manifest.webmanifest",
     icons: {
         icon: [
@@ -41,23 +52,25 @@ export const metadata = {
         ],
     },
     openGraph: {
-        title: "BG Score",
-        description: "Ứng dụng lưu điểm BoardGame",
+        title: "BGScore — Tính điểm Board Game online miễn phí",
+        description: "Tính điểm, ghi điểm và lưu lịch sử chơi board game miễn phí trên điện thoại. Có sẵn bảng điểm nhiều tựa boardgame phổ biến.",
         type: "website",
-        url: appUrl,
+        locale: "vi_VN",
+        siteName: "BGScore",
+        url: SITE_URL,
         images: [
             {
                 url: "/og-image.png?v=2",
                 width: 1200,
                 height: 1200,
-                alt: "Ứng dụng lưu điểm BoardGame",
+                alt: "BGScore — Tính điểm Board Game online miễn phí",
             },
         ],
     },
     twitter: {
         card: "summary_large_image",
-        title: "BG Score",
-        description: "Ứng dụng lưu điểm BoardGame",
+        title: "BGScore — Tính điểm Board Game online miễn phí",
+        description: "Tính điểm, ghi điểm và lưu lịch sử chơi board game miễn phí trên điện thoại.",
         images: ["/og-image.png?v=2"],
     },
     other: {
@@ -74,12 +87,44 @@ export const viewport = {
   viewportFit: 'cover',
 }
 
+const siteJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      name: 'BGScore',
+      alternateName: ['BG Score', 'HomeBoard'],
+      url: SITE_URL,
+      inLanguage: 'vi-VN',
+    },
+    {
+      '@type': 'WebApplication',
+      name: 'BGScore',
+      url: SITE_URL,
+      applicationCategory: 'GameApplication',
+      operatingSystem: 'All',
+      inLanguage: 'vi-VN',
+      description:
+        'Ứng dụng web tính điểm, ghi điểm và lưu lịch sử chơi board game miễn phí trên điện thoại.',
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'VND',
+      },
+    },
+  ],
+}
+
 export default function RootLayout({ children }) {
   const adsenseClientId = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID
 
   return (
     <html lang="vi" className={barlow.variable} suppressHydrationWarning>
       <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }}
+        />
         <script
           dangerouslySetInnerHTML={{
             __html: `try{if(!sessionStorage.getItem('bg_splash_shown')){document.documentElement.classList.add('is-splash-active');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#93653f');}}catch(e){}`,

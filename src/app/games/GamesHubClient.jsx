@@ -64,17 +64,27 @@ function normalizeGamesPayload(payload) {
   }
 }
 
-export function GamesHubClient() {
-  const [games, setGames] = useState([])
-  const [categories, setCategories] = useState([])
+export function GamesHubClient({
+  initialGames = [],
+  initialTotalResults = 0,
+  initialTotalPages = 1,
+  initialCategories = [],
+  faqs = [],
+}) {
+  const hasInitialGames = Array.isArray(initialGames) && initialGames.length > 0
+  const hasInitialCategories = Array.isArray(initialCategories) && initialCategories.length > 0
+
+  const [games, setGames] = useState(initialGames)
+  const [categories, setCategories] = useState(initialCategories)
   const [searchInput, setSearchInput] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [page, setPage] = useState(1)
-  const [totalPages, setTotalPages] = useState(1)
-  const [totalResults, setTotalResults] = useState(0)
-  const [loading, setLoading] = useState(true)
+  const [totalPages, setTotalPages] = useState(Math.max(1, initialTotalPages))
+  const [totalResults, setTotalResults] = useState(initialTotalResults || initialGames.length)
+  const [loading, setLoading] = useState(!hasInitialGames)
   const [errorMessage, setErrorMessage] = useState('')
+  const skippedInitialFetchRef = React.useRef(false)
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -86,6 +96,7 @@ export function GamesHubClient() {
   }, [searchInput])
 
   useEffect(() => {
+    if (hasInitialCategories) return undefined
     const controller = new AbortController()
 
     async function loadCategories() {
@@ -106,9 +117,20 @@ export function GamesHubClient() {
 
     loadCategories()
     return () => controller.abort()
-  }, [])
+  }, [hasInitialCategories])
 
   useEffect(() => {
+    if (
+      hasInitialGames &&
+      !skippedInitialFetchRef.current &&
+      page === 1 &&
+      !debouncedSearch &&
+      selectedCategory === 'all'
+    ) {
+      skippedInitialFetchRef.current = true
+      return undefined
+    }
+
     const controller = new AbortController()
 
     async function loadGames() {
@@ -192,11 +214,11 @@ export function GamesHubClient() {
 
       <main className="public-hub-container">
         <section className="public-hub-hero">
-          <span className="public-hub-badge">Thư viện BoardGame</span>
-          <h1 className="public-hub-title">Khám phá BoardGame &amp; Bảng điểm chuẩn</h1>
+          <span className="public-hub-badge">Thư viện Board Game</span>
+          <h1 className="public-hub-title">Danh sách Board Game &amp; Cách tính điểm</h1>
           <p className="public-hub-subtitle">
-            Tra cứu thông tin số người chơi, thời lượng, cấu trúc cột điểm và danh sách phe phái của các tựa
-            BoardGame phổ biến trước khi bắt đầu ván đấu trên BGScore.
+            Tra cứu nhanh số người chơi, thời lượng, các mục tính điểm và danh sách phe phái của các tựa board game
+            phổ biến. Chọn game để xem chi tiết hoặc dùng bảng ghi điểm miễn phí trên BGScore.
           </p>
           <div style={{ marginTop: 12 }}>
             <Link href="/random" className="public-hub-btn-secondary">
@@ -383,6 +405,20 @@ export function GamesHubClient() {
             </nav>
           ) : null}
         </section>
+
+        {faqs.length > 0 ? (
+          <section className="public-detail-section public-faq-section" aria-label="Câu hỏi thường gặp">
+            <h2 className="public-detail-section-title">Câu hỏi thường gặp</h2>
+            <div className="public-faq-list">
+              {faqs.map((item) => (
+                <details key={item.question} className="public-faq-item">
+                  <summary className="public-faq-question">{item.question}</summary>
+                  <p className="public-faq-answer">{item.answer}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        ) : null}
 
         <footer className="public-hub-footer">
           <div className="public-hub-footer-links">

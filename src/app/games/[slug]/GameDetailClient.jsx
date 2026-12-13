@@ -53,7 +53,7 @@ function formatPlayTime(min, max) {
   return `${min || max} phút`
 }
 
-export function GameDetailClient({ slug, initialGame = null }) {
+export function GameDetailClient({ slug, initialGame = null, faqs = [] }) {
   const [game, setGame] = useState(initialGame)
   const [loading, setLoading] = useState(!initialGame)
   const [notFoundState, setNotFoundState] = useState(false)
@@ -114,6 +114,9 @@ export function GameDetailClient({ slug, initialGame = null }) {
           <nav className="public-hub-header-actions" aria-label="Điều hướng chính">
             <Link href="/games" className="public-hub-nav-link">
               Thư viện game
+            </Link>
+            <Link href="/random" className="public-hub-nav-link">
+              Vòng quay
             </Link>
             <Link href="/login" className="public-hub-login-btn">
               <LogIn size={16} aria-hidden="true" />
@@ -261,6 +264,20 @@ export function GameDetailClient({ slug, initialGame = null }) {
               </section>
             ) : null}
 
+            {faqs.length > 0 ? (
+              <section className="public-detail-section public-faq-section" aria-label={`Câu hỏi nhanh về ${game.name}`}>
+                <h2 className="public-detail-section-title">Câu hỏi nhanh về {game.name}</h2>
+                <div className="public-faq-list">
+                  {faqs.map((item) => (
+                    <details key={item.question} className="public-faq-item" open>
+                      <summary className="public-faq-question">{item.question}</summary>
+                      <p className="public-faq-answer">{item.answer}</p>
+                    </details>
+                  ))}
+                </div>
+              </section>
+            ) : null}
+
             <section className="public-detail-cta">
               <div>
                 <h2>Sẵn sàng bắt đầu ván {game.name}?</h2>
@@ -281,6 +298,9 @@ export function GameDetailClient({ slug, initialGame = null }) {
           <div className="public-hub-footer-links">
             <Link href="/games" className="public-hub-footer-link">
               Thư viện BoardGame
+            </Link>
+            <Link href="/random" className="public-hub-footer-link">
+              Vòng quay chọn game
             </Link>
             <Link href="/about" className="public-hub-footer-link">
               Giới thiệu

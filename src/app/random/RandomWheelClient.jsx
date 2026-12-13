@@ -152,7 +152,7 @@ function easeOutQuartic(t) {
   return 1 - Math.pow(1 - t, 3.6)
 }
 
-export function RandomWheelClient() {
+export function RandomWheelClient({ faqs = [] }) {
   const [authContext, setAuthContext] = useState({
     checked: false,
     token: null,
@@ -1034,6 +1034,20 @@ export function RandomWheelClient() {
             </div>
           </section>
         </div>
+
+        {faqs.length > 0 ? (
+          <section className="random-faq-section" aria-label="Câu hỏi thường gặp">
+            <h2 className="random-faq-title">Câu hỏi thường gặp</h2>
+            <div className="random-faq-list">
+              {faqs.map((item) => (
+                <details key={item.question} className="random-faq-item">
+                  <summary className="random-faq-question">{item.question}</summary>
+                  <p className="random-faq-answer">{item.answer}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        ) : null}
 
         <footer className="random-footer">
           <div className="random-footer-links">
