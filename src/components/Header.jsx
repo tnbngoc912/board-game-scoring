@@ -4,7 +4,6 @@ import { useChristmasTheme } from '../hooks/useChristmasTheme'
 import {
   ChristmasLightsStrip,
   ChristmasSantaHat,
-  ChristmasToggleButton,
 } from './ui/ChristmasHeaderDecor'
 
 function BgScoreLogo() {
@@ -44,7 +43,7 @@ function HeaderBrand({ title, showSantaHat }) {
 
 export function Header({ onBack, onClose, isCloseDisabled = false, title, rightElement }) {
   const headerRef = useRef(null)
-  const { isSeason, enabled: christmasEnabled, toggle: toggleChristmas } = useChristmasTheme()
+  const { enabled: christmasEnabled } = useChristmasTheme()
 
   useEffect(() => {
     const header = headerRef.current
@@ -91,8 +90,6 @@ export function Header({ onBack, onClose, isCloseDisabled = false, title, rightE
           >
             <Image src="/close-icon.svg" alt='' width={32} height={32} />
           </button>
-        ) : isSeason ? (
-          <ChristmasToggleButton enabled={christmasEnabled} onToggle={toggleChristmas} />
         ) : (
           <div className="score-entry-spacer" aria-hidden="true" />
         )}

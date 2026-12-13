@@ -1,8 +1,13 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
-import { isChristmasSeason, useChristmasTheme } from '../../../src/hooks/useChristmasTheme'
+import {
+  isChristmasSeason,
+  SEASONAL_EFFECTS_STORAGE_KEY,
+  useChristmasTheme,
+  useSeasonalEffects,
+} from '../../../src/hooks/useChristmasTheme'
 
-describe('useChristmasTheme', () => {
+describe('useChristmasTheme & useSeasonalEffects', () => {
   const originalEnv = process.env.NEXT_PUBLIC_CHRISTMAS_THEME
 
   beforeEach(() => {
@@ -26,25 +31,28 @@ describe('useChristmasTheme', () => {
     expect(isChristmasSeason(new Date(2026, 6, 15))).toBe(false)
   })
 
-  it('hỗ trợ toggle bật/tắt và lưu vào localStorage', () => {
+  it('hỗ trợ toggle bật/tắt chung hiệu ứng theo mùa và đồng bộ với useChristmasTheme', () => {
     process.env.NEXT_PUBLIC_CHRISTMAS_THEME = 'true'
-    const { result } = renderHook(() => useChristmasTheme())
+    const seasonal = renderHook(() => useSeasonalEffects())
+    const christmas = renderHook(() => useChristmasTheme())
 
-    expect(result.current.isSeason).toBe(true)
-    expect(result.current.enabled).toBe(true)
-
-    act(() => {
-      result.current.toggle()
-    })
-
-    expect(result.current.enabled).toBe(false)
-    expect(window.localStorage.getItem('bg_christmas_enabled')).toBe('false')
+    expect(seasonal.result.current.enabled).toBe(true)
+    expect(christmas.result.current.enabled).toBe(true)
 
     act(() => {
-      result.current.toggle()
+      seasonal.result.current.toggle()
     })
 
-    expect(result.current.enabled).toBe(true)
-    expect(window.localStorage.getItem('bg_christmas_enabled')).toBe('true')
+    expect(seasonal.result.current.enabled).toBe(false)
+    expect(christmas.result.current.enabled).toBe(false)
+    expect(window.localStorage.getItem(SEASONAL_EFFECTS_STORAGE_KEY)).toBe('false')
+
+    act(() => {
+      seasonal.result.current.toggle()
+    })
+
+    expect(seasonal.result.current.enabled).toBe(true)
+    expect(christmas.result.current.enabled).toBe(true)
+    expect(window.localStorage.getItem(SEASONAL_EFFECTS_STORAGE_KEY)).toBe('true')
   })
 })

@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useState } from 'react'
 
-const STORAGE_KEY = 'bg_christmas_enabled'
-const SYNC_EVENT = 'bg-christmas-theme-change'
+export const SEASONAL_EFFECTS_STORAGE_KEY = 'bg_seasonal_effects_enabled'
+const LEGACY_CHRISTMAS_KEY = 'bg_christmas_enabled'
+const SYNC_EVENT = 'bg-seasonal-effects-change'
 
 /**
  * Tự động bật trong mùa Giáng Sinh: từ 1/12 đến hết 5/1.
@@ -22,26 +23,30 @@ export function isChristmasSeason(date = new Date()) {
 function readStoredPreference() {
   if (typeof window === 'undefined') return true
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
-    if (raw === 'false') return false
+    const raw = window.localStorage.getItem(SEASONAL_EFFECTS_STORAGE_KEY)
+    if (raw !== null) return raw !== 'false'
+
+    const legacy = window.localStorage.getItem(LEGACY_CHRISTMAS_KEY)
+    if (legacy === 'false') return false
     return true
   } catch {
     return true
   }
 }
 
-export function useChristmasTheme() {
+/**
+ * Công tắc dùng chung cho toàn bộ hiệu ứng theo mùa (Giáng Sinh, Tết, lễ hội...).
+ */
+export function useSeasonalEffects() {
   const [mounted, setMounted] = useState(false)
-  const [isSeason, setIsSeason] = useState(false)
-  const [userEnabled, setUserEnabled] = useState(true)
+  const [enabled, setEnabled] = useState(true)
 
   useEffect(() => {
     setMounted(true)
-    setIsSeason(isChristmasSeason())
-    setUserEnabled(readStoredPreference())
+    setEnabled(readStoredPreference())
 
     const handleSync = () => {
-      setUserEnabled(readStoredPreference())
+      setEnabled(readStoredPreference())
     }
 
     window.addEventListener(SYNC_EVENT, handleSync)
@@ -54,22 +59,39 @@ export function useChristmasTheme() {
   }, [])
 
   const toggle = useCallback(() => {
-    setUserEnabled((prev) => {
-      const next = !prev
+    let nextValue = true
+    setEnabled((prev) => {
+      nextValue = !prev
       try {
-        window.localStorage.setItem(STORAGE_KEY, String(next))
+        window.localStorage.setItem(SEASONAL_EFFECTS_STORAGE_KEY, String(nextValue))
         window.dispatchEvent(new Event(SYNC_EVENT))
       } catch {
         // Bỏ qua nếu localStorage bị chặn
       }
-      return next
+      return nextValue
     })
+    return nextValue
+  }, [])
+
+  return {
+    mounted,
+    enabled: mounted ? enabled : true,
+    toggle,
+  }
+}
+
+export function useChristmasTheme() {
+  const { mounted, enabled: seasonalEnabled, toggle } = useSeasonalEffects()
+  const [isSeason, setIsSeason] = useState(false)
+
+  useEffect(() => {
+    setIsSeason(isChristmasSeason())
   }, [])
 
   return {
     mounted,
     isSeason: mounted && isSeason,
-    enabled: mounted && isSeason && userEnabled,
+    enabled: mounted && isSeason && seasonalEnabled,
     toggle,
   }
 }

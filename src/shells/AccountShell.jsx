@@ -17,6 +17,7 @@ import { Header } from '../components/Header'
 import { PullToRefresh } from '../components/ui/PullToRefresh'
 import { Icon } from '../components/ui/Icon'
 import { useIsStandalone } from '../hooks/useIsStandalone'
+import { useSeasonalEffects } from '../hooks/useChristmasTheme'
 
 const FCM_ENABLED_KEY = 'scorekeeper_fcm_enabled'
 
@@ -28,6 +29,7 @@ export function AccountShell() {
   const [isUpdatingPush, setIsUpdatingPush] = useState(false)
   const [isMembersModalOpen, setIsMembersModalOpen] = useState(false)
   const [isAddGroupModalOpen, setIsAddGroupModalOpen] = useState(false)
+  const { enabled: isSeasonalEnabled, toggle: toggleSeasonalEffects } = useSeasonalEffects()
   const [memberCount, setMemberCount] = useState(null)
   const [pendingMemberCount, setPendingMemberCount] = useState(0)
   const isStandalone = useIsStandalone()
@@ -249,6 +251,31 @@ export function AccountShell() {
                   </div>
                 </button>
               </div>
+
+              <button
+                className="btn-account-action btn-account-action-with-meta"
+                type="button"
+                role="switch"
+                aria-checked={isSeasonalEnabled}
+                onClick={() => {
+                  const next = !isSeasonalEnabled
+                  toggleSeasonalEffects()
+                  showToast(next ? 'Đã bật hiệu ứng theo mùa' : 'Đã tắt hiệu ứng theo mùa')
+                }}
+              >
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <strong>Hiệu ứng theo mùa</strong>
+                  <small>
+                    Trang trí dịp lễ (Giáng Sinh, Tết...)
+                  </small>
+                </span>
+                <span
+                  className={`seasonal-toggle-switch${isSeasonalEnabled ? ' seasonal-toggle-switch--active' : ''}`}
+                  aria-hidden="true"
+                >
+                  <span className="seasonal-toggle-thumb" />
+                </span>
+              </button>
 
               <button 
                 className="btn-account-action" 
