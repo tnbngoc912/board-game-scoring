@@ -1,5 +1,11 @@
 import React, { useEffect, useRef } from 'react'
 import Image from "next/image"
+import { useChristmasTheme } from '../hooks/useChristmasTheme'
+import {
+  ChristmasLightsStrip,
+  ChristmasSantaHat,
+  ChristmasToggleButton,
+} from './ui/ChristmasHeaderDecor'
 
 function BgScoreLogo() {
   return (
@@ -23,16 +29,22 @@ function BgScoreLogo() {
   )
 }
 
-function HeaderBrand({ title }) {
+function HeaderBrand({ title, showSantaHat }) {
   if (title) {
     return <div className="title-header" title={title}>{title}</div>
   }
 
-  return <BgScoreLogo />
+  return (
+    <div className="christmas-brand-wrap">
+      {showSantaHat ? <ChristmasSantaHat /> : null}
+      <BgScoreLogo />
+    </div>
+  )
 }
 
 export function Header({ onBack, onClose, isCloseDisabled = false, title, rightElement }) {
   const headerRef = useRef(null)
+  const { isSeason, enabled: christmasEnabled, toggle: toggleChristmas } = useChristmasTheme()
 
   useEffect(() => {
     const header = headerRef.current
@@ -54,6 +66,7 @@ export function Header({ onBack, onClose, isCloseDisabled = false, title, rightE
 
   return (
     <header ref={headerRef} className="overview-header" aria-label="BGScore">
+      {christmasEnabled ? <ChristmasLightsStrip /> : null}
       <div className="overview-topbar">
         {onBack ? (
           <button className="overview-back-btn" onClick={onBack} aria-label="Quay lại">
@@ -63,7 +76,7 @@ export function Header({ onBack, onClose, isCloseDisabled = false, title, rightE
           <div className="score-entry-spacer" aria-hidden="true" />
         )}
 
-        <HeaderBrand title={title} />
+        <HeaderBrand title={title} showSantaHat={christmasEnabled} />
 
         {rightElement ? (
           <div style={{ justifySelf: 'end', display: 'grid', placeItems: 'center' }}>
@@ -78,6 +91,8 @@ export function Header({ onBack, onClose, isCloseDisabled = false, title, rightE
           >
             <Image src="/close-icon.svg" alt='' width={32} height={32} />
           </button>
+        ) : isSeason ? (
+          <ChristmasToggleButton enabled={christmasEnabled} onToggle={toggleChristmas} />
         ) : (
           <div className="score-entry-spacer" aria-hidden="true" />
         )}

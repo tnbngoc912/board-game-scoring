@@ -6,6 +6,7 @@ import { FcmForegroundListener } from '../components/notifications/FcmForeground
 import { GlobalErrorMonitor } from '../components/notifications/GlobalErrorMonitor'
 import { IosInstallPrompt } from '../components/IosInstallPrompt'
 import { SplashScreen } from '../components/ui/SplashScreen'
+import { ChristmasSnowfall } from '../components/ui/ChristmasSnowfall'
 
 const barlow = Barlow_Semi_Condensed({
   subsets: ['latin', 'latin-ext', 'vietnamese'],
@@ -28,12 +29,14 @@ export const metadata = {
     manifest: "/manifest.webmanifest",
     icons: {
         icon: [
-            { url: "/favicon.svg", type: "image/svg+xml" },
-            { url: "/icon-192x192.png", sizes: "192x192", type: "image/png" },
-            { url: "/icon-512x512.png", sizes: "512x512", type: "image/png" },
+            { url: "/favicon-32x32.png?v=2", sizes: "32x32", type: "image/png" },
+            { url: "/favicon.png?v=2", sizes: "64x64", type: "image/png" },
+            { url: "/icon-192x192.png?v=2", sizes: "192x192", type: "image/png" },
+            { url: "/icon-512x512.png?v=2", sizes: "512x512", type: "image/png" },
         ],
+        shortcut: "/favicon.png?v=2",
         apple: [
-            { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+            { url: "/apple-touch-icon.png?v=2", sizes: "180x180", type: "image/png" },
         ],
     },
     openGraph: {
@@ -43,7 +46,7 @@ export const metadata = {
         url: appUrl,
         images: [
             {
-                url: "/og-image.png",
+                url: "/og-image.png?v=2",
                 width: 1200,
                 height: 1200,
                 alt: "Ứng dụng lưu điểm BoardGame",
@@ -54,7 +57,7 @@ export const metadata = {
         card: "summary_large_image",
         title: "BG Score",
         description: "Ứng dụng lưu điểm BoardGame",
-        images: ["/og-image.png"],
+        images: ["/og-image.png?v=2"],
     },
     other: {
         "google-adsense-account": "ca-pub-4255488699019892",
@@ -94,6 +97,7 @@ export default function RootLayout({ children }) {
           />
         ) : null}
         <SplashScreen />
+        <ChristmasSnowfall />
         <GlobalErrorMonitor />
         <FcmForegroundListener />
         {children}
