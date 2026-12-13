@@ -3,6 +3,7 @@ import Script from 'next/script'
 import '../index.css'
 import { ScrollRestorer } from '../components/navigation/ScrollRestorer'
 import { FcmForegroundListener } from '../components/notifications/FcmForegroundListener'
+import { GlobalErrorMonitor } from '../components/notifications/GlobalErrorMonitor'
 import { IosInstallPrompt } from '../components/IosInstallPrompt'
 import { SplashScreen } from '../components/ui/SplashScreen'
 
@@ -93,6 +94,7 @@ export default function RootLayout({ children }) {
           />
         ) : null}
         <SplashScreen />
+        <GlobalErrorMonitor />
         <FcmForegroundListener />
         {children}
         <IosInstallPrompt />
