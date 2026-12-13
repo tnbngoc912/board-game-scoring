@@ -3,6 +3,7 @@ import { normalizeBoardGame, normalizeBoardGameOverview } from '../store/mappers
 import { getEntityId, unwrapEntity, unwrapList } from '../store/mappers/entityMapper'
 import { normalizeMatch, normalizeMatchDetail } from '../store/mappers/matchMapper'
 import { compressImage } from '../utils/imageCompressor'
+import { reportClientError } from '../lib/errorReporter'
 
 function resolveApiBaseUrl() {
   const envUrl = process.env.NEXT_PUBLIC_API_BASE_URL
@@ -98,15 +99,28 @@ function triggerTokenExpired() {
 async function request(path, options = {}) {
   const token = getAuthToken()
   const groupId = getActiveGroupId()
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(groupId ? { 'X-Group-Id': groupId } : {}),
-      ...options.headers,
-    },
-  })
+  const method = (options.method || 'GET').toUpperCase()
+  let response
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(groupId ? { 'X-Group-Id': groupId } : {}),
+        ...options.headers,
+      },
+    })
+  } catch (networkErr) {
+    reportClientError({
+      type: 'NETWORK_ERROR',
+      method,
+      endpoint: path,
+      message: networkErr?.message || 'Network request failed',
+      stack: networkErr?.stack,
+    })
+    throw networkErr
+  }
 
   const text = await response.text()
   const payload = text ? JSON.parse(text) : null
@@ -115,7 +129,16 @@ async function request(path, options = {}) {
     if (response.status === 401) {
       triggerTokenExpired()
     }
-    throw new Error(payload?.message || payload?.error || `API request failed: ${response.status}`)
+    const errMsg = payload?.message || payload?.error || `API request failed: ${response.status}`
+    reportClientError({
+      type: 'API_ERROR',
+      statusCode: response.status,
+      method,
+      endpoint: path,
+      message: errMsg,
+      extra: payload,
+    })
+    throw new Error(errMsg)
   }
 
   if (options.raw) {
@@ -160,7 +183,16 @@ async function requestFormData(path, formData, options = {}, retries = 2) {
           await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)))
           continue
         }
-        throw new Error(payload?.message || payload?.error || `API request failed: ${response.status}`)
+        const errMsg = payload?.message || payload?.error || `API request failed: ${response.status}`
+        reportClientError({
+          type: 'API_FORM_ERROR',
+          statusCode: response.status,
+          method: (options.method || 'POST').toUpperCase(),
+          endpoint: path,
+          message: errMsg,
+          extra: payload,
+        })
+        throw new Error(errMsg)
       }
 
       return payload?.data || payload
@@ -173,6 +205,15 @@ async function requestFormData(path, formData, options = {}, retries = 2) {
         console.warn(`Upload thất bại (${error.message || 'Mạng yếu'}), đang thử lại lần ${attempt + 1}...`)
         await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)))
         continue
+      }
+      if (isNetworkError) {
+        reportClientError({
+          type: 'NETWORK_FORM_ERROR',
+          method: (options.method || 'POST').toUpperCase(),
+          endpoint: path,
+          message: error?.message || 'Upload failed',
+          stack: error?.stack,
+        })
       }
       throw error
     }
