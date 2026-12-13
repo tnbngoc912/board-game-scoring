@@ -7,6 +7,7 @@ import { GlobalErrorMonitor } from '../components/notifications/GlobalErrorMonit
 import { IosInstallPrompt } from '../components/IosInstallPrompt'
 import { SplashScreen } from '../components/ui/SplashScreen'
 import { ChristmasSnowfall } from '../components/ui/ChristmasSnowfall'
+import { TetPetalsFall } from '../components/ui/TetPetalsFall'
 
 const barlow = Barlow_Semi_Condensed({
   subsets: ['latin', 'latin-ext', 'vietnamese'],
@@ -98,6 +99,7 @@ export default function RootLayout({ children }) {
         ) : null}
         <SplashScreen />
         <ChristmasSnowfall />
+        <TetPetalsFall />
         <GlobalErrorMonitor />
         <FcmForegroundListener />
         {children}

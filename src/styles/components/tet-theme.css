@@ -1,0 +1,114 @@
+/* =========================================
+   Tet (Lunar New Year) Seasonal Theme
+   ========================================= */
+
+.tet-petals-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 45;
+}
+
+/* Dải dây đỏ & đèn lồng mini dọc mép trên Header */
+.tet-lanterns-strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 22px;
+  pointer-events: none;
+  overflow: hidden;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  padding: 0 8px;
+  z-index: 2;
+}
+
+.tet-lanterns-wire {
+  position: absolute;
+  top: -5px;
+  left: -4px;
+  right: -4px;
+  height: 10px;
+  border-bottom: 1.5px solid rgba(255, 209, 102, 0.72);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.tet-lantern {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 2px;
+  transform-origin: top center;
+  will-change: transform;
+  animation: tetLanternSway 3.4s ease-in-out infinite;
+}
+
+.tet-lantern:nth-child(odd) {
+  animation-delay: 0.7s;
+  animation-duration: 3.9s;
+}
+
+.tet-lantern:nth-child(3n) {
+  animation-delay: 1.4s;
+  animation-duration: 3.1s;
+}
+
+.tet-lantern-cap {
+  width: 5px;
+  height: 2px;
+  border-radius: 1px;
+  background: #ffd166;
+}
+
+.tet-lantern-body {
+  width: 9px;
+  height: 10px;
+  border-radius: 45% 45% 48% 48%;
+  background: radial-gradient(circle at 35% 35%, #ff6b5b 0%, #d92626 65%, #a81818 100%);
+  box-shadow: 0 0 6px 1px rgba(255, 196, 80, 0.55);
+  border-left: 1px solid rgba(255, 209, 102, 0.45);
+  border-right: 1px solid rgba(255, 209, 102, 0.45);
+}
+
+.tet-lantern-tassel {
+  width: 1.5px;
+  height: 5px;
+  background: linear-gradient(to bottom, #ffd166, #f59e0b);
+  border-radius: 1px;
+}
+
+@keyframes tetLanternSway {
+  0%, 100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+/* Nhánh hoa mai vàng nhỏ xinh đặt trên logo BGScore */
+.tet-blossom-badge {
+  position: absolute;
+  top: -11px;
+  left: -12px;
+  width: 24px;
+  height: 22px;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.22));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tet-petals-canvas {
+    display: none;
+  }
+
+  .tet-lantern {
+    animation: none;
+  }
+}
