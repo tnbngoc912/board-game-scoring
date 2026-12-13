@@ -1,5 +1,6 @@
 import '../../../styles/features/public-hub.css'
 import { GameDetailClient } from './GameDetailClient'
+import { buildGameSeoMetadata } from '../../../lib/seo'
 
 const SITE_URL = 'https://www.homeboard.fun'
 const BACKEND_URL = process.env.BACKEND_PROXY_TARGET || 'https://api.homeboard.fun'
@@ -41,44 +42,13 @@ export async function generateMetadata({ params }) {
   const game = await fetchPublicGameServer(slug)
 
   const displayName = game?.name || humanizeSlug(slug) || 'Board Game'
-  const title = `Tính điểm ${displayName} — Board Game | BGScore`
-  const description =
-    game?.description ||
-    `Tính điểm ${displayName} nhanh trên điện thoại. Xem số người chơi, thời lượng, các mục chấm điểm và phe phái của board game ${displayName} trên BGScore.`
   const canonicalUrl = `${SITE_URL}/games/${encodeURIComponent(slug)}`
-  const ogImages = game?.thumbnail_url
-    ? [{ url: game.thumbnail_url, alt: `Board game ${displayName}` }]
-    : [{ url: '/og-image.png?v=2', width: 1200, height: 1200, alt: `Board game ${displayName}` }]
 
-  return {
-    title,
-    description,
-    keywords: [
-      `tính điểm ${displayName}`,
-      `cách tính điểm ${displayName}`,
-      `bảng điểm ${displayName}`,
-      `${displayName} board game`,
-      `chấm điểm ${displayName}`,
-      'tính điểm board game',
-      'BGScore',
-    ],
-    alternates: {
-      canonical: canonicalUrl,
-    },
-    openGraph: {
-      title,
-      description,
-      url: canonicalUrl,
-      type: 'article',
-      images: ogImages,
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-      images: ogImages.map((img) => img.url),
-    },
-  }
+  return buildGameSeoMetadata(game, {
+    slug,
+    displayName,
+    canonicalUrl,
+  })
 }
 
 function formatPlayersText(min, max) {
