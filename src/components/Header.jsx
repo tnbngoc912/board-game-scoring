@@ -1,10 +1,14 @@
 import React, { useEffect, useRef } from 'react'
 import Image from "next/image"
-import { useChristmasTheme } from '../hooks/useChristmasTheme'
+import { useActiveSeason } from '../hooks/useChristmasTheme'
 import {
   ChristmasLightsStrip,
   ChristmasSantaHat,
 } from './ui/ChristmasHeaderDecor'
+import {
+  TetLanternsStrip,
+  TetBlossomBadge,
+} from './ui/TetHeaderDecor'
 
 function BgScoreLogo() {
   return (
@@ -28,14 +32,15 @@ function BgScoreLogo() {
   )
 }
 
-function HeaderBrand({ title, showSantaHat }) {
+function HeaderBrand({ title, season }) {
   if (title) {
     return <div className="title-header" title={title}>{title}</div>
   }
 
   return (
     <div className="christmas-brand-wrap">
-      {showSantaHat ? <ChristmasSantaHat /> : null}
+      {season === 'christmas' ? <ChristmasSantaHat /> : null}
+      {season === 'tet' ? <TetBlossomBadge /> : null}
       <BgScoreLogo />
     </div>
   )
@@ -43,7 +48,7 @@ function HeaderBrand({ title, showSantaHat }) {
 
 export function Header({ onBack, onClose, isCloseDisabled = false, title, rightElement }) {
   const headerRef = useRef(null)
-  const { enabled: christmasEnabled } = useChristmasTheme()
+  const { season } = useActiveSeason()
 
   useEffect(() => {
     const header = headerRef.current
@@ -65,7 +70,8 @@ export function Header({ onBack, onClose, isCloseDisabled = false, title, rightE
 
   return (
     <header ref={headerRef} className="overview-header" aria-label="BGScore">
-      {christmasEnabled ? <ChristmasLightsStrip /> : null}
+      {season === 'christmas' ? <ChristmasLightsStrip /> : null}
+      {season === 'tet' ? <TetLanternsStrip /> : null}
       <div className="overview-topbar">
         {onBack ? (
           <button className="overview-back-btn" onClick={onBack} aria-label="Quay lại">
@@ -75,7 +81,7 @@ export function Header({ onBack, onClose, isCloseDisabled = false, title, rightE
           <div className="score-entry-spacer" aria-hidden="true" />
         )}
 
-        <HeaderBrand title={title} showSantaHat={christmasEnabled} />
+        <HeaderBrand title={title} season={season} />
 
         {rightElement ? (
           <div style={{ justifySelf: 'end', display: 'grid', placeItems: 'center' }}>
