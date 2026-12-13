@@ -36,14 +36,14 @@ export default function manifest() {
           },
           {
               src: "/apple-touch-icon.png",
-              sizes: "2000x2000",
+              sizes: "180x180",
               type: "image/png",
               purpose: "any",
           },
           {
-              src: "/favicon.svg",
-              sizes: "any",
-              type: "image/svg+xml",
+              src: "/favicon.png",
+              sizes: "64x64",
+              type: "image/png",
           },
       ],
   };
