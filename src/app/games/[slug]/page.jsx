@@ -40,16 +40,28 @@ export async function generateMetadata({ params }) {
   const { slug } = await params
   const game = await fetchPublicGameServer(slug)
 
-  const displayName = game?.name || humanizeSlug(slug) || 'Chi tiết BoardGame'
-  const title = `${displayName} — Bảng điểm & Thông tin BoardGame | BGScore`
+  const displayName = game?.name || humanizeSlug(slug) || 'Board Game'
+  const title = `Tính điểm ${displayName} — Board Game | BGScore`
   const description =
     game?.description ||
-    `Xem thông tin số người chơi, thời lượng, cấu trúc bảng điểm mẫu và danh sách phe phái của ${displayName} trên BGScore.`
+    `Tính điểm ${displayName} nhanh trên điện thoại. Xem số người chơi, thời lượng, các mục chấm điểm và phe phái của board game ${displayName} trên BGScore.`
   const canonicalUrl = `${SITE_URL}/games/${encodeURIComponent(slug)}`
+  const ogImages = game?.thumbnail_url
+    ? [{ url: game.thumbnail_url, alt: `Board game ${displayName}` }]
+    : [{ url: '/og-image.png?v=2', width: 1200, height: 1200, alt: `Board game ${displayName}` }]
 
   return {
     title,
     description,
+    keywords: [
+      `tính điểm ${displayName}`,
+      `cách tính điểm ${displayName}`,
+      `bảng điểm ${displayName}`,
+      `${displayName} board game`,
+      `chấm điểm ${displayName}`,
+      'tính điểm board game',
+      'BGScore',
+    ],
     alternates: {
       canonical: canonicalUrl,
     },
@@ -58,16 +70,165 @@ export async function generateMetadata({ params }) {
       description,
       url: canonicalUrl,
       type: 'article',
-      images: game?.thumbnail_url
-        ? [{ url: game.thumbnail_url, alt: displayName }]
-        : [{ url: '/og-image.png', width: 1200, height: 1200, alt: displayName }],
+      images: ogImages,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: ogImages.map((img) => img.url),
     },
   }
+}
+
+function formatPlayersText(min, max) {
+  if (!min && !max) return '2 người trở lên'
+  if (min && max && min !== max) return `${min}–${max} người`
+  return `${min || max} người`
+}
+
+function formatPlayTimeText(min, max) {
+  if (!min && !max) return 'linh hoạt tùy nhóm chơi'
+  if (min && max && min !== max) return `${min}–${max} phút`
+  return `${min || max} phút`
+}
+
+function buildGameFaqs(game, displayName) {
+  if (!game) return []
+
+  const playersText = formatPlayersText(game.min_players, game.max_players)
+  const playTimeText = formatPlayTimeText(game.min_play_time, game.max_play_time)
+  const scoreColumns = Array.isArray(game.score_columns) ? game.score_columns : []
+  const factions = Array.isArray(game.factions) ? game.factions : []
+
+  let scoringAnswer = `Trong ${displayName}, người chơi nhập tổng điểm cuối ván trực tiếp trên bảng điểm BGScore để tự động xếp hạng.`
+  if (game.scoring_type === 'WINNER_ONLY') {
+    scoringAnswer = `${displayName} chấm kết quả theo người thắng hoặc phe giành chiến thắng cuối ván, không cần cộng nhiều cột điểm lẻ.`
+  } else if (scoreColumns.length > 0) {
+    const colNames = scoreColumns
+      .map((col) => (col?.name ? String(col.name).trim() : ''))
+      .filter(Boolean)
+    scoringAnswer = `Tổng điểm ${displayName} được cộng từ ${colNames.length} mục: ${colNames.join(', ')}. Bạn có thể nhập từng mục trên BGScore để hệ thống tự cộng tổng nhanh.`
+  }
+
+  const faqs = [
+    {
+      question: `${displayName} chơi được mấy người và mất bao lâu?`,
+      answer: `Board game ${displayName} hỗ trợ ${playersText}, thời lượng trung bình mỗi ván khoảng ${playTimeText}.`,
+    },
+    {
+      question: `Cách tính điểm ${displayName} gồm những mục nào?`,
+      answer: scoringAnswer,
+    },
+  ]
+
+  if (factions.length > 0) {
+    const factionNames = factions
+      .map((f) => (f?.name ? String(f.name).trim() : ''))
+      .filter(Boolean)
+    const preview =
+      factionNames.length > 10
+        ? `${factionNames.slice(0, 10).join(', ')} và ${factionNames.length - 10} phe khác`
+        : factionNames.join(', ')
+    faqs.push({
+      question: `${displayName} có những phe phái / nhân vật nào?`,
+      answer: `${displayName} có ${factions.length} phe phái / nhân vật trên BGScore, gồm: ${preview}.`,
+    })
+  }
+
+  return faqs
 }
 
 export default async function PublicGameDetailPage({ params }) {
   const { slug } = await params
   const initialGame = await fetchPublicGameServer(slug)
+  const displayName = initialGame?.name || humanizeSlug(slug) || 'Board Game'
+  const canonicalUrl = `${SITE_URL}/games/${encodeURIComponent(slug)}`
+  const faqs = buildGameFaqs(initialGame, displayName)
+  const categories = Array.isArray(initialGame?.category_ids)
+    ? initialGame.category_ids
+        .map((cat) => (typeof cat === 'string' ? cat : cat?.name))
+        .filter(Boolean)
+    : []
 
-  return <GameDetailClient slug={slug} initialGame={initialGame} />
+  const graph = [
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Trang chủ',
+          item: `${SITE_URL}/`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Board Game',
+          item: `${SITE_URL}/games`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: displayName,
+          item: canonicalUrl,
+        },
+      ],
+    },
+  ]
+
+  if (initialGame) {
+    const gameEntity = {
+      '@type': 'Game',
+      name: displayName,
+      url: canonicalUrl,
+      inLanguage: 'vi-VN',
+      description:
+        initialGame.description ||
+        `Board game ${displayName} dành cho ${formatPlayersText(initialGame.min_players, initialGame.max_players)}, thời lượng ${formatPlayTimeText(initialGame.min_play_time, initialGame.max_play_time)}.`,
+    }
+    if (initialGame.thumbnail_url) {
+      gameEntity.image = initialGame.thumbnail_url
+    }
+    if (categories.length > 0) {
+      gameEntity.genre = categories
+    }
+    if (initialGame.min_players || initialGame.max_players) {
+      gameEntity.numberOfPlayers = {
+        '@type': 'QuantitativeValue',
+        ...(initialGame.min_players ? { minValue: initialGame.min_players } : {}),
+        ...(initialGame.max_players ? { maxValue: initialGame.max_players } : {}),
+      }
+    }
+    graph.push(gameEntity)
+  }
+
+  if (faqs.length > 0) {
+    graph.push({
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.answer,
+        },
+      })),
+    })
+  }
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': graph,
+  }
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <GameDetailClient slug={slug} initialGame={initialGame} faqs={faqs} />
+    </>
+  )
 }

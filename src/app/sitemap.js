@@ -1,6 +1,8 @@
 const SITE_URL = 'https://www.homeboard.fun'
 const BACKEND_URL = process.env.BACKEND_PROXY_TARGET || 'https://api.homeboard.fun'
 
+export const revalidate = 3600
+
 async function fetchPublicGameSitemapItems() {
   const controller = new AbortController()
   const timeoutId = setTimeout(() => controller.abort(), 4000)
