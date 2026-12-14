@@ -193,17 +193,17 @@ export function GamesHubClient({
     <div className="public-hub-page">
       <header className="public-hub-header">
         <div className="public-hub-header-inner">
-          <Link href="/" className="public-hub-brand" aria-label="BGScore Trang chủ">
+          <Link href="/" className="public-hub-brand" aria-label="HomeBoard Trang chủ">
             <Image
               src="/logo.png"
-              alt="BGScore"
+              alt="HomeBoard"
               width={34}
               height={34}
               unoptimized
               priority
               className="public-hub-brand-logo"
             />
-            <span>BGScore</span>
+            <span>HomeBoard</span>
           </Link>
 
           <nav className="public-hub-header-actions" aria-label="Điều hướng chính">
@@ -446,7 +446,7 @@ export function GamesHubClient({
           </div>
           <p className="public-hub-footer-copy">
             <BookOpen size={14} strokeWidth={1.5} aria-hidden="true" />
-            <span>BGScore — Ứng dụng ghi điểm &amp; lưu trữ lịch sử BoardGame cho hội bạn chơi.</span>
+            <span>HomeBoard — Thư viện BoardGame &amp; ứng dụng ghi điểm BGScore cho hội bạn chơi.</span>
           </p>
         </footer>
       </main>
