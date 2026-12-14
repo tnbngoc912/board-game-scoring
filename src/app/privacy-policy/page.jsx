@@ -3,7 +3,7 @@ import Link from 'next/link'
 import '../../styles/features/public-legal.css'
 
 export const metadata = {
-  title: 'Chính sách bảo mật | BGScore',
+  title: 'Chính sách bảo mật | HomeBoard',
   description:
     'Chính sách bảo mật của BGScore / HomeBoard về việc thu thập dữ liệu tối thiểu, cookie Google AdSense và quyền riêng tư của người dùng.',
   alternates: {
