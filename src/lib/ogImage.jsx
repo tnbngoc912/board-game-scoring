@@ -1,6 +1,7 @@
 import { ImageResponse } from 'next/og'
 import fs from 'fs'
 import path from 'path'
+import { SITE_URL } from './seo'
 
 export const OG_IMAGE_SIZE = {
   width: 1200,
@@ -24,16 +25,41 @@ function readPublicImageAsDataUri(relativePath, mime) {
   }
 }
 
-function getLogoDataUri() {
+async function fetchImageAsDataUri(url) {
+  if (!url || typeof url !== 'string' || !/^https?:\/\//i.test(url)) return null
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), 3500)
+  try {
+    const res = await fetch(url, { signal: controller.signal })
+    if (!res.ok) return null
+    const mime = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase()
+    if (!['image/jpeg', 'image/jpg', 'image/png', 'image/gif'].includes(mime)) {
+      return null
+    }
+    const buf = Buffer.from(await res.arrayBuffer())
+    if (buf.byteLength === 0 || buf.byteLength > 5 * 1024 * 1024) return null
+    return `data:${mime === 'image/jpg' ? 'image/jpeg' : mime};base64,${buf.toString('base64')}`
+  } catch {
+    return null
+  } finally {
+    clearTimeout(timeoutId)
+  }
+}
+
+async function getLogoDataUri() {
   if (!cachedLogoDataUri) {
-    cachedLogoDataUri = readPublicImageAsDataUri('logo.png', 'image/png')
+    cachedLogoDataUri =
+      readPublicImageAsDataUri('logo.png', 'image/png') ||
+      (await fetchImageAsDataUri(`${SITE_URL}/logo.png`))
   }
   return cachedLogoDataUri
 }
 
-function getFallbackHeroDataUri() {
+async function getFallbackHeroDataUri() {
   if (!cachedFallbackHeroDataUri) {
-    cachedFallbackHeroDataUri = readPublicImageAsDataUri('images/hero-tabletop.jpg', 'image/jpeg')
+    cachedFallbackHeroDataUri =
+      readPublicImageAsDataUri('images/hero-tabletop.jpg', 'image/jpeg') ||
+      (await fetchImageAsDataUri(`${SITE_URL}/images/hero-tabletop.jpg`))
   }
   return cachedFallbackHeroDataUri
 }
@@ -94,7 +120,7 @@ async function resolveRightImageDataUri(url) {
   const trimmed = url.trim()
   if (!trimmed || trimmed.startsWith('/og-image.png')) return null
 
-  // Support local public images (e.g. /images/...)
+  // Support local public images (e.g. /images/...) with CDN fallback on Vercel Serverless
   if (trimmed.startsWith('/')) {
     const lower = trimmed.split('?')[0].toLowerCase()
     const mime = lower.endsWith('.png')
@@ -102,28 +128,12 @@ async function resolveRightImageDataUri(url) {
       : lower.endsWith('.jpg') || lower.endsWith('.jpeg')
         ? 'image/jpeg'
         : null
-    return mime ? readPublicImageAsDataUri(trimmed, mime) : null
+    const localDataUri = mime ? readPublicImageAsDataUri(trimmed, mime) : null
+    if (localDataUri) return localDataUri
+    return fetchImageAsDataUri(`${SITE_URL}${trimmed}`)
   }
 
-  if (!/^https?:\/\//i.test(trimmed)) return null
-
-  const controller = new AbortController()
-  const timeoutId = setTimeout(() => controller.abort(), 3500)
-  try {
-    const res = await fetch(trimmed, { signal: controller.signal })
-    if (!res.ok) return null
-    const mime = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase()
-    if (!['image/jpeg', 'image/jpg', 'image/png', 'image/gif'].includes(mime)) {
-      return null
-    }
-    const buf = Buffer.from(await res.arrayBuffer())
-    if (buf.byteLength === 0 || buf.byteLength > 5 * 1024 * 1024) return null
-    return `data:${mime === 'image/jpg' ? 'image/jpeg' : mime};base64,${buf.toString('base64')}`
-  } catch {
-    return null
-  } finally {
-    clearTimeout(timeoutId)
-  }
+  return fetchImageAsDataUri(trimmed)
 }
 
 function getTitleFontSize(text) {
@@ -141,8 +151,9 @@ export async function renderHomeBoardOgImage({
   badgeText = 'BGScore · Thư viện Board Game',
   rightImageUrl = '',
 }) {
-  const [fonts, customRightSrc] = await Promise.all([
+  const [fonts, logoSrc, customRightSrc] = await Promise.all([
     loadFonts(),
+    getLogoDataUri(),
     resolveRightImageDataUri(rightImageUrl),
   ])
 
@@ -151,8 +162,7 @@ export async function renderHomeBoardOgImage({
   const displayUrl =
     String(urlPath).length > 42 ? `${String(urlPath).slice(0, 39)}...` : String(urlPath)
 
-  const logoSrc = getLogoDataUri()
-  const rightSrc = customRightSrc || getFallbackHeroDataUri()
+  const rightSrc = customRightSrc || (await getFallbackHeroDataUri())
 
   const titleFontSize = getTitleFontSize(displayTitle)
   const fontFamily = fonts.length > 0 ? '"Be Vietnam Pro", sans-serif' : 'sans-serif'
