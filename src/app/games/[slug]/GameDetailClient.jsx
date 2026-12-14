@@ -4,12 +4,12 @@ import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import {
   ArrowLeft,
+  ArrowRight,
   Clock,
   Layers,
   ListChecks,
   LogIn,
   Shield,
-  Sparkles,
   Users,
 } from 'lucide-react'
 
@@ -119,7 +119,7 @@ export function GameDetailClient({ slug, initialGame = null, faqs = [] }) {
               Vòng quay
             </Link>
             <Link href="/login" className="public-hub-login-btn">
-              <LogIn size={16} aria-hidden="true" />
+              <LogIn size={16} strokeWidth={1.5} aria-hidden="true" />
               <span>Đăng nhập</span>
             </Link>
           </nav>
@@ -128,14 +128,14 @@ export function GameDetailClient({ slug, initialGame = null, faqs = [] }) {
 
       <main className="public-hub-container">
         <Link href="/games" className="public-detail-back">
-          <ArrowLeft size={16} aria-hidden="true" />
+          <ArrowLeft size={16} strokeWidth={1.5} aria-hidden="true" />
           <span>Quay lại Thư viện BoardGame</span>
         </Link>
 
         {loading ? (
           <div className="public-hub-grid-wrap" aria-label="Đang tải thông tin BoardGame">
-            <div className="public-game-skeleton" style={{ height: 156, marginBottom: 16 }} />
-            <div className="public-game-skeleton" style={{ height: 140, marginBottom: 16 }} />
+            <div className="public-game-skeleton public-detail-skeleton-hero" />
+            <div className="public-game-skeleton public-detail-skeleton-body" />
           </div>
         ) : notFoundState || !game ? (
           <section className="public-hub-empty">
@@ -178,18 +178,31 @@ export function GameDetailClient({ slug, initialGame = null, faqs = [] }) {
                 ) : null}
 
                 <div className="public-detail-stats">
-                  <span className="public-detail-stat">
-                    <Users size={15} aria-hidden="true" />
-                    {formatPlayers(game.min_players, game.max_players)}
-                  </span>
-                  <span className="public-detail-stat">
-                    <Clock size={15} aria-hidden="true" />
-                    {formatPlayTime(game.min_play_time, game.max_play_time)}
-                  </span>
-                  <span className="public-detail-stat">
-                    <Layers size={15} aria-hidden="true" />
-                    {scoringInfo.label}
-                  </span>
+                  <div className="public-detail-stat">
+                    <span className="public-detail-stat-label">
+                      <Users size={14} strokeWidth={1.5} aria-hidden="true" />
+                      <span>Số người chơi</span>
+                    </span>
+                    <span className="public-detail-stat-value">
+                      {formatPlayers(game.min_players, game.max_players)}
+                    </span>
+                  </div>
+                  <div className="public-detail-stat">
+                    <span className="public-detail-stat-label">
+                      <Clock size={14} strokeWidth={1.5} aria-hidden="true" />
+                      <span>Thời lượng</span>
+                    </span>
+                    <span className="public-detail-stat-value">
+                      {formatPlayTime(game.min_play_time, game.max_play_time)}
+                    </span>
+                  </div>
+                  <div className="public-detail-stat">
+                    <span className="public-detail-stat-label">
+                      <Layers size={14} strokeWidth={1.5} aria-hidden="true" />
+                      <span>Cách tính điểm</span>
+                    </span>
+                    <span className="public-detail-stat-value">{scoringInfo.label}</span>
+                  </div>
                 </div>
               </div>
             </section>
@@ -203,30 +216,46 @@ export function GameDetailClient({ slug, initialGame = null, faqs = [] }) {
             </section>
 
             <section className="public-detail-section">
-              <h2 className="public-detail-section-title">
-                <ListChecks size={18} aria-hidden="true" />
-                <span>Cấu trúc bảng điểm mẫu</span>
-              </h2>
-              <p className="public-hub-subtitle" style={{ marginBottom: 14 }}>
-                {scoringInfo.note}
-              </p>
+              <div className="public-detail-section-header">
+                <h2 className="public-detail-section-title">
+                  <ListChecks size={18} strokeWidth={1.5} aria-hidden="true" />
+                  <span>Cấu trúc bảng điểm mẫu</span>
+                </h2>
+                {scoreColumns.length > 0 ? (
+                  <span className="public-detail-section-meta">{scoreColumns.length} hạng mục</span>
+                ) : null}
+              </div>
+              <p className="public-detail-section-note">{scoringInfo.note}</p>
 
               {scoreColumns.length > 0 ? (
-                <ul className="public-score-columns">
-                  {scoreColumns.map((col, idx) => (
-                    <li key={col.id || col._id || col.name || idx} className="public-score-column-item">
-                      <span className="public-score-column-name">
-                        <span className="public-score-column-index">{idx + 1}</span>
-                        <span>{col.name}</span>
-                      </span>
-                      <span className="public-score-column-type">
-                        {COLUMN_TYPE_LABELS[col.type] || 'Điểm số'}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                <div className="public-score-sheet">
+                  <div className="public-score-sheet-head" aria-hidden="true">
+                    <span>#</span>
+                    <span>Hạng mục điểm</span>
+                    <span className="public-score-sheet-head-type">Định dạng</span>
+                  </div>
+                  <ul className="public-score-columns">
+                    {scoreColumns.map((col, idx) => (
+                      <li key={col.id || col._id || col.name || idx} className="public-score-column-item">
+                        <span className="public-score-column-index">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <span className="public-score-column-name">{col.name}</span>
+                        <span className="public-score-column-type">
+                          {COLUMN_TYPE_LABELS[col.type] || 'Điểm số'}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  {(!game?.scoring_type || game.scoring_type === 'COLUMN_BASED') ? (
+                    <div className="public-score-sheet-total">
+                      <span>Tổng điểm cuối ván</span>
+                      <span className="public-score-sheet-total-badge">Tự động cộng</span>
+                    </div>
+                  ) : null}
+                </div>
               ) : (
-                <p className="public-hub-subtitle">
+                <p className="public-detail-section-note">
                   Tựa game này sử dụng bảng điểm tổng đơn giản — bạn chỉ cần nhập điểm cuối ván trên BGScore.
                 </p>
               )}
@@ -234,10 +263,13 @@ export function GameDetailClient({ slug, initialGame = null, faqs = [] }) {
 
             {factions.length > 0 ? (
               <section className="public-detail-section">
-                <h2 className="public-detail-section-title">
-                  <Shield size={18} aria-hidden="true" />
-                  <span>Danh sách phe phái / Nhân vật ({factions.length})</span>
-                </h2>
+                <div className="public-detail-section-header">
+                  <h2 className="public-detail-section-title">
+                    <Shield size={18} strokeWidth={1.5} aria-hidden="true" />
+                    <span>Danh sách phe phái / Nhân vật</span>
+                  </h2>
+                  <span className="public-detail-section-meta">{factions.length} phe phái</span>
+                </div>
                 <ul className="public-factions-grid">
                   {factions.map((faction, idx) => (
                     <li key={faction.id || faction._id || faction.name || idx} className="public-faction-item">
@@ -287,8 +319,8 @@ export function GameDetailClient({ slug, initialGame = null, faqs = [] }) {
                 </p>
               </div>
               <Link href="/login" className="public-detail-cta-btn">
-                <Sparkles size={17} aria-hidden="true" />
                 <span>Ghi điểm ngay trên BGScore</span>
+                <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" />
               </Link>
             </section>
           </>

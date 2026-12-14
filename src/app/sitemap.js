@@ -50,12 +50,6 @@ export default async function sitemap() {
       priority: 0.85,
     },
     {
-      url: `${SITE_URL}/login`,
-      lastModified: now,
-      changeFrequency: 'monthly',
-      priority: 0.6,
-    },
-    {
       url: `${SITE_URL}/about`,
       lastModified: now,
       changeFrequency: 'monthly',

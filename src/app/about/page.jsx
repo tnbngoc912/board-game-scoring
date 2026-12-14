@@ -1,13 +1,18 @@
 import Link from 'next/link'
 import '../../styles/features/public-legal.css'
+import { SITE_URL, buildPageMetadata, fetchSeoPagesConfig } from '../../lib/seo'
 
-export const metadata = {
-  title: 'Giới thiệu & Liên hệ | BGScore',
-  description:
-    'Tìm hiểu về BGScore (HomeBoard) — ứng dụng ghi điểm Boardgame miễn phí, lưu lịch sử ván chơi và thư viện luật chơi dành cho cộng đồng Boardgame Việt Nam.',
-  alternates: {
-    canonical: '/about',
-  },
+export async function generateMetadata() {
+  const seoPages = await fetchSeoPagesConfig()
+
+  return buildPageMetadata('about', seoPages, {
+    alternates: {
+      canonical: '/about',
+    },
+    openGraph: {
+      url: `${SITE_URL}/about`,
+    },
+  })
 }
 
 export default function AboutPage() {

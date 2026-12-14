@@ -1,34 +1,19 @@
 import { RandomWheelClient } from './RandomWheelClient'
+import { buildPageMetadata, fetchSeoPagesConfig } from '../../lib/seo'
 
 const SITE_URL = 'https://www.homeboard.fun'
 
-export const metadata = {
-  title: 'Vòng quay chọn Board Game ngẫu nhiên | BGScore',
-  description:
-    'Hôm nay chơi board game gì? Quay vòng quay chọn board game ngẫu nhiên theo số người chơi, dùng tủ game nhóm hoặc tự thêm danh sách miễn phí trên BGScore.',
-  keywords: [
-    'vòng quay chọn board game',
-    'chọn board game ngẫu nhiên',
-    'hôm nay chơi board game gì',
-    'random board game',
-    'gợi ý board game theo số người chơi',
-  ],
-  alternates: {
-    canonical: `${SITE_URL}/random`,
-  },
-  openGraph: {
-    title: 'Vòng quay chọn Board Game ngẫu nhiên | BGScore',
-    description:
-      'Hôm nay chơi board game gì? Quay vòng quay ngẫu nhiên BGScore để chốt game nhanh theo số người chơi.',
-    url: `${SITE_URL}/random`,
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Vòng quay chọn Board Game ngẫu nhiên | BGScore',
-    description:
-      'Hôm nay chơi board game gì? Quay vòng quay ngẫu nhiên BGScore để chốt game nhanh theo số người chơi.',
-  },
+export async function generateMetadata() {
+  const seoPages = await fetchSeoPagesConfig()
+
+  return buildPageMetadata('random', seoPages, {
+    alternates: {
+      canonical: `${SITE_URL}/random`,
+    },
+    openGraph: {
+      url: `${SITE_URL}/random`,
+    },
+  })
 }
 
 const RANDOM_WHEEL_FAQS = [
@@ -49,7 +34,9 @@ const RANDOM_WHEEL_FAQS = [
   },
 ]
 
-export default function RandomGameWheelPage() {
+export default async function RandomGameWheelPage() {
+  const seoPages = await fetchSeoPagesConfig()
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -60,7 +47,7 @@ export default function RandomGameWheelPage() {
         applicationCategory: 'GameApplication',
         operatingSystem: 'All',
         inLanguage: 'vi-VN',
-        description: metadata.description,
+        description: seoPages.random.description,
         offers: {
           '@type': 'Offer',
           price: '0',

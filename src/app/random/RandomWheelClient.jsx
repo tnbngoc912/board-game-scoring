@@ -17,7 +17,6 @@ import {
   RotateCw,
   Search,
   Shuffle,
-  Sparkles,
   Users,
   X,
 } from 'lucide-react'
@@ -270,7 +269,7 @@ export function RandomWheelClient({ faqs = [] }) {
       } catch (err) {
         if (err?.name === 'AbortError') return
         setApiGames([])
-        setErrorMessage('Không thể tải danh sách BoardGame. Bạn vẫn có thể tự thêm tên game ở ô bên dưới!')
+        setErrorMessage('Không thể tải danh sách BoardGame. Bạn vẫn có thể tự thêm tên game ở ô bên dưới.')
       } finally {
         if (!controller.signal.aborted) {
           setLoading(false)
@@ -362,14 +361,14 @@ export function RandomWheelClient({ faqs = [] }) {
         // Empty wheel placeholder
         ctx.beginPath()
         ctx.arc(center, center, radius, 0, TWO_PI)
-        ctx.fillStyle = '#EDE0CF'
+        ctx.fillStyle = '#F7F3EC'
         ctx.fill()
-        ctx.lineWidth = 3
-        ctx.strokeStyle = '#D8C9B7'
+        ctx.lineWidth = 2
+        ctx.strokeStyle = 'rgba(36, 28, 22, 0.14)'
         ctx.stroke()
 
-        ctx.fillStyle = '#70655C'
-        ctx.font = '700 15px Barlow, Arial, sans-serif'
+        ctx.fillStyle = '#665B52'
+        ctx.font = '500 15px Barlow, Arial, sans-serif'
         ctx.textAlign = 'center'
         ctx.textBaseline = 'middle'
         ctx.fillText('Chọn hoặc thêm game để quay', center, center)
@@ -392,8 +391,8 @@ export function RandomWheelClient({ faqs = [] }) {
         ctx.fillStyle = paletteItem.bg
         ctx.fill()
 
-        ctx.lineWidth = count > 18 ? 1 : 2
-        ctx.strokeStyle = '#FFFAF7'
+        ctx.lineWidth = count > 18 ? 1 : 1.5
+        ctx.strokeStyle = '#FFFDF9'
         ctx.stroke()
 
         // Slice label
@@ -402,7 +401,7 @@ export function RandomWheelClient({ faqs = [] }) {
         ctx.rotate(startAngle + sliceAngle / 2)
         ctx.fillStyle = paletteItem.text
         const fontSize = count > 20 ? 10 : count > 12 ? 12 : 14
-        ctx.font = `700 ${fontSize}px Barlow, Arial, sans-serif`
+        ctx.font = `600 ${fontSize}px Barlow, Arial, sans-serif`
         ctx.textAlign = 'right'
         ctx.textBaseline = 'middle'
 
@@ -415,22 +414,22 @@ export function RandomWheelClient({ faqs = [] }) {
       // Outer rim
       ctx.beginPath()
       ctx.arc(center, center, radius, 0, TWO_PI)
-      ctx.lineWidth = 4
-      ctx.strokeStyle = '#604229'
+      ctx.lineWidth = 3
+      ctx.strokeStyle = '#5C3D24'
       ctx.stroke()
 
       // Center hub
       const hubRadius = Math.max(20, size * 0.075)
       ctx.beginPath()
       ctx.arc(center, center, hubRadius, 0, TWO_PI)
-      ctx.fillStyle = '#FFFAF7'
+      ctx.fillStyle = '#FFFDF9'
       ctx.fill()
-      ctx.lineWidth = 3.5
-      ctx.strokeStyle = '#93653F'
+      ctx.lineWidth = 2.5
+      ctx.strokeStyle = '#7F5635'
       ctx.stroke()
 
-      ctx.fillStyle = '#604229'
-      ctx.font = `800 ${Math.round(hubRadius * 0.62)}px Barlow, Arial, sans-serif`
+      ctx.fillStyle = '#241C16'
+      ctx.font = `600 ${Math.round(hubRadius * 0.6)}px Barlow, Arial, sans-serif`
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
       ctx.fillText('BG', center, center + 0.5)
@@ -643,7 +642,7 @@ export function RandomWheelClient({ faqs = [] }) {
               Giới thiệu
             </Link>
             <Link href={hasGroupAccess ? '/' : '/login'} className="random-login-btn">
-              <LogIn size={16} aria-hidden="true" />
+              <LogIn size={16} strokeWidth={1.5} aria-hidden="true" />
               <span>{hasGroupAccess ? 'Vào ứng dụng' : 'Đăng nhập'}</span>
             </Link>
           </nav>
@@ -652,10 +651,7 @@ export function RandomWheelClient({ faqs = [] }) {
 
       <main className="random-container">
         <section className="random-hero">
-          <span className="random-badge">
-            <Dices size={14} aria-hidden="true" />
-            Công cụ chọn game nhanh
-          </span>
+          <p className="random-badge">Công cụ chọn game nhanh</p>
           <h1 className="random-title">Vòng quay chọn BoardGame ngẫu nhiên</h1>
           <p className="random-subtitle">
             Phân vân không biết hội bạn nên mở hộp game nào tối nay? Lọc theo số người chơi, bỏ bớt game
@@ -701,8 +697,8 @@ export function RandomWheelClient({ faqs = [] }) {
                 disabled={!canSpin}
                 onClick={() => startSpin(activeGames)}
               >
-                <Dices size={20} aria-hidden="true" />
-                <span>{isSpinning ? 'Đang quay...' : 'Quay ngay!'}</span>
+                <Dices size={18} strokeWidth={1.75} aria-hidden="true" />
+                <span>{isSpinning ? 'Đang quay...' : 'Quay ngay'}</span>
               </button>
 
               <p className="random-wheel-hint">
@@ -715,8 +711,8 @@ export function RandomWheelClient({ faqs = [] }) {
             {winner ? (
               <div className="random-result-card" role="status" aria-live="polite">
                 <div className="random-result-label">
-                  <Sparkles size={14} aria-hidden="true" />
-                  <span>Kết quả trúng thưởng</span>
+                  <span className="random-result-dot" aria-hidden="true" />
+                  <span>Kết quả vòng quay</span>
                 </div>
 
                 <div className="random-result-body">
@@ -737,11 +733,11 @@ export function RandomWheelClient({ faqs = [] }) {
                     <h2 className="random-result-name">{winner.name}</h2>
                     <div className="random-result-meta">
                       <span className="random-result-meta-item">
-                        <Users size={14} aria-hidden="true" />
+                        <Users size={16} strokeWidth={1.5} aria-hidden="true" />
                         {formatPlayers(winner.minPlayers, winner.maxPlayers)}
                       </span>
                       <span className="random-result-meta-item">
-                        <Clock size={14} aria-hidden="true" />
+                        <Clock size={16} strokeWidth={1.5} aria-hidden="true" />
                         {formatPlayTime(winner.minPlayTime, winner.maxPlayTime)}
                       </span>
                     </div>
@@ -755,7 +751,7 @@ export function RandomWheelClient({ faqs = [] }) {
                     disabled={isSpinning || activeGames.length === 0}
                     onClick={() => startSpin(activeGames)}
                   >
-                    <RotateCw size={15} aria-hidden="true" />
+                    <RotateCw size={16} strokeWidth={1.5} aria-hidden="true" />
                     <span>Quay lại</span>
                   </button>
 
@@ -765,7 +761,7 @@ export function RandomWheelClient({ faqs = [] }) {
                     disabled={isSpinning || remainingAfterWinner === 0}
                     onClick={handleExcludeWinnerAndSpin}
                   >
-                    <Ban size={15} aria-hidden="true" />
+                    <Ban size={16} strokeWidth={1.5} aria-hidden="true" />
                     <span>Loại game này &amp; quay tiếp</span>
                   </button>
 
@@ -774,7 +770,7 @@ export function RandomWheelClient({ faqs = [] }) {
                       href={`/games/${encodeURIComponent(winner.slug)}`}
                       className="random-btn-outline"
                     >
-                      <ExternalLink size={15} aria-hidden="true" />
+                      <ExternalLink size={16} strokeWidth={1.5} aria-hidden="true" />
                       <span>Xem chi tiết</span>
                     </Link>
                   ) : (
@@ -782,7 +778,7 @@ export function RandomWheelClient({ faqs = [] }) {
                       href={hasGroupAccess ? '/' : '/login'}
                       className="random-btn-outline"
                     >
-                      <Play size={15} aria-hidden="true" />
+                      <Play size={16} strokeWidth={1.5} aria-hidden="true" />
                       <span>Ghi điểm ngay</span>
                     </Link>
                   )}
@@ -804,7 +800,7 @@ export function RandomWheelClient({ faqs = [] }) {
                     className={`random-source-tab ${source === 'group' ? 'is-active' : ''}`}
                     onClick={() => handleSwitchSource('group')}
                   >
-                    <Library size={15} aria-hidden="true" />
+                    <Library size={16} strokeWidth={1.5} aria-hidden="true" />
                     <span>Tủ game nhóm</span>
                   </button>
                   <button
@@ -814,7 +810,7 @@ export function RandomWheelClient({ faqs = [] }) {
                     className={`random-source-tab ${source === 'public' ? 'is-active' : ''}`}
                     onClick={() => handleSwitchSource('public')}
                   >
-                    <Globe size={15} aria-hidden="true" />
+                    <Globe size={16} strokeWidth={1.5} aria-hidden="true" />
                     <span>Kho game công khai</span>
                   </button>
                 </div>
@@ -859,7 +855,7 @@ export function RandomWheelClient({ faqs = [] }) {
                   className="random-custom-add-btn"
                   disabled={!customInput.trim()}
                 >
-                  <Plus size={16} aria-hidden="true" />
+                  <Plus size={16} strokeWidth={1.5} aria-hidden="true" />
                   <span>Thêm</span>
                 </button>
               </form>
@@ -892,11 +888,11 @@ export function RandomWheelClient({ faqs = [] }) {
 
               <div className="random-picker-tools">
                 <div className="random-search-wrap">
-                  <Search size={15} className="random-search-icon" aria-hidden="true" />
+                  <Search size={16} strokeWidth={1.5} className="random-search-icon" aria-hidden="true" />
                   <input
                     type="search"
                     className="random-search-input"
-                    placeholder="Tìm nhanh tên game..."
+                    placeholder="Tìm tên game..."
                     value={searchQuery}
                     onChange={(event) => setSearchQuery(event.target.value)}
                     aria-label="Tìm nhanh game trong danh sách"
@@ -908,7 +904,7 @@ export function RandomWheelClient({ faqs = [] }) {
                       aria-label="Xóa từ khóa tìm kiếm"
                       onClick={() => setSearchQuery('')}
                     >
-                      <X size={14} aria-hidden="true" />
+                      <X size={16} strokeWidth={1.5} aria-hidden="true" />
                     </button>
                   ) : null}
                 </div>
@@ -921,7 +917,7 @@ export function RandomWheelClient({ faqs = [] }) {
                     disabled={isSpinning || filteredGames.length === 0}
                     onClick={() => setShowSelectedOnly((prev) => !prev)}
                   >
-                    <Filter size={13} aria-hidden="true" />
+                    <Filter size={16} strokeWidth={1.5} aria-hidden="true" />
                     <span>Chỉ xem đã chọn</span>
                   </button>
                   <button
@@ -930,7 +926,7 @@ export function RandomWheelClient({ faqs = [] }) {
                     disabled={isSpinning || filteredGames.length === 0}
                     onClick={handlePickRandomFive}
                   >
-                    <Shuffle size={13} aria-hidden="true" />
+                    <Shuffle size={16} strokeWidth={1.5} aria-hidden="true" />
                     <span>Chọn ngẫu nhiên 5</span>
                   </button>
                 </div>
@@ -1020,11 +1016,11 @@ export function RandomWheelClient({ faqs = [] }) {
                               handleRemoveCustomGame(game.id)
                             }}
                           >
-                            <X size={12} aria-hidden="true" />
+                            <X size={14} strokeWidth={1.5} aria-hidden="true" />
                           </button>
                         ) : null}
                         <span className="random-game-check" aria-hidden="true">
-                          {isSelected ? <Check size={12} strokeWidth={3} /> : null}
+                          {isSelected ? <Check size={12} strokeWidth={2.5} /> : null}
                         </span>
                       </label>
                     )
@@ -1065,7 +1061,7 @@ export function RandomWheelClient({ faqs = [] }) {
             </Link>
           </div>
           <p className="random-footer-copy">
-            BGScore — Vòng quay chọn game &amp; Ứng dụng ghi điểm BoardGame cho hội bạn chơi.
+            BGScore — Vòng quay chọn game &amp; Ứng dụng ghi điểm BoardGame cho hội bạn chơi
           </p>
         </footer>
       </main>
