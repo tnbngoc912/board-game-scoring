@@ -222,6 +222,20 @@ export function GameDetailClient({ slug, initialGame = null, faqs = [] }) {
                 {game.description ||
                   `${game.name} là tựa BoardGame hỗ trợ ${formatPlayers(game.min_players, game.max_players)} với thời lượng trung bình ${formatPlayTime(game.min_play_time, game.max_play_time)}.`}
               </p>
+              {game.bgg_id ? (
+                <p className="public-detail-section-note" style={{ marginTop: '10px' }}>
+                  Thông tin gốc được tham khảo từ{' '}
+                  <a
+                    href={`https://boardgamegeek.com/boardgame/${game.bgg_id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ textDecoration: 'underline', fontWeight: 600 }}
+                  >
+                    BoardGameGeek (Powered by BGG) ↗
+                  </a>
+                  .
+                </p>
+              ) : null}
             </section>
 
             <section className="public-detail-section">
