@@ -78,6 +78,16 @@
   flex-shrink: 0;
 }
 
+.random-brand-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  object-fit: cover;
+  border: 1px solid rgba(36, 28, 22, 0.1);
+  flex-shrink: 0;
+  display: block;
+}
+
 .random-brand:focus-visible {
   outline: 2px solid var(--rw-accent);
   outline-offset: 2px;

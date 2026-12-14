@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useState } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { Clock, Search, Users, X, LogIn, BookOpen, Dices } from 'lucide-react'
 
@@ -192,8 +193,16 @@ export function GamesHubClient({
     <div className="public-hub-page">
       <header className="public-hub-header">
         <div className="public-hub-header-inner">
-          <Link href="/games" className="public-hub-brand" aria-label="BGScore Thư viện BoardGame">
-            <span className="public-hub-brand-mark" aria-hidden="true">BG</span>
+          <Link href="/" className="public-hub-brand" aria-label="BGScore Trang chủ">
+            <Image
+              src="/logo.png"
+              alt="BGScore"
+              width={34}
+              height={34}
+              unoptimized
+              priority
+              className="public-hub-brand-logo"
+            />
             <span>BGScore</span>
           </Link>
 
