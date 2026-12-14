@@ -177,19 +177,29 @@ export async function fetchSeoPagesConfig(options = {}) {
   }
 }
 
-function buildOgImageEntry(imageUrl, alt) {
-  if (imageUrl === DEFAULT_OG_IMAGE) {
-    return {
-      url: imageUrl,
-      width: 1200,
-      height: 1200,
-      alt,
-    }
+const DYNAMIC_PAGE_OG_PATHS = {
+  home: '/opengraph-image',
+  games: '/games/opengraph-image',
+  random: '/random/opengraph-image',
+  about: '/about/opengraph-image',
+}
+
+function shortHash(value = '') {
+  let hash = 5381
+  const str = String(value)
+  for (let i = 0; i < str.length; i += 1) {
+    hash = ((hash << 5) + hash + str.charCodeAt(i)) >>> 0
   }
-  return {
-    url: imageUrl,
-    alt,
+  return hash.toString(36)
+}
+
+export function buildDynamicPageOgUrl(pageKey, rightImageUrl) {
+  const ogPath = DYNAMIC_PAGE_OG_PATHS[pageKey] || DYNAMIC_PAGE_OG_PATHS.home
+  const base = `${SITE_URL}${ogPath}`
+  if (rightImageUrl && rightImageUrl !== DEFAULT_OG_IMAGE) {
+    return `${base}?v=${shortHash(rightImageUrl)}`
   }
+  return base
 }
 
 export function buildPageMetadata(pageKey, dynamicPages, overrides = {}) {
@@ -208,8 +218,15 @@ export function buildPageMetadata(pageKey, dynamicPages, overrides = {}) {
     ? restOverrides.keywords
     : resolved.keywords
 
-  const ogImage = resolved.ogImage || DEFAULT_OG_IMAGE
-  const defaultOgImages = [buildOgImageEntry(ogImage, title)]
+  const dynamicOgUrl = buildDynamicPageOgUrl(pageKey, resolved.ogImage)
+  const defaultOgImages = [
+    {
+      url: dynamicOgUrl,
+      width: 1200,
+      height: 630,
+      alt: title,
+    },
+  ]
 
   const openGraph = {
     title,
@@ -225,7 +242,7 @@ export function buildPageMetadata(pageKey, dynamicPages, overrides = {}) {
     card: 'summary_large_image',
     title,
     description,
-    images: [ogImage],
+    images: [dynamicOgUrl],
     ...twitterOverrides,
   }
 
