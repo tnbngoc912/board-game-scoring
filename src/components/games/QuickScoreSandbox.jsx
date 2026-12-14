@@ -76,7 +76,7 @@ export function QuickScoreSandbox({ game }) {
   const handleExportImage = async () => {
     if (isExporting) return
 
-    let host = null
+    let wrapper = null
     try {
       setIsExporting(true)
       const { toPng } = await import('html-to-image')
@@ -85,11 +85,18 @@ export function QuickScoreSandbox({ game }) {
         ? Math.max(480, Math.min(720, players.length * 165 + 48))
         : Math.max(520, 210 + players.length * 108)
 
-      host = document.createElement('div')
-      Object.assign(host.style, {
+      wrapper = document.createElement('div')
+      Object.assign(wrapper.style, {
         position: 'fixed',
         left: '-10000px',
         top: '0',
+        pointerEvents: 'none',
+        zIndex: '-1',
+      })
+
+      const host = document.createElement('div')
+      Object.assign(host.style, {
+        position: 'static',
         width: `${cardWidth}px`,
         padding: '24px',
         boxSizing: 'border-box',
@@ -301,7 +308,8 @@ export function QuickScoreSandbox({ game }) {
       }
 
       host.append(card)
-      document.body.append(host)
+      wrapper.append(host)
+      document.body.append(wrapper)
 
       const dataUrl = await toPng(host, {
         backgroundColor: '#F7F3EC',
@@ -309,6 +317,12 @@ export function QuickScoreSandbox({ game }) {
         cacheBust: true,
         width: host.offsetWidth,
         height: host.offsetHeight,
+        style: {
+          position: 'static',
+          left: '0',
+          top: '0',
+          margin: '0',
+        },
       })
 
       const safeSlug = String(game?.slug || game?.name || 'board-game')
@@ -325,8 +339,8 @@ export function QuickScoreSandbox({ game }) {
     } catch {
       // Bỏ qua lỗi xuất ảnh nếu trình duyệt chặn
     } finally {
-      if (host && host.parentNode) {
-        host.parentNode.removeChild(host)
+      if (wrapper && wrapper.parentNode) {
+        wrapper.parentNode.removeChild(wrapper)
       }
       setIsExporting(false)
     }
