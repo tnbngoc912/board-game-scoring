@@ -252,20 +252,22 @@ export function GameOverviewScreen({ boardGameId, onBack, onCreateScore, toast }
           )}
         </section>
 
-        <section className="overview-leaderboard-section">
-          <h3 className="overview-section-title">Bảng xếp hạng</h3>
-          <div className="overview-leaderboard-list" aria-label="Bảng xếp hạng">
-            {leaders.map((item) => (
-              <LeaderboardItemCard
-                key={item.user_id}
-                rank={item.rank}
-                name={item.name}
-                avatarUrl={item.avatar_url || item.avatarUrl}
-                wins={item.wins}
-              />
-            ))}
-          </div>
-        </section>
+        {leaders.length > 0 && (
+          <section className="overview-leaderboard-section">
+            <h3 className="overview-section-title">Bảng xếp hạng</h3>
+            <div className="overview-leaderboard-list" aria-label="Bảng xếp hạng">
+              {leaders.map((item) => (
+                <LeaderboardItemCard
+                  key={item.user_id}
+                  rank={item.rank}
+                  name={item.name}
+                  avatarUrl={item.avatar_url || item.avatarUrl}
+                  wins={item.wins}
+                />
+              ))}
+            </div>
+          </section>
+        )}
 
         {showUserRanking && (
           <section className="overview-leaderboard-section">
