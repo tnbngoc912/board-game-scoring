@@ -74,35 +74,241 @@ export function QuickScoreSandbox({ game }) {
   }
 
   const handleExportImage = async () => {
-    const node = exportAreaRef.current
-    if (!node || isExporting) return
+    if (isExporting) return
 
+    let host = null
     try {
       setIsExporting(true)
       const { toPng } = await import('html-to-image')
-      const tableWrap = tableWrapRef.current
-      const fullWidth = tableWrap
-        ? Math.max(node.offsetWidth, tableWrap.scrollWidth + 24)
-        : node.offsetWidth
 
-      const dataUrl = await toPng(node, {
-        backgroundColor: '#FFFDF9',
+      const cardWidth = isWinnerOnly
+        ? Math.max(480, Math.min(720, players.length * 165 + 48))
+        : Math.max(520, 210 + players.length * 108)
+
+      host = document.createElement('div')
+      Object.assign(host.style, {
+        position: 'fixed',
+        left: '-10000px',
+        top: '0',
+        width: `${cardWidth}px`,
+        padding: '24px',
+        boxSizing: 'border-box',
+        background: '#F7F3EC',
+        color: '#241C16',
+        fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+      })
+
+      const card = document.createElement('div')
+      Object.assign(card.style, {
+        background: '#FFFDF9',
+        border: '1px solid rgba(36, 28, 22, 0.12)',
+        borderRadius: '14px',
+        padding: '20px',
+        boxShadow: '0 4px 16px rgba(36, 28, 22, 0.06)',
+      })
+
+      // Header
+      const header = document.createElement('div')
+      Object.assign(header.style, {
+        display: 'flex',
+        alignItems: 'baseline',
+        justifyContent: 'space-between',
+        gap: '12px',
+        marginBottom: '14px',
+        paddingBottom: '12px',
+        borderBottom: '1px solid rgba(36, 28, 22, 0.09)',
+      })
+
+      const titleWrap = document.createElement('div')
+      const titleEl = document.createElement('div')
+      titleEl.textContent = game?.name || 'Board Game'
+      Object.assign(titleEl.style, {
+        fontSize: '18px',
+        fontWeight: '700',
+        color: '#241C16',
+        lineHeight: '1.25',
+      })
+      const subEl = document.createElement('div')
+      subEl.textContent = `Bảng điểm ${players.length} người chơi`
+      Object.assign(subEl.style, {
+        fontSize: '12px',
+        color: '#84766A',
+        marginTop: '3px',
+      })
+      titleWrap.append(titleEl, subEl)
+
+      const brandEl = document.createElement('div')
+      brandEl.textContent = 'HomeBoard · homeboard.fun'
+      Object.assign(brandEl.style, {
+        fontSize: '12px',
+        fontWeight: '600',
+        color: '#8B633F',
+        whiteSpace: 'nowrap',
+      })
+      header.append(titleWrap, brandEl)
+      card.append(header)
+
+      if (isWinnerOnly) {
+        const grid = document.createElement('div')
+        Object.assign(grid.style, {
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
+          gap: '10px',
+        })
+        for (const player of players) {
+          const isWin = winnerIds.includes(player.id)
+          const item = document.createElement('div')
+          Object.assign(item.style, {
+            padding: '12px',
+            borderRadius: '10px',
+            border: isWin ? '1.5px solid #8B633F' : '1px solid rgba(36, 28, 22, 0.1)',
+            background: isWin ? '#F3EAE0' : '#FFFFFF',
+            textAlign: 'center',
+          })
+          const pName = document.createElement('div')
+          pName.textContent = player.name || 'Người chơi'
+          Object.assign(pName.style, { fontSize: '14px', fontWeight: '600', color: '#241C16' })
+          const pBadge = document.createElement('div')
+          pBadge.textContent = isWin ? '🏆 Chiến thắng' : 'Tham gia'
+          Object.assign(pBadge.style, {
+            marginTop: '6px',
+            fontSize: '12px',
+            fontWeight: isWin ? '700' : '500',
+            color: isWin ? '#745132' : '#84766A',
+          })
+          item.append(pName, pBadge)
+          grid.append(item)
+        }
+        card.append(grid)
+      } else {
+        const table = document.createElement('table')
+        Object.assign(table.style, {
+          width: '100%',
+          borderCollapse: 'separate',
+          borderSpacing: '0',
+          border: '1px solid rgba(36, 28, 22, 0.1)',
+          borderRadius: '10px',
+          overflow: 'hidden',
+          fontSize: '13px',
+        })
+
+        const thead = document.createElement('thead')
+        const headRow = document.createElement('tr')
+        const firstTh = document.createElement('th')
+        firstTh.textContent = 'Hạng mục điểm'
+        Object.assign(firstTh.style, {
+          padding: '10px 12px',
+          textAlign: 'left',
+          background: '#F1EBE0',
+          color: '#5C5046',
+          fontWeight: '600',
+          borderBottom: '1px solid rgba(36, 28, 22, 0.1)',
+        })
+        headRow.append(firstTh)
+
+        for (const player of players) {
+          const th = document.createElement('th')
+          const isLeader = totals.hasAnyInput && (totals.map[player.id] ?? 0) === totals.maxScore
+          th.textContent = isLeader ? `🏆 ${player.name || 'Người chơi'}` : player.name || 'Người chơi'
+          Object.assign(th.style, {
+            padding: '10px 10px',
+            textAlign: 'center',
+            background: '#F1EBE0',
+            color: isLeader ? '#745132' : '#241C16',
+            fontWeight: '700',
+            borderBottom: '1px solid rgba(36, 28, 22, 0.1)',
+            borderLeft: '1px solid rgba(36, 28, 22, 0.07)',
+          })
+          headRow.append(th)
+        }
+        thead.append(headRow)
+        table.append(thead)
+
+        const tbody = document.createElement('tbody')
+        const rowDefs = useColumns
+          ? numericColumns.map((col, idx) => ({
+              key: col.id || col._id || col.name || `col-${idx}`,
+              label: col.name,
+            }))
+          : [{ key: 'total', label: 'Tổng điểm cuối ván' }]
+
+        rowDefs.forEach((rowDef, rIdx) => {
+          const tr = document.createElement('tr')
+          const rowBg = rIdx % 2 === 1 ? '#FAF6EE' : '#FFFFFF'
+          const labelTd = document.createElement('td')
+          labelTd.textContent = rowDef.label
+          Object.assign(labelTd.style, {
+            padding: '9px 12px',
+            background: rowBg,
+            color: '#241C16',
+            fontWeight: '500',
+            borderBottom: '1px solid rgba(36, 28, 22, 0.07)',
+          })
+          tr.append(labelTd)
+
+          for (const player of players) {
+            const valRaw = scores[player.id]?.[rowDef.key]
+            const td = document.createElement('td')
+            td.textContent = valRaw !== undefined && valRaw !== '' ? String(valRaw) : '0'
+            Object.assign(td.style, {
+              padding: '9px 10px',
+              textAlign: 'center',
+              background: rowBg,
+              color: valRaw !== undefined && valRaw !== '' ? '#241C16' : '#84766A',
+              fontWeight: '600',
+              fontVariantNumeric: 'tabular-nums',
+              borderBottom: '1px solid rgba(36, 28, 22, 0.07)',
+              borderLeft: '1px solid rgba(36, 28, 22, 0.06)',
+            })
+            tr.append(td)
+          }
+          tbody.append(tr)
+        })
+
+        // Dòng tổng điểm
+        const totalTr = document.createElement('tr')
+        const totalLabelTd = document.createElement('td')
+        totalLabelTd.textContent = 'Tổng điểm'
+        Object.assign(totalLabelTd.style, {
+          padding: '11px 12px',
+          background: '#F3EAE0',
+          color: '#241C16',
+          fontWeight: '700',
+          fontSize: '14px',
+        })
+        totalTr.append(totalLabelTd)
+
+        for (const player of players) {
+          const total = totals.map[player.id] ?? 0
+          const isLeader = totals.hasAnyInput && total === totals.maxScore
+          const td = document.createElement('td')
+          td.textContent = String(total)
+          Object.assign(td.style, {
+            padding: '11px 10px',
+            textAlign: 'center',
+            background: '#F3EAE0',
+            color: isLeader ? '#745132' : '#241C16',
+            fontWeight: '800',
+            fontSize: '15px',
+            fontVariantNumeric: 'tabular-nums',
+            borderLeft: '1px solid rgba(36, 28, 22, 0.08)',
+          })
+          totalTr.append(td)
+        }
+        tbody.append(totalTr)
+        table.append(tbody)
+        card.append(table)
+      }
+
+      host.append(card)
+      document.body.append(host)
+
+      const dataUrl = await toPng(host, {
+        backgroundColor: '#F7F3EC',
         pixelRatio: 2,
         cacheBust: true,
-        width: fullWidth,
-        style: {
-          width: `${fullWidth}px`,
-          maxWidth: 'none',
-          padding: '16px',
-          borderRadius: '12px',
-          background: '#FFFDF9',
-        },
-        filter: (el) => {
-          if (el instanceof HTMLElement && el.dataset?.exportIgnore === 'true') {
-            return false
-          }
-          return true
-        },
+        width: host.offsetWidth,
+        height: host.offsetHeight,
       })
 
       const safeSlug = String(game?.slug || game?.name || 'board-game')
@@ -119,6 +325,9 @@ export function QuickScoreSandbox({ game }) {
     } catch {
       // Bỏ qua lỗi xuất ảnh nếu trình duyệt chặn
     } finally {
+      if (host && host.parentNode) {
+        host.parentNode.removeChild(host)
+      }
       setIsExporting(false)
     }
   }
