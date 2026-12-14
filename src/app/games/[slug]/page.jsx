@@ -5,6 +5,8 @@ import { buildGameSeoMetadata } from '../../../lib/seo'
 const SITE_URL = 'https://www.homeboard.fun'
 const BACKEND_URL = process.env.BACKEND_PROXY_TARGET || 'https://api.homeboard.fun'
 
+export const revalidate = 300
+
 function humanizeSlug(slug = '') {
   return decodeURIComponent(String(slug))
     .replace(/[-_]+/g, ' ')
