@@ -92,8 +92,16 @@ export function PublicLandingView() {
               alt="Bàn chơi board game với gạch men và quân cờ gỗ dưới ánh nắng chiều"
               fill
               priority
-              sizes="100vw"
-              className="public-landing-hero-img"
+              sizes="(min-width: 768px) 100vw, 1px"
+              className="public-landing-hero-img public-landing-hero-img--desktop"
+            />
+            <Image
+              src="/images/hero-tabletop-mobile.jpg"
+              alt="Bàn chơi board game với gạch men và quân cờ gỗ dưới ánh nắng chiều"
+              fill
+              priority
+              sizes="(max-width: 767px) 100vw, 1px"
+              className="public-landing-hero-img public-landing-hero-img--mobile"
             />
             <div className="public-landing-hero-scrim" aria-hidden="true" />
           </div>
