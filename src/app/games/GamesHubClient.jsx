@@ -205,7 +205,7 @@ export function GamesHubClient({
               Giới thiệu
             </Link>
             <Link href="/login" className="public-hub-login-btn">
-              <LogIn size={16} aria-hidden="true" />
+              <LogIn size={16} strokeWidth={1.5} aria-hidden="true" />
               <span>Đăng nhập</span>
             </Link>
           </nav>
@@ -220,9 +220,9 @@ export function GamesHubClient({
             Tra cứu nhanh số người chơi, thời lượng, các mục tính điểm và danh sách phe phái của các tựa board game
             phổ biến. Chọn game để xem chi tiết hoặc dùng bảng ghi điểm miễn phí trên BGScore.
           </p>
-          <div style={{ marginTop: 12 }}>
+          <div className="public-hub-hero-actions">
             <Link href="/random" className="public-hub-btn-secondary">
-              <Dices size={16} aria-hidden="true" />
+              <Dices size={16} strokeWidth={1.5} aria-hidden="true" />
               <span>Vòng quay chọn game ngẫu nhiên</span>
             </Link>
           </div>
@@ -231,7 +231,7 @@ export function GamesHubClient({
         <section className="public-hub-controls" aria-label="Tìm kiếm và lọc BoardGame">
           <div className="public-hub-search-box">
             <span className="public-hub-search-icon" aria-hidden="true">
-              <Search size={18} />
+              <Search size={16} strokeWidth={1.5} />
             </span>
             <input
               type="search"
@@ -248,7 +248,7 @@ export function GamesHubClient({
                 onClick={() => setSearchInput('')}
                 aria-label="Xóa từ khóa tìm kiếm"
               >
-                <X size={15} />
+                <X size={16} strokeWidth={1.5} />
               </button>
             ) : null}
           </div>
@@ -289,7 +289,7 @@ export function GamesHubClient({
                 Hiển thị <strong>{games.length}</strong> / {totalResults} tựa game
               </span>
               {selectedCategory !== 'all' || debouncedSearch ? (
-                <button type="button" className="public-hub-footer-link" onClick={handleResetFilters}>
+                <button type="button" className="public-hub-reset-btn" onClick={handleResetFilters}>
                   Xóa bộ lọc
                 </button>
               ) : null}
@@ -353,11 +353,11 @@ export function GamesHubClient({
 
                       <div className="public-game-meta">
                         <span className="public-game-meta-item">
-                          <Users size={14} aria-hidden="true" />
+                          <Users size={15} strokeWidth={1.5} aria-hidden="true" />
                           {formatPlayers(game.min_players, game.max_players)}
                         </span>
                         <span className="public-game-meta-item">
-                          <Clock size={14} aria-hidden="true" />
+                          <Clock size={15} strokeWidth={1.5} aria-hidden="true" />
                           {formatPlayTime(game.min_play_time, game.max_play_time)}
                         </span>
                       </div>
@@ -436,8 +436,8 @@ export function GamesHubClient({
             </Link>
           </div>
           <p className="public-hub-footer-copy">
-            <BookOpen size={12} style={{ verticalAlign: '-1px', marginRight: 4 }} aria-hidden="true" />
-            BGScore — Ứng dụng ghi điểm &amp; lưu trữ lịch sử BoardGame cho hội bạn chơi.
+            <BookOpen size={14} strokeWidth={1.5} aria-hidden="true" />
+            <span>BGScore — Ứng dụng ghi điểm &amp; lưu trữ lịch sử BoardGame cho hội bạn chơi.</span>
           </p>
         </footer>
       </main>
