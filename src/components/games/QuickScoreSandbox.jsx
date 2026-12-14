@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useMemo, useState } from 'react'
+import React, { useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Calculator, Plus, RotateCcw, Trophy, X, ArrowRight } from 'lucide-react'
 import '../../styles/components/quick-score-sandbox.css'
@@ -18,6 +18,7 @@ export function QuickScoreSandbox({ game }) {
   const useColumns = scoringType === 'COLUMN_BASED' && numericColumns.length > 0
   const isWinnerOnly = scoringType === 'WINNER_ONLY'
 
+  const tableWrapRef = useRef(null)
   const [players, setPlayers] = useState(() =>
     DEFAULT_PLAYERS.map((name, idx) => ({ id: `p-${idx + 1}`, name })),
   )
@@ -29,6 +30,14 @@ export function QuickScoreSandbox({ game }) {
     if (players.length >= MAX_PLAYERS) return
     const nextIdx = players.length + 1
     setPlayers((prev) => [...prev, { id: `p-${Date.now()}-${nextIdx}`, name: `Người chơi ${nextIdx}` }])
+    requestAnimationFrame(() => {
+      if (tableWrapRef.current) {
+        tableWrapRef.current.scrollTo({
+          left: tableWrapRef.current.scrollWidth,
+          behavior: 'smooth',
+        })
+      }
+    })
   }
 
   const handleRemovePlayer = (playerId) => {
@@ -166,7 +175,7 @@ export function QuickScoreSandbox({ game }) {
           })}
         </div>
       ) : (
-        <div className="qss-table-wrap">
+        <div ref={tableWrapRef} className="qss-table-wrap">
           <table className="qss-table">
             <thead>
               <tr>

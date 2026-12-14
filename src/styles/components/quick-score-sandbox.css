@@ -1,4 +1,8 @@
 .qss-card {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   background: var(--hub-surface, #fffdf9);
   border: 1px solid var(--hub-border, rgba(36, 28, 22, 0.09));
   border-radius: 14px;
@@ -72,16 +76,23 @@
 }
 
 .qss-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  display: block;
   overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
   border: 1px solid var(--hub-border, rgba(36, 28, 22, 0.09));
   border-radius: 10px;
   background: #ffffff;
 }
 
 .qss-table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 420px;
+  width: max-content;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
   font-size: 13px;
 }
 
@@ -98,16 +109,34 @@
   color: var(--hub-ink-secondary, #5c5046);
   font-weight: 600;
   font-size: 12px;
+  min-width: 132px;
 }
 
 .qss-table tbody tr:last-child td {
   border-bottom: none;
 }
 
-.qss-col-label {
+.qss-table th.qss-col-label,
+.qss-table td.qss-col-label {
+  position: sticky;
+  left: 0;
+  z-index: 2;
   font-weight: 500;
   color: var(--hub-ink, #241c16);
-  min-width: 140px;
+  min-width: 148px;
+  max-width: 200px;
+  background: #ffffff;
+  border-right: 1px solid var(--hub-border, rgba(36, 28, 22, 0.09));
+}
+
+.qss-table thead th.qss-col-label {
+  background: var(--hub-bg-subtle, #f1ebe0);
+  z-index: 3;
+}
+
+.qss-table tr.qss-total-row td.qss-col-label {
+  background: var(--hub-accent-soft, #f3eae0);
+  font-weight: 700;
 }
 
 .qss-player-head {
@@ -173,7 +202,7 @@
   color: var(--hub-ink, #241c16);
 }
 
-.qss-total-cell {
+.qss-table td.qss-total-cell {
   text-align: center;
   font-size: 15px;
   font-variant-numeric: tabular-nums;
