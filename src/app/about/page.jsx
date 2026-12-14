@@ -111,6 +111,22 @@ export default function AboutPage() {
           </section>
 
           <section className="legal-section">
+            <h2>Nguồn dữ liệu Boardgame</h2>
+            <p>
+              Một phần thông tin cơ bản về tựa game (tên, số người chơi, thời lượng, thể loại và ảnh bìa tham khảo) được tích hợp thông qua{' '}
+              <a
+                href="https://boardgamegeek.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="legal-inline-link"
+              >
+                BoardGameGeek (Powered by BGG)
+              </a>
+              . BGScore là dự án cộng đồng phi thương mại và không trực thuộc BoardGameGeek.
+            </p>
+          </section>
+
+          <section className="legal-section">
             <h2>Liên hệ với HomeBoard</h2>
             <p>
               Chúng tôi luôn lắng nghe ý kiến đóng góp từ cộng đồng để cải thiện BGScore mỗi ngày. Nếu bạn có đề xuất tính năng mới, góp ý bổ sung luật chơi, báo lỗi kỹ thuật hoặc nhu cầu hợp tác, hãy gửi email trực tiếp cho chúng tôi:
