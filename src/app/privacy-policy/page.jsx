@@ -16,17 +16,17 @@ export default function PrivacyPolicyPage() {
     <div className="legal-page">
       <div className="legal-topbar-shell">
         <header className="legal-topbar">
-          <Link href="/" className="legal-brand" aria-label="BGScore Trang chủ">
+          <Link href="/" className="legal-brand" aria-label="HomeBoard Trang chủ">
             <Image
               src="/logo.png"
-              alt="BGScore"
+              alt="HomeBoard"
               width={34}
               height={34}
               unoptimized
               priority
               className="legal-brand-logo"
             />
-            <span>BGScore</span>
+            <span>HomeBoard</span>
           </Link>
           <nav className="legal-nav" aria-label="Điều hướng trang thông tin">
             <Link href="/games" className="legal-nav-link">
@@ -171,7 +171,7 @@ export default function PrivacyPolicyPage() {
         </main>
 
         <footer className="legal-footer">
-          <span>© {new Date().getFullYear()} BGScore — HomeBoard</span>
+          <span>© {new Date().getFullYear()} HomeBoard — BGScore</span>
           <div className="legal-footer-links">
             <Link href="/games">Thư viện Game</Link>
             <Link href="/about">Giới thiệu</Link>
