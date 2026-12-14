@@ -13,10 +13,12 @@
   --pl-accent-hover: #AE3F11;
   --pl-ease: cubic-bezier(0.2, 0, 0, 1);
 
-  min-height: 100%;
+  height: 100%;
   width: 100%;
   overflow-y: auto;
+  overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
   background-color: var(--pl-bg);
   color: var(--pl-ink);
   font-family: var(--font-main);
