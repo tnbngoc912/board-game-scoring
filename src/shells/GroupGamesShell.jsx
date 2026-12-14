@@ -4,7 +4,6 @@ import Image from 'next/image'
 import { Header } from '../components/Header'
 import { ProtectedScreen } from '../components/auth/ProtectedScreen'
 import { GroupCatalogModal } from '../components/group/GroupCatalogModal'
-import { QuickCreateGameModal } from '../components/group/QuickCreateGameModal'
 import { GroupInfoCard } from '../components/group/GroupInfoCard'
 import { Button } from '../components/ui/Button'
 import { SearchBar } from '../components/ui/SearchBar'
@@ -38,7 +37,6 @@ export function GroupGamesShell() {
 
   const [searchTerm, setSearchTerm] = useState('')
   const [isCatalogModalOpen, setIsCatalogModalOpen] = useState(false)
-  const [isQuickCreateModalOpen, setIsQuickCreateModalOpen] = useState(false)
 
   const currentGroupId = activeGroup?.id || activeGroupId
 
@@ -88,18 +86,13 @@ export function GroupGamesShell() {
               />
 
               {canCreateBoardGame ? (
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-                  <Button
-                    variant="secondary"
-                    onClick={() => setIsCatalogModalOpen(true)}
-                  >
-                    + Thư viện mẫu
-                  </Button>
+                <div>
                   <Button
                     variant="primary"
-                    onClick={() => setIsQuickCreateModalOpen(true)}
+                    onClick={() => setIsCatalogModalOpen(true)}
+                    style={{ width: '100%' }}
                   >
-                    + Tạo game mới
+                    + Thêm game vào tủ (Thư viện / BGG)
                   </Button>
                 </div>
               ) : null}
@@ -122,22 +115,16 @@ export function GroupGamesShell() {
                   </h3>
                   <p>
                     {searchTerm
-                      ? 'Thử tìm với từ khóa khác hoặc thêm tựa game mới vào tủ game.'
-                      : 'Hãy thêm các trò chơi từ Thư viện mẫu hoặc tạo nhanh game mới để các thành viên bắt đầu chơi và ghi điểm.'}
+                      ? 'Thử tìm với từ khóa khác hoặc thêm tựa game mới từ Thư viện mẫu / BoardGameGeek.'
+                      : 'Hãy thêm các trò chơi từ Thư viện mẫu hoặc tìm trực tiếp trên BoardGameGeek để các thành viên bắt đầu chơi và ghi điểm.'}
                   </p>
                   {canCreateBoardGame && !searchTerm ? (
                     <div className="group-empty-actions">
                       <Button
-                        variant="secondary"
+                        variant="primary"
                         onClick={() => setIsCatalogModalOpen(true)}
                       >
-                        + Thêm từ thư viện mẫu
-                      </Button>
-                      <Button
-                        variant="primary"
-                        onClick={() => setIsQuickCreateModalOpen(true)}
-                      >
-                        + Tạo game mới (Điểm tổng)
+                        + Thêm game từ Thư viện / BGG
                       </Button>
                     </div>
                   ) : null}
@@ -196,17 +183,6 @@ export function GroupGamesShell() {
           onAdded={() => {
             fetchBoardGames({ force: true }).catch(() => {})
             showToast('Đã thêm game vào tủ nhóm!')
-          }}
-          toast={showToast}
-        />
-
-        <QuickCreateGameModal
-          isOpen={isQuickCreateModalOpen}
-          groupId={currentGroupId}
-          onClose={() => setIsQuickCreateModalOpen(false)}
-          onCreated={() => {
-            fetchBoardGames({ force: true }).catch(() => {})
-            showToast('Đã tạo game mới thành công!')
           }}
           toast={showToast}
         />

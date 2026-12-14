@@ -330,6 +330,24 @@ export async function quickCreateGroupBoardGame(groupId, data) {
   return normalizeBoardGame(payload)
 }
 
+export async function searchBggBoardGames(groupId, query, limit = 15) {
+  const searchParams = new URLSearchParams()
+  searchParams.set('q', String(query || '').trim())
+  if (limit) searchParams.set('limit', String(limit))
+  const payload = await request(
+    `/groups/${groupId}/board-games/bgg-search?${searchParams.toString()}`
+  )
+  return unwrapList(payload)
+}
+
+export async function importBggBoardGameToGroup(groupId, bggId) {
+  const payload = await request(`/groups/${groupId}/board-games/bgg-import`, {
+    method: 'POST',
+    body: JSON.stringify({ bgg_id: Number(bggId) }),
+  })
+  return normalizeBoardGame(payload)
+}
+
 export async function removeBoardGameFromGroup(groupId, boardGameId) {
   return request(`/groups/${groupId}/board-games/${boardGameId}`, {
     method: 'DELETE',
