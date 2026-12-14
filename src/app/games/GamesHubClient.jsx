@@ -336,6 +336,7 @@ export function GamesHubClient({
           </div>
 
           <div className="public-hub-player-chips" role="group" aria-label="Lọc theo số người chơi">
+            <span className="public-hub-filter-label">Số người chơi:</span>
             {PLAYER_COUNT_FILTERS.map((opt) => (
               <button
                 key={opt.id}

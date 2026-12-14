@@ -1048,9 +1048,11 @@
 
   .public-hub-controls {
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    column-gap: 16px;
+    row-gap: 12px;
     margin-bottom: 20px;
   }
 
@@ -1166,10 +1168,18 @@
 
 /* Player Count Quick Chips & Occasion Guides (/games) */
 .public-hub-player-chips {
+  flex: 1 0 100%;
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
-  margin-top: 10px;
+}
+
+.public-hub-filter-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--hub-ink-muted);
+  margin-right: 4px;
 }
 
 .public-occasions-grid {
