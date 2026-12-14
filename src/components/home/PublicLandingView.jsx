@@ -40,15 +40,15 @@ export function PublicLandingView() {
           <Link href="/" className="public-landing-brand">
             <Image
               src="/logo.png"
-              alt="HomeBoard"
+              alt="BGScore"
               width={36}
               height={36}
               unoptimized
               priority
               className="public-landing-brand-logo"
             />
-            <span className="public-landing-brand-name">HomeBoard</span>
-            <span className="public-landing-brand-sub">BGScore</span>
+            <span className="public-landing-brand-name">BGScore</span>
+            <span className="public-landing-brand-sub">HomeBoard</span>
           </Link>
 
           <nav className="public-landing-nav" aria-label="Điều hướng chính">
@@ -326,7 +326,7 @@ export function PublicLandingView() {
 
       <footer className="public-landing-footer">
         <div className="public-landing-footer-inner">
-          <span className="public-landing-footer-copy">© HomeBoard — BGScore</span>
+          <span className="public-landing-footer-copy">© BGScore — HomeBoard</span>
           <div className="public-landing-footer-links">
             <Link href="/games">Thư viện Board Game</Link>
             <Link href="/random">Chọn game ngẫu nhiên</Link>

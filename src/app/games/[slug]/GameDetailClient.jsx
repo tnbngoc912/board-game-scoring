@@ -107,17 +107,17 @@ export function GameDetailClient({ slug, initialGame = null, faqs = [] }) {
     <div className="public-hub-page">
       <header className="public-hub-header">
         <div className="public-hub-header-inner">
-          <Link href="/" className="public-hub-brand" aria-label="HomeBoard Trang chủ">
+          <Link href="/" className="public-hub-brand" aria-label="BGScore Trang chủ">
             <Image
               src="/logo.png"
-              alt="HomeBoard"
+              alt="BGScore"
               width={34}
               height={34}
               unoptimized
               priority
               className="public-hub-brand-logo"
             />
-            <span>HomeBoard</span>
+            <span>BGScore</span>
           </Link>
 
           <nav className="public-hub-header-actions" aria-label="Điều hướng chính">
@@ -357,7 +357,7 @@ export function GameDetailClient({ slug, initialGame = null, faqs = [] }) {
             </Link>
           </div>
           <p className="public-hub-footer-copy">
-            HomeBoard — Thư viện &amp; ứng dụng ghi điểm BGScore cho hội bạn chơi.
+            BGScore — Ứng dụng ghi điểm &amp; lưu trữ lịch sử BoardGame cho hội bạn chơi.
           </p>
         </footer>
       </main>

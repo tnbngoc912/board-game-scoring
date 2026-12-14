@@ -11,6 +11,8 @@ export const DEFAULT_SEO_PAGES = {
       'Web tính điểm, ghi điểm và lưu lịch sử chơi board game miễn phí trên điện thoại. Có sẵn bảng điểm nhiều tựa boardgame phổ biến và vòng quay chọn game ngẫu nhiên.',
     keywords: [
       'HomeBoard',
+      'HomeBoardFun',
+      'homeboard.fun',
       'tính điểm board game',
       'ghi điểm boardgame',
       'chấm điểm board game',
@@ -35,6 +37,7 @@ export const DEFAULT_SEO_PAGES = {
       'cách tính điểm board game',
       'boardgame việt nam',
       'HomeBoard',
+      'HomeBoardFun',
     ],
     ogImage: DEFAULT_OG_IMAGE,
   },
@@ -49,6 +52,7 @@ export const DEFAULT_SEO_PAGES = {
       'random board game',
       'gợi ý board game theo số người chơi',
       'HomeBoard',
+      'HomeBoardFun',
     ],
     ogImage: DEFAULT_OG_IMAGE,
   },
@@ -58,6 +62,8 @@ export const DEFAULT_SEO_PAGES = {
       'Tìm hiểu về HomeBoard & ứng dụng ghi điểm BGScore — nền tảng tính điểm Boardgame miễn phí, lưu lịch sử ván chơi và thư viện luật chơi cho cộng đồng Boardgame Việt Nam.',
     keywords: [
       'HomeBoard',
+      'HomeBoardFun',
+      'homeboard.fun',
       'BGScore',
       'giới thiệu HomeBoard',
       'tính điểm board game',
@@ -271,6 +277,7 @@ export function buildGameSeoMetadata(game, fallback = {}) {
           `chấm điểm ${displayName}`,
           'tính điểm board game',
           'HomeBoard',
+          'HomeBoardFun',
           'BGScore',
         ]
 

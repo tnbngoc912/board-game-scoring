@@ -31,12 +31,11 @@ export async function generateMetadata() {
     manifest: '/manifest.webmanifest',
     icons: {
       icon: [
-        { url: '/favicon.svg?v=3', type: 'image/svg+xml' },
-        { url: '/favicon-48x48.png?v=3', sizes: '48x48', type: 'image/png' },
-        { url: '/favicon-96x96.png?v=3', sizes: '96x96', type: 'image/png' },
-        { url: '/favicon-192x192.png?v=3', sizes: '192x192', type: 'image/png' },
+        { url: '/favicon-192x192.png?v=4', sizes: '192x192', type: 'image/png' },
+        { url: '/favicon-96x96.png?v=4', sizes: '96x96', type: 'image/png' },
+        { url: '/favicon-48x48.png?v=4', sizes: '48x48', type: 'image/png' },
       ],
-      shortcut: '/favicon-48x48.png?v=3',
+      shortcut: '/favicon-96x96.png?v=4',
       apple: [
         { url: '/apple-touch-icon.png?v=2', sizes: '180x180', type: 'image/png' },
       ],
@@ -65,7 +64,7 @@ const siteJsonLd = {
     {
       '@type': 'WebSite',
       name: 'HomeBoard',
-      alternateName: ['HomeBoard.fun', 'BGScore'],
+      alternateName: ['HomeBoardFun', 'HomeBoard.fun', 'BGScore'],
       url: SITE_URL,
       inLanguage: 'vi-VN',
     },

@@ -630,17 +630,17 @@ export function RandomWheelClient({ faqs = [] }) {
     <div className="random-page">
       <header className="random-header">
         <div className="random-header-inner">
-          <Link href="/" className="random-brand" aria-label="HomeBoard Trang chủ">
+          <Link href="/" className="random-brand" aria-label="BGScore Trang chủ">
             <Image
               src="/logo.png"
-              alt="HomeBoard"
+              alt="BGScore"
               width={34}
               height={34}
               unoptimized
               priority
               className="random-brand-logo"
             />
-            <span>HomeBoard</span>
+            <span>BGScore</span>
           </Link>
 
           <nav className="random-header-actions" aria-label="Điều hướng chính">
@@ -1070,7 +1070,7 @@ export function RandomWheelClient({ faqs = [] }) {
             </Link>
           </div>
           <p className="random-footer-copy">
-            HomeBoard — Vòng quay chọn game &amp; ứng dụng ghi điểm BGScore cho hội bạn chơi
+            BGScore — Vòng quay chọn game &amp; Ứng dụng ghi điểm BoardGame cho hội bạn chơi
           </p>
         </footer>
       </main>

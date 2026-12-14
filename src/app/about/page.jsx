@@ -21,17 +21,17 @@ export default function AboutPage() {
     <div className="legal-page">
       <div className="legal-topbar-shell">
         <header className="legal-topbar">
-          <Link href="/" className="legal-brand" aria-label="HomeBoard Trang chủ">
+          <Link href="/" className="legal-brand" aria-label="BGScore Trang chủ">
             <Image
               src="/logo.png"
-              alt="HomeBoard"
+              alt="BGScore"
               width={34}
               height={34}
               unoptimized
               priority
               className="legal-brand-logo"
             />
-            <span>HomeBoard</span>
+            <span>BGScore</span>
           </Link>
           <nav className="legal-nav" aria-label="Điều hướng trang thông tin">
             <Link href="/games" className="legal-nav-link">
@@ -127,7 +127,7 @@ export default function AboutPage() {
         </main>
 
         <footer className="legal-footer">
-          <span>© {new Date().getFullYear()} HomeBoard — BGScore</span>
+          <span>© {new Date().getFullYear()} BGScore — HomeBoard</span>
           <div className="legal-footer-links">
             <Link href="/games">Thư viện Game</Link>
             <Link href="/privacy-policy">Chính sách bảo mật</Link>
