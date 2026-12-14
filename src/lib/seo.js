@@ -6,10 +6,13 @@ const SEO_REVALIDATE_SECONDS = 300
 
 export const DEFAULT_SEO_PAGES = {
   home: {
-    title: 'BGScore — Tính điểm Board Game online miễn phí',
+    title: 'HomeBoard — Tính điểm Board Game online miễn phí (BGScore)',
     description:
       'Web tính điểm, ghi điểm và lưu lịch sử chơi board game miễn phí trên điện thoại. Có sẵn bảng điểm nhiều tựa boardgame phổ biến và vòng quay chọn game ngẫu nhiên.',
     keywords: [
+      'HomeBoard',
+      'HomeBoardFun',
+      'homeboard.fun',
       'tính điểm board game',
       'ghi điểm boardgame',
       'chấm điểm board game',
@@ -19,14 +22,13 @@ export const DEFAULT_SEO_PAGES = {
       'board game online',
       'chọn board game ngẫu nhiên',
       'BGScore',
-      'HomeBoard',
     ],
     ogImage: DEFAULT_OG_IMAGE,
   },
   games: {
-    title: 'Danh sách Board Game & Tính điểm online | BGScore',
+    title: 'Danh sách Board Game & Tính điểm online | HomeBoard',
     description:
-      'Tra cứu các tựa board game phổ biến, số người chơi, thời gian chơi, cách tính điểm và phe phái. Chọn game và ghi điểm nhanh miễn phí trên BGScore.',
+      'Tra cứu các tựa board game phổ biến, số người chơi, thời gian chơi, cách tính điểm và phe phái. Chọn game và ghi điểm nhanh miễn phí trên HomeBoard.',
     keywords: [
       'danh sách board game',
       'các game board game hay',
@@ -34,30 +36,36 @@ export const DEFAULT_SEO_PAGES = {
       'bảng điểm boardgame',
       'cách tính điểm board game',
       'boardgame việt nam',
+      'HomeBoard',
+      'HomeBoardFun',
     ],
     ogImage: DEFAULT_OG_IMAGE,
   },
   random: {
-    title: 'Vòng quay chọn Board Game ngẫu nhiên | BGScore',
+    title: 'Vòng quay chọn Board Game ngẫu nhiên | HomeBoard',
     description:
-      'Hôm nay chơi board game gì? Quay vòng quay chọn board game ngẫu nhiên theo số người chơi, dùng tủ game nhóm hoặc tự thêm danh sách miễn phí trên BGScore.',
+      'Hôm nay chơi board game gì? Quay vòng quay chọn board game ngẫu nhiên theo số người chơi, dùng tủ game nhóm hoặc tự thêm danh sách miễn phí trên HomeBoard.',
     keywords: [
       'vòng quay chọn board game',
       'chọn board game ngẫu nhiên',
       'hôm nay chơi board game gì',
       'random board game',
       'gợi ý board game theo số người chơi',
+      'HomeBoard',
+      'HomeBoardFun',
     ],
     ogImage: DEFAULT_OG_IMAGE,
   },
   about: {
-    title: 'Giới thiệu & Liên hệ | BGScore',
+    title: 'Giới thiệu & Liên hệ | HomeBoard',
     description:
-      'Tìm hiểu về BGScore (HomeBoard) — ứng dụng ghi điểm Boardgame miễn phí, lưu lịch sử ván chơi và thư viện luật chơi dành cho cộng đồng Boardgame Việt Nam.',
+      'Tìm hiểu về HomeBoard & ứng dụng ghi điểm BGScore — nền tảng tính điểm Boardgame miễn phí, lưu lịch sử ván chơi và thư viện luật chơi cho cộng đồng Boardgame Việt Nam.',
     keywords: [
-      'BGScore',
       'HomeBoard',
-      'giới thiệu BGScore',
+      'HomeBoardFun',
+      'homeboard.fun',
+      'BGScore',
+      'giới thiệu HomeBoard',
       'tính điểm board game',
       'boardgame việt nam',
     ],
@@ -96,7 +104,7 @@ function cloneDefaultSeoPages() {
 
 function mergePageConfig(defaultConfig, dynamicConfig) {
   const base = defaultConfig || {
-    title: 'BGScore',
+    title: 'HomeBoard',
     description: '',
     keywords: [],
     ogImage: DEFAULT_OG_IMAGE,
@@ -208,7 +216,7 @@ export function buildPageMetadata(pageKey, dynamicPages, overrides = {}) {
     description,
     type: 'website',
     locale: 'vi_VN',
-    siteName: 'BGScore',
+    siteName: 'HomeBoard',
     images: defaultOgImages,
     ...openGraphOverrides,
   }
@@ -238,11 +246,11 @@ export function buildGameSeoMetadata(game, fallback = {}) {
     'Board Game'
 
   const fallbackTitle =
-    toNonEmptyString(fallback.title) || `Tính điểm ${displayName} — Board Game | BGScore`
+    toNonEmptyString(fallback.title) || `Tính điểm ${displayName} — Board Game | HomeBoard`
   const fallbackDescription =
     toNonEmptyString(fallback.description) ||
     toNonEmptyString(game?.description) ||
-    `Tính điểm ${displayName} nhanh trên điện thoại. Xem số người chơi, thời lượng, các mục chấm điểm và phe phái của board game ${displayName} trên BGScore.`
+    `Tính điểm ${displayName} nhanh trên điện thoại. Xem số người chơi, thời lượng, các mục chấm điểm và phe phái của board game ${displayName} trên HomeBoard.`
 
   const title = toNonEmptyString(game?.seo_title) || fallbackTitle
   const description = toNonEmptyString(game?.seo_description) || fallbackDescription
@@ -268,6 +276,8 @@ export function buildGameSeoMetadata(game, fallback = {}) {
           `${displayName} board game`,
           `chấm điểm ${displayName}`,
           'tính điểm board game',
+          'HomeBoard',
+          'HomeBoardFun',
           'BGScore',
         ]
 

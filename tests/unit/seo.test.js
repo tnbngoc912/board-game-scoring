@@ -130,7 +130,7 @@ describe('src/lib/seo', () => {
         description: 'Danh sách hơn 100 tựa boardgame Việt Nam',
         type: 'website',
         locale: 'vi_VN',
-        siteName: 'BGScore',
+        siteName: 'HomeBoard',
         url: `${SITE_URL}/games`,
         images: [
           {
@@ -211,7 +211,7 @@ describe('src/lib/seo', () => {
         slug: 'splendor',
       })
 
-      expect(meta.title).toBe('Tính điểm Splendor — Board Game | BGScore')
+      expect(meta.title).toBe('Tính điểm Splendor — Board Game | HomeBoard')
       expect(meta.description).toBe('Game thu thập đá quý kinh điển.')
       expect(meta.openGraph.images).toEqual([
         {
@@ -229,7 +229,7 @@ describe('src/lib/seo', () => {
         displayName: 'Ticket To Ride',
       })
 
-      expect(meta.title).toBe('Tính điểm Ticket To Ride — Board Game | BGScore')
+      expect(meta.title).toBe('Tính điểm Ticket To Ride — Board Game | HomeBoard')
       expect(meta.description).toContain('Ticket To Ride')
       expect(meta.alternates.canonical).toBe(`${SITE_URL}/games/ticket-to-ride`)
       expect(meta.keywords).toContain('tính điểm Ticket To Ride')

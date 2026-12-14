@@ -3,7 +3,7 @@ import Link from 'next/link'
 import '../../styles/features/public-legal.css'
 
 export const metadata = {
-  title: 'Điều khoản sử dụng | BGScore',
+  title: 'Điều khoản sử dụng | HomeBoard',
   description:
     'Điều khoản sử dụng dịch vụ ghi điểm Boardgame trực tuyến và thư viện hướng dẫn luật chơi của BGScore / HomeBoard.',
   alternates: {

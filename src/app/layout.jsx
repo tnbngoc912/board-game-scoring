@@ -24,19 +24,18 @@ export async function generateMetadata() {
 
   return buildPageMetadata('home', seoPages, {
     metadataBase: new URL(SITE_URL),
-    applicationName: 'BGScore',
+    applicationName: 'HomeBoard',
     alternates: {
       canonical: '/',
     },
     manifest: '/manifest.webmanifest',
     icons: {
       icon: [
-        { url: '/favicon-32x32.png?v=2', sizes: '32x32', type: 'image/png' },
-        { url: '/favicon.png?v=2', sizes: '64x64', type: 'image/png' },
-        { url: '/icon-192x192.png?v=2', sizes: '192x192', type: 'image/png' },
-        { url: '/icon-512x512.png?v=2', sizes: '512x512', type: 'image/png' },
+        { url: '/favicon-192x192.png?v=4', sizes: '192x192', type: 'image/png' },
+        { url: '/favicon-96x96.png?v=4', sizes: '96x96', type: 'image/png' },
+        { url: '/favicon-48x48.png?v=4', sizes: '48x48', type: 'image/png' },
       ],
-      shortcut: '/favicon.png?v=2',
+      shortcut: '/favicon-96x96.png?v=4',
       apple: [
         { url: '/apple-touch-icon.png?v=2', sizes: '180x180', type: 'image/png' },
       ],
@@ -64,14 +63,14 @@ const siteJsonLd = {
   '@graph': [
     {
       '@type': 'WebSite',
-      name: 'BGScore',
-      alternateName: ['BG Score', 'HomeBoard'],
+      name: 'HomeBoard',
+      alternateName: ['HomeBoardFun', 'HomeBoard.fun', 'BGScore'],
       url: SITE_URL,
       inLanguage: 'vi-VN',
     },
     {
       '@type': 'WebApplication',
-      name: 'BGScore',
+      name: 'BGScore — HomeBoard',
       url: SITE_URL,
       applicationCategory: 'GameApplication',
       operatingSystem: 'All',
