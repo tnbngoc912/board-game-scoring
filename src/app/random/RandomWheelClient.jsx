@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import {
   Ban,
@@ -629,8 +630,16 @@ export function RandomWheelClient({ faqs = [] }) {
     <div className="random-page">
       <header className="random-header">
         <div className="random-header-inner">
-          <Link href="/games" className="random-brand" aria-label="BGScore Trang chủ thư viện">
-            <span className="random-brand-mark" aria-hidden="true">BG</span>
+          <Link href="/" className="random-brand" aria-label="BGScore Trang chủ">
+            <Image
+              src="/logo.png"
+              alt="BGScore"
+              width={34}
+              height={34}
+              unoptimized
+              priority
+              className="random-brand-logo"
+            />
             <span>BGScore</span>
           </Link>
 
