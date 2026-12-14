@@ -268,13 +268,13 @@
 }
 
 .qss-footer {
-  margin-top: 14px;
+  margin-top: 16px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--hub-ink-muted, #84766a);
 }
 
@@ -282,11 +282,18 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--hub-accent, #8b633f);
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--hub-accent-soft, #f3eae0);
+  color: var(--hub-accent-hover, #745132);
+  font-size: 14px;
   font-weight: 600;
   text-decoration: none;
+  transition: background 150ms ease, color 150ms ease;
 }
 
 .qss-save-link:hover {
-  text-decoration: underline;
+  background: var(--hub-accent, #8b633f);
+  color: #fffdf9;
+  text-decoration: none;
 }
