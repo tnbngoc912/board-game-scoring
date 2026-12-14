@@ -75,6 +75,41 @@
   cursor: not-allowed;
 }
 
+.qss-btn--primary {
+  background: var(--hub-accent, #8b633f);
+  border-color: var(--hub-accent, #8b633f);
+  color: #fffdf9;
+}
+
+.qss-btn--primary:hover:not(:disabled) {
+  background: var(--hub-accent-hover, #745132);
+  border-color: var(--hub-accent-hover, #745132);
+}
+
+.qss-export-area {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.qss-export-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+.qss-export-game {
+  font-weight: 600;
+  color: var(--hub-ink, #241c16);
+}
+
+.qss-export-brand {
+  color: var(--hub-ink-muted, #84766a);
+}
+
 .qss-table-wrap {
   width: 100%;
   max-width: 100%;

@@ -2,7 +2,7 @@
 
 import React, { useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { Calculator, Plus, RotateCcw, Trophy, X, ArrowRight } from 'lucide-react'
+import { Calculator, Download, Plus, RotateCcw, Trophy, X, ArrowRight } from 'lucide-react'
 import '../../styles/components/quick-score-sandbox.css'
 
 const DEFAULT_PLAYERS = ['Minh', 'Lan', 'Huy']
@@ -19,12 +19,14 @@ export function QuickScoreSandbox({ game }) {
   const isWinnerOnly = scoringType === 'WINNER_ONLY'
 
   const tableWrapRef = useRef(null)
+  const exportAreaRef = useRef(null)
   const [players, setPlayers] = useState(() =>
     DEFAULT_PLAYERS.map((name, idx) => ({ id: `p-${idx + 1}`, name })),
   )
   // scores[playerId][colKey] = string
   const [scores, setScores] = useState({})
   const [winnerIds, setWinnerIds] = useState([])
+  const [isExporting, setIsExporting] = useState(false)
 
   const handleAddPlayer = () => {
     if (players.length >= MAX_PLAYERS) return
@@ -69,6 +71,56 @@ export function QuickScoreSandbox({ game }) {
   const handleReset = () => {
     setScores({})
     setWinnerIds([])
+  }
+
+  const handleExportImage = async () => {
+    const node = exportAreaRef.current
+    if (!node || isExporting) return
+
+    try {
+      setIsExporting(true)
+      const { toPng } = await import('html-to-image')
+      const tableWrap = tableWrapRef.current
+      const fullWidth = tableWrap
+        ? Math.max(node.offsetWidth, tableWrap.scrollWidth + 24)
+        : node.offsetWidth
+
+      const dataUrl = await toPng(node, {
+        backgroundColor: '#FFFDF9',
+        pixelRatio: 2,
+        cacheBust: true,
+        width: fullWidth,
+        style: {
+          width: `${fullWidth}px`,
+          maxWidth: 'none',
+          padding: '16px',
+          borderRadius: '12px',
+          background: '#FFFDF9',
+        },
+        filter: (el) => {
+          if (el instanceof HTMLElement && el.dataset?.exportIgnore === 'true') {
+            return false
+          }
+          return true
+        },
+      })
+
+      const safeSlug = String(game?.slug || game?.name || 'board-game')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+
+      const link = document.createElement('a')
+      link.download = `bang-diem-${safeSlug || 'homeboard'}.png`
+      link.href = dataUrl
+      link.click()
+    } catch {
+      // Bỏ qua lỗi xuất ảnh nếu trình duyệt chặn
+    } finally {
+      setIsExporting(false)
+    }
   }
 
   const totals = useMemo(() => {
@@ -131,8 +183,23 @@ export function QuickScoreSandbox({ game }) {
             <RotateCcw size={14} strokeWidth={1.75} aria-hidden="true" />
             <span>Đặt lại</span>
           </button>
+          <button
+            type="button"
+            className="qss-btn qss-btn--primary"
+            onClick={handleExportImage}
+            disabled={isExporting}
+          >
+            <Download size={14} strokeWidth={1.75} aria-hidden="true" />
+            <span>{isExporting ? 'Đang tạo ảnh...' : 'Tải ảnh bảng điểm'}</span>
+          </button>
         </div>
       </div>
+
+      <div ref={exportAreaRef} className="qss-export-area">
+        <div className="qss-export-head">
+          <span className="qss-export-game">{game?.name}</span>
+          <span className="qss-export-brand">HomeBoard · homeboard.fun</span>
+        </div>
 
       {isWinnerOnly ? (
         <div className="qss-winner-grid">
@@ -194,6 +261,7 @@ export function QuickScoreSandbox({ game }) {
                         <button
                           type="button"
                           className="qss-remove-btn"
+                          data-export-ignore="true"
                           onClick={() => handleRemovePlayer(player.id)}
                           aria-label={`Xóa ${player.name}`}
                         >
@@ -271,6 +339,7 @@ export function QuickScoreSandbox({ game }) {
           </table>
         </div>
       )}
+      </div>
 
       <div className="qss-footer">
         <span>Dữ liệu nháp chỉ lưu tạm trên trình duyệt hiện tại.</span>
