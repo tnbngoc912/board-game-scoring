@@ -39,6 +39,56 @@ async function fetchPublicGameServer(slug) {
   }
 }
 
+async function fetchRelatedGamesServer(currentSlug, currentGame) {
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), 3000)
+
+  try {
+    const res = await fetch(`${BACKEND_URL}/api/v1/public/games?page=1&limit=16`, {
+      signal: controller.signal,
+      next: { revalidate: 300 },
+    })
+    if (!res.ok) return []
+
+    const payload = await res.json()
+    const rawList = Array.isArray(payload?.data)
+      ? payload.data
+      : Array.isArray(payload?.data?.results)
+        ? payload.data.results
+        : []
+
+    const currentCatIds = new Set(
+      (Array.isArray(currentGame?.category_ids) ? currentGame.category_ids : [])
+        .map((c) => String(typeof c === 'string' ? c : c?._id || c?.name || ''))
+        .filter(Boolean),
+    )
+
+    const candidates = rawList.filter((item) => {
+      if (!item?.name) return false
+      if (currentGame?._id && String(item._id) === String(currentGame._id)) return false
+      if (item.slug && String(item.slug) === String(currentSlug)) return false
+      return true
+    })
+
+    // Ưu tiên game trùng thể loại
+    candidates.sort((a, b) => {
+      const aMatch = (Array.isArray(a.category_ids) ? a.category_ids : []).some((c) =>
+        currentCatIds.has(String(typeof c === 'string' ? c : c?._id || c?.name || '')),
+      )
+      const bMatch = (Array.isArray(b.category_ids) ? b.category_ids : []).some((c) =>
+        currentCatIds.has(String(typeof c === 'string' ? c : c?._id || c?.name || '')),
+      )
+      return Number(bMatch) - Number(aMatch)
+    })
+
+    return candidates.slice(0, 4)
+  } catch {
+    return []
+  } finally {
+    clearTimeout(timeoutId)
+  }
+}
+
 export async function generateMetadata({ params }) {
   const { slug } = await params
   const game = await fetchPublicGameServer(slug)
@@ -123,6 +173,7 @@ function buildGameFaqs(game, displayName) {
 export default async function PublicGameDetailPage({ params }) {
   const { slug } = await params
   const initialGame = await fetchPublicGameServer(slug)
+  const relatedGames = await fetchRelatedGamesServer(slug, initialGame)
   const displayName = initialGame?.name || humanizeSlug(slug) || 'Board Game'
   const canonicalUrl = `${SITE_URL}/games/${encodeURIComponent(slug)}`
   const faqs = buildGameFaqs(initialGame, displayName)
@@ -209,7 +260,12 @@ export default async function PublicGameDetailPage({ params }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <GameDetailClient slug={slug} initialGame={initialGame} faqs={faqs} />
+      <GameDetailClient
+        slug={slug}
+        initialGame={initialGame}
+        faqs={faqs}
+        relatedGames={relatedGames}
+      />
     </>
   )
 }
