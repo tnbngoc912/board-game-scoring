@@ -1,3 +1,9 @@
+html.is-auth-boot .public-landing-page {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .public-landing-page {
   --pl-bg: #F7F3EC;
   --pl-surface: #FFFDF9;
