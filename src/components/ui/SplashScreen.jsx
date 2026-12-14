@@ -8,8 +8,21 @@ export function SplashScreen() {
 
   useEffect(() => {
     try {
+      const rawAuth = localStorage.getItem('scorekeeper-auth')
+      let hasAuth = false
+      if (rawAuth) {
+        const parsed = JSON.parse(rawAuth)
+        hasAuth = Boolean(parsed && parsed.state && parsed.state.token)
+      }
+      const isStandalone =
+        typeof window !== 'undefined' &&
+        window.matchMedia &&
+        window.matchMedia('(display-mode: standalone)').matches
+
+      const shouldShowSplash = hasAuth || isStandalone
       const hasShown = sessionStorage.getItem('bg_splash_shown')
-      if (!hasShown) {
+
+      if (shouldShowSplash && !hasShown) {
         setIsVisible(true)
         sessionStorage.setItem('bg_splash_shown', 'true')
 

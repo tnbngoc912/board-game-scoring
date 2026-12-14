@@ -22,8 +22,14 @@ export default function HomePage() {
     bootstrap()
   }, [bootstrap])
 
+  useEffect(() => {
+    if (hasHydrated && !isAuthLoading) {
+      document.documentElement.classList.remove('is-auth-boot')
+    }
+  }, [hasHydrated, isAuthLoading])
+
   // Render trang Landing công khai đầy đủ nội dung SEO khi SSR hoặc khi khách chưa đăng nhập
-  // (tránh chuyển hướng Googlebot sang /login gây lỗi Page with redirect / Soft 404).
+  // (với user đã đăng nhập, class `is-auth-boot` ẩn landing ngay từ frame đầu để tránh nháy đè lên SplashScreen).
   if (!hasHydrated || isAuthLoading || !token || !user) {
     return <PublicLandingView />
   }
