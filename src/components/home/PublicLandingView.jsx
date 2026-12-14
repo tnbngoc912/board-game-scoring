@@ -2,6 +2,7 @@ import React from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, Check, ClipboardList, Dices, Users } from 'lucide-react'
+import { AppScreenshotsSection } from './AppScreenshotsSection'
 import '../../styles/components/public-landing.css'
 
 const AZUL_SCORE_ROWS = [
@@ -322,6 +323,8 @@ export function PublicLandingView() {
             </div>
           </section>
         </div>
+
+        <AppScreenshotsSection />
       </main>
 
       <footer className="public-landing-footer">
