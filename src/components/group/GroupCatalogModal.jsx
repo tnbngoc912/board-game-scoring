@@ -253,7 +253,15 @@ export function GroupCatalogModal({
             <div className="group-bgg-section">
               <div className="group-bgg-section-header">
                 <span className="group-bgg-section-title">Kết quả từ BoardGameGeek</span>
-                <span className="group-bgg-badge">BGG</span>
+                <a
+                  href="https://boardgamegeek.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group-bgg-badge"
+                  style={{ textDecoration: 'none' }}
+                >
+                  Powered by BGG ↗
+                </a>
               </div>
 
               <div className="group-note-box">

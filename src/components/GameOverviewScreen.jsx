@@ -201,6 +201,19 @@ export function GameOverviewScreen({ boardGameId, onBack, onCreateScore, toast }
             <p className="overview-game-genre">
               {overview.category?.name ||
                 (typeof overview.category === 'string' ? overview.category : 'Board game')}
+              {overview.bggId ? (
+                <>
+                  {' • '}
+                  <a
+                    href={`https://boardgamegeek.com/boardgame/${overview.bggId}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ color: 'inherit', textDecoration: 'underline', opacity: 0.9 }}
+                  >
+                    Powered by BGG ↗
+                  </a>
+                </>
+              ) : null}
             </p>
           </div>
         </section>
