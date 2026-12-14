@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import '../../styles/features/public-legal.css'
 
@@ -13,14 +14,26 @@ export const metadata = {
 export default function TermsPage() {
   return (
     <div className="legal-page">
-      <div className="legal-container">
+      <div className="legal-topbar-shell">
         <header className="legal-topbar">
-          <Link href="/" className="legal-back-link">
-            ← Quay lại BGScore
+          <Link href="/" className="legal-brand" aria-label="BGScore Trang chủ">
+            <Image
+              src="/logo.png"
+              alt="BGScore"
+              width={34}
+              height={34}
+              unoptimized
+              priority
+              className="legal-brand-logo"
+            />
+            <span>BGScore</span>
           </Link>
           <nav className="legal-nav" aria-label="Điều hướng trang thông tin">
             <Link href="/games" className="legal-nav-link">
               Thư viện Game
+            </Link>
+            <Link href="/random" className="legal-nav-link">
+              Vòng quay
             </Link>
             <Link href="/about" className="legal-nav-link">
               Giới thiệu
@@ -33,6 +46,9 @@ export default function TermsPage() {
             </Link>
           </nav>
         </header>
+      </div>
+
+      <div className="legal-container">
 
         <main className="legal-card">
           <div className="legal-header">
