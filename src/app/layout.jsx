@@ -99,7 +99,7 @@ export default function RootLayout({ children }) {
         />
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(!sessionStorage.getItem('bg_splash_shown')){document.documentElement.classList.add('is-splash-active');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#93653f');}}catch(e){}`,
+            __html: `try{var raw=localStorage.getItem('scorekeeper-auth');var hasAuth=false;if(raw){var p=JSON.parse(raw);hasAuth=Boolean(p&&p.state&&p.state.token);}if(hasAuth){document.documentElement.classList.add('is-auth-boot');}var isStandalone=window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches;if((hasAuth||isStandalone)&&!sessionStorage.getItem('bg_splash_shown')){document.documentElement.classList.add('is-splash-active');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#93653f');}}catch(e){}`,
           }}
         />
       </head>
