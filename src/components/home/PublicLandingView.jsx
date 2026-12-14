@@ -39,7 +39,7 @@ export function PublicLandingView() {
         <div className="public-landing-header-inner">
           <Link href="/" className="public-landing-brand">
             <Image
-              src="/icon-192x192.png"
+              src="/logo.png"
               alt="BGScore"
               width={32}
               height={32}
