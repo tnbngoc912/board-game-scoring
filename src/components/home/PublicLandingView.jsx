@@ -41,8 +41,10 @@ export function PublicLandingView() {
             <Image
               src="/logo.png"
               alt="BGScore"
-              width={32}
-              height={32}
+              width={36}
+              height={36}
+              unoptimized
+              priority
               className="public-landing-brand-logo"
             />
             <span className="public-landing-brand-name">BGScore</span>

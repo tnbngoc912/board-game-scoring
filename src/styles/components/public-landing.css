@@ -60,6 +60,9 @@
 }
 
 .public-landing-brand-logo {
+  width: 36px;
+  height: 36px;
+  object-fit: cover;
   border-radius: 7px;
   border: 1px solid var(--pl-border);
   flex-shrink: 0;
