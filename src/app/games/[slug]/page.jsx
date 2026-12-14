@@ -45,11 +45,20 @@ export async function generateMetadata({ params }) {
 
   const displayName = game?.name || humanizeSlug(slug) || 'Board Game'
   const canonicalUrl = `${SITE_URL}/games/${encodeURIComponent(slug)}`
+  const ogImageUrl = `${SITE_URL}/games/${encodeURIComponent(slug)}/opengraph-image`
 
   return buildGameSeoMetadata(game, {
     slug,
     displayName,
     canonicalUrl,
+    ogImages: [
+      {
+        url: ogImageUrl,
+        width: 1200,
+        height: 630,
+        alt: `Board game ${displayName} — HomeBoard`,
+      },
+    ],
   })
 }
 

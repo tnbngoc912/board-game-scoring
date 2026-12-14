@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   DEFAULT_SEO_PAGES,
   SITE_URL,
+  buildDynamicPageOgUrl,
   buildGameSeoMetadata,
   buildPageMetadata,
   fetchSeoPagesConfig,
@@ -125,6 +126,7 @@ describe('src/lib/seo', () => {
       expect(meta.description).toBe('Danh sách hơn 100 tựa boardgame Việt Nam')
       expect(meta.keywords).toEqual(['kho boardgame', 'tính điểm'])
       expect(meta.alternates).toEqual({ canonical: `${SITE_URL}/games` })
+      const expectedOgUrl = buildDynamicPageOgUrl('games', 'https://cdn.homeboard.fun/games-og.jpg')
       expect(meta.openGraph).toEqual({
         title: 'Kho Board Game 2026 | BGScore',
         description: 'Danh sách hơn 100 tựa boardgame Việt Nam',
@@ -134,7 +136,9 @@ describe('src/lib/seo', () => {
         url: `${SITE_URL}/games`,
         images: [
           {
-            url: 'https://cdn.homeboard.fun/games-og.jpg',
+            url: expectedOgUrl,
+            width: 1200,
+            height: 630,
             alt: 'Kho Board Game 2026 | BGScore',
           },
         ],
@@ -143,7 +147,7 @@ describe('src/lib/seo', () => {
         card: 'summary_large_image',
         title: 'Kho Board Game 2026 | BGScore',
         description: 'Danh sách hơn 100 tựa boardgame Việt Nam',
-        images: ['https://cdn.homeboard.fun/games-og.jpg'],
+        images: [expectedOgUrl],
       })
     })
 
@@ -157,9 +161,9 @@ describe('src/lib/seo', () => {
       expect(meta.keywords).toEqual(DEFAULT_SEO_PAGES.about.keywords)
       expect(meta.openGraph.images).toEqual([
         {
-          url: '/og-image.png?v=2',
+          url: `${SITE_URL}/about/opengraph-image`,
           width: 1200,
-          height: 1200,
+          height: 630,
           alt: DEFAULT_SEO_PAGES.about.title,
         },
       ])
