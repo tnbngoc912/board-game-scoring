@@ -1048,9 +1048,11 @@
 
   .public-hub-controls {
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    column-gap: 16px;
+    row-gap: 12px;
     margin-bottom: 20px;
   }
 
@@ -1162,4 +1164,172 @@
     grid-column: 1 / -1;
     margin-top: 16px;
   }
+}
+
+/* Player Count Quick Chips & Occasion Guides (/games) */
+.public-hub-player-chips {
+  flex: 1 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.public-hub-filter-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--hub-ink-muted);
+  margin-right: 4px;
+}
+
+.public-occasions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.public-occasion-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--hub-border);
+  background: var(--hub-bg);
+}
+
+.public-occasion-title {
+  margin: 0;
+  font-size: 15px;
+  color: var(--hub-ink);
+}
+
+.public-occasion-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--hub-ink-secondary);
+}
+
+.public-occasion-tip {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--hub-ink-muted);
+}
+
+.public-occasion-btn {
+  margin-top: auto;
+  padding-top: 6px;
+  align-self: flex-start;
+  background: none;
+  border: none;
+  padding-left: 0;
+  padding-right: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--hub-accent);
+  cursor: pointer;
+}
+
+.public-occasion-btn:hover {
+  text-decoration: underline;
+}
+
+/* Detail Guide Steps & Related Games (/games/[slug]) */
+.public-detail-guide-steps {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--hub-ink-secondary);
+}
+
+.public-detail-guide-steps strong {
+  color: var(--hub-ink);
+}
+
+.public-detail-see-all {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--hub-accent);
+  text-decoration: none;
+}
+
+.public-detail-see-all:hover {
+  text-decoration: underline;
+}
+
+.public-related-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.public-related-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--hub-border);
+  background: var(--hub-bg);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
+}
+
+.public-related-card:hover {
+  border-color: var(--hub-accent);
+  background: var(--hub-surface-hover);
+  transform: translateY(-1px);
+}
+
+.public-related-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 9px;
+  overflow: hidden;
+  background: var(--hub-accent-soft);
+  color: var(--hub-accent);
+  font-weight: 700;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.public-related-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.public-related-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.public-related-name {
+  margin: 0;
+  font-size: 14px;
+  color: var(--hub-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.public-related-meta {
+  margin: 0;
+  font-size: 12px;
+  color: var(--hub-ink-muted);
 }

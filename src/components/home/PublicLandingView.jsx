@@ -1,7 +1,7 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowRight, Check, ClipboardList, Dices, Users } from 'lucide-react'
+import { ArrowRight, Check, ClipboardList, Clock, Dices, Users } from 'lucide-react'
 import '../../styles/components/public-landing.css'
 
 const AZUL_SCORE_ROWS = [
@@ -32,7 +32,84 @@ const GROUP_WIN_RATES = [
   { name: 'Huy', rate: 21, wins: '9 thắng', isTop: false },
 ]
 
+const GETTING_STARTED_STEPS = [
+  {
+    step: 'Bước 1',
+    title: 'Chọn tựa game hoặc quay ngẫu nhiên',
+    desc: 'Tra cứu trong Thư viện Board Game để xem số người chơi, thời lượng và cấu trúc bảng điểm, hoặc dùng Vòng quay chọn game theo đúng sĩ số bàn chơi.',
+  },
+  {
+    step: 'Bước 2',
+    title: 'Nhập điểm theo từng hạng mục chuẩn',
+    desc: 'Điền nhanh điểm từng cột ngay trên điện thoại — không cần giấy bút hay cộng nhẩm. Hệ thống tự cộng tổng, xếp hạng và hỗ trợ chọn phe phái.',
+  },
+  {
+    step: 'Bước 3',
+    title: 'Lưu lịch sử & theo dõi bảng xếp hạng nhóm',
+    desc: 'Tạo nhóm chơi riêng miễn phí, lưu toàn bộ ván đấu kèm ảnh bàn chơi và xem tỷ lệ thắng của từng thành viên qua từng tháng.',
+  },
+]
+
+const LANDING_FAQS = [
+  {
+    q: 'HomeBoard (BGScore) có miễn phí không?',
+    a: 'Có. Bạn có thể tra cứu thư viện board game, dùng thử bảng tính điểm, quay vòng quay chọn game và tạo nhóm lưu lịch sử ván đấu hoàn toàn miễn phí.',
+  },
+  {
+    q: 'Có dùng được bảng tính điểm mà không cần tạo tài khoản không?',
+    a: 'Có. Bạn chỉ cần mở bất kỳ tựa game nào trong Thư viện Game (/games), dùng ngay bảng Tính điểm thử trực tiếp trên trình duyệt. Khi muốn lưu lịch sử và bảng xếp hạng cho nhóm, bạn mới cần đăng nhập.',
+  },
+  {
+    q: 'Mỗi nhóm có thể thêm board game riêng không có sẵn không?',
+    a: 'Được. Ngoài kho tựa game công khai đã cấu hình sẵn, quản trị viên nhóm có thể tự tạo bảng điểm tùy chỉnh riêng cho các tựa game đặc thù của nhóm mình.',
+  },
+]
+
+function toGameSlug(game) {
+  if (game?.slug && typeof game.slug === 'string' && game.slug.trim()) return game.slug.trim()
+  if (game?.name) {
+    return game.name
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+  }
+  return String(game?._id || '')
+}
+
+function formatPlayersShort(min, max) {
+  if (!min && !max) return '2+ người'
+  if (min && max && min !== max) return `${min}–${max} người`
+  return `${min || max} người`
+}
+
+function formatPlayTimeShort(min, max) {
+  if (!min && !max) return 'Linh hoạt'
+  if (min && max && min !== max) return `${min}–${max} phút`
+  return `${min || max} phút`
+}
+
 export function PublicLandingView() {
+  const [featuredGames, setFeaturedGames] = useState([])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    fetch('/api/v1/public/games?page=1&limit=6', { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload) => {
+        const list = Array.isArray(payload?.data)
+          ? payload.data
+          : Array.isArray(payload?.data?.results)
+            ? payload.data.results
+            : []
+        if (list.length > 0) {
+          setFeaturedGames(list.slice(0, 6))
+        }
+      })
+      .catch(() => {})
+    return () => controller.abort()
+  }, [])
   return (
     <div className="public-landing-page">
       <header className="public-landing-header">
@@ -322,6 +399,105 @@ export function PublicLandingView() {
             </div>
           </section>
         </div>
+
+        {/* Featured Public Games */}
+        {featuredGames.length > 0 ? (
+          <section className="pl-extra-section" aria-labelledby="pl-featured-heading">
+            <div className="pl-extra-header">
+              <div>
+                <h2 id="pl-featured-heading" className="pl-extra-title">
+                  Khám phá nhanh các tựa Board Game phổ biến
+                </h2>
+                <p className="pl-extra-subtitle">
+                  Chọn bất kỳ tựa game nào để xem cấu trúc cột điểm, phe phái và dùng thử bảng tính điểm miễn phí.
+                </p>
+              </div>
+              <Link href="/games" className="public-landing-showcase-link">
+                <span>Xem toàn bộ thư viện</span>
+                <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" />
+              </Link>
+            </div>
+
+            <div className="pl-featured-grid">
+              {featuredGames.map((game) => {
+                const slug = toGameSlug(game)
+                return (
+                  <Link
+                    key={game._id || slug}
+                    href={`/games/${encodeURIComponent(slug)}`}
+                    className="pl-featured-card"
+                  >
+                    <div className="pl-featured-thumb">
+                      {game.thumbnail_url ? (
+                        <img
+                          src={game.thumbnail_url}
+                          alt={game.name}
+                          width={60}
+                          height={60}
+                          loading="lazy"
+                        />
+                      ) : (
+                        <span aria-hidden="true">{(game.name || 'BG').slice(0, 2).toUpperCase()}</span>
+                      )}
+                    </div>
+                    <div className="pl-featured-info">
+                      <h3 className="pl-featured-name">{game.name}</h3>
+                      <p className="pl-featured-meta">
+                        <Users size={12} strokeWidth={1.6} aria-hidden="true" />
+                        <span>{formatPlayersShort(game.min_players, game.max_players)}</span>
+                        <span>·</span>
+                        <Clock size={12} strokeWidth={1.6} aria-hidden="true" />
+                        <span>{formatPlayTimeShort(game.min_play_time, game.max_play_time)}</span>
+                      </p>
+                    </div>
+                  </Link>
+                )
+              })}
+            </div>
+          </section>
+        ) : null}
+
+        {/* 3 Steps Getting Started */}
+        <section className="pl-extra-section" aria-labelledby="pl-steps-heading">
+          <div className="pl-extra-header">
+            <div>
+              <h2 id="pl-steps-heading" className="pl-extra-title">
+                Bắt đầu ghi điểm chỉ trong 3 bước
+              </h2>
+              <p className="pl-extra-subtitle">
+                Thiết kế tối giản cho màn hình điện thoại để cả nhóm tập trung trọn vẹn vào bàn chơi.
+              </p>
+            </div>
+          </div>
+
+          <div className="pl-steps-grid">
+            {GETTING_STARTED_STEPS.map((item) => (
+              <article key={item.step} className="pl-step-card">
+                <span className="pl-step-badge">{item.step}</span>
+                <h3 className="pl-step-title">{item.title}</h3>
+                <p className="pl-step-desc">{item.desc}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* Quick FAQ */}
+        <section className="pl-extra-section pl-faq-section" aria-labelledby="pl-faq-heading">
+          <div className="pl-extra-header">
+            <h2 id="pl-faq-heading" className="pl-extra-title">
+              Câu hỏi thường gặp về HomeBoard
+            </h2>
+          </div>
+
+          <div className="pl-faq-list">
+            {LANDING_FAQS.map((item) => (
+              <details key={item.q} className="pl-faq-item">
+                <summary className="pl-faq-q">{item.q}</summary>
+                <p className="pl-faq-a">{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
       </main>
 
       <footer className="public-landing-footer">

@@ -6,13 +6,16 @@ import Link from 'next/link'
 import {
   ArrowLeft,
   ArrowRight,
+  BookOpen,
   Clock,
   Layers,
   ListChecks,
   LogIn,
   Shield,
+  Sparkles,
   Users,
 } from 'lucide-react'
+import { QuickScoreSandbox } from '../../../components/games/QuickScoreSandbox'
 
 const SCORING_TYPE_INFO = {
   COLUMN_BASED: {
@@ -54,7 +57,22 @@ function formatPlayTime(min, max) {
   return `${min || max} phút`
 }
 
-export function GameDetailClient({ slug, initialGame = null, faqs = [] }) {
+function getGameSlug(item) {
+  if (item?.slug && typeof item.slug === 'string' && item.slug.trim()) {
+    return item.slug.trim()
+  }
+  if (item?.name) {
+    return item.name
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+  }
+  return String(item?._id || '')
+}
+
+export function GameDetailClient({ slug, initialGame = null, faqs = [], relatedGames = [] }) {
   const [game, setGame] = useState(initialGame)
   const [loading, setLoading] = useState(!initialGame)
   const [notFoundState, setNotFoundState] = useState(false)
@@ -284,6 +302,42 @@ export function GameDetailClient({ slug, initialGame = null, faqs = [] }) {
               )}
             </section>
 
+            {/* Bảng tính điểm dùng thử trực tiếp không cần đăng nhập */}
+            <QuickScoreSandbox game={game} />
+
+            {/* Hướng dẫn nhanh cách chuẩn bị & chấm điểm */}
+            <section className="public-detail-section" aria-labelledby="detail-guide-heading">
+              <div className="public-detail-section-header">
+                <h2 id="detail-guide-heading" className="public-detail-section-title">
+                  <BookOpen size={18} strokeWidth={1.5} aria-hidden="true" />
+                  <span>Hướng dẫn nhanh cách chơi &amp; chấm điểm {game.name}</span>
+                </h2>
+              </div>
+              <ol className="public-detail-guide-steps">
+                <li>
+                  <strong>1. Chuẩn bị bàn chơi:</strong> Tựa game {game.name} phù hợp nhất cho nhóm{' '}
+                  {formatPlayers(game.min_players, game.max_players)}, thời lượng dự kiến khoảng{' '}
+                  {formatPlayTime(game.min_play_time, game.max_play_time)}.
+                  {factions.length > 0
+                    ? ` Trước khi bắt đầu, mỗi người chọn một trong ${factions.length} phe phái / nhân vật để tận dụng năng lực riêng.`
+                    : ''}
+                </li>
+                <li>
+                  <strong>2. Chấm điểm cuối ván ({scoringInfo.label}):</strong>{' '}
+                  {scoreColumns.length > 0
+                    ? `Lần lượt tổng kết ${scoreColumns.length} hạng mục điểm (${scoreColumns
+                        .map((c) => c.name)
+                        .filter(Boolean)
+                        .slice(0, 6)
+                        .join(', ')}${scoreColumns.length > 6 ? ', ...' : ''}). Bạn có thể nhập trực tiếp vào bảng tính thử phía trên để tránh cộng nhẩm sai.`
+                    : scoringInfo.note}
+                </li>
+                <li>
+                  <strong>3. Lưu lịch sử &amp; xếp hạng nhóm:</strong> Khi chơi cùng nhóm bạn cố định, hãy tạo ván trong nhóm trên HomeBoard để tự động lưu lịch sử, thống kê tỷ lệ thắng theo từng người và theo từng tựa game.
+                </li>
+              </ol>
+            </section>
+
             {factions.length > 0 ? (
               <section className="public-detail-section">
                 <div className="public-detail-section-header">
@@ -329,6 +383,53 @@ export function GameDetailClient({ slug, initialGame = null, faqs = [] }) {
                       <p className="public-faq-answer">{item.answer}</p>
                     </details>
                   ))}
+                </div>
+              </section>
+            ) : null}
+
+            {relatedGames.length > 0 ? (
+              <section className="public-detail-section" aria-labelledby="related-games-heading">
+                <div className="public-detail-section-header">
+                  <h2 id="related-games-heading" className="public-detail-section-title">
+                    <Sparkles size={18} strokeWidth={1.5} aria-hidden="true" />
+                    <span>Board Game tương tự nên thử</span>
+                  </h2>
+                  <Link href="/games" className="public-detail-see-all">
+                    Xem tất cả →
+                  </Link>
+                </div>
+                <div className="public-related-grid">
+                  {relatedGames.map((item) => {
+                    const itemSlug = getGameSlug(item)
+                    return (
+                      <Link
+                        key={item._id || itemSlug}
+                        href={`/games/${encodeURIComponent(itemSlug)}`}
+                        className="public-related-card"
+                      >
+                        <div className="public-related-thumb">
+                          {item.thumbnail_url ? (
+                            <img
+                              src={item.thumbnail_url}
+                              alt={item.name}
+                              width={52}
+                              height={52}
+                              loading="lazy"
+                            />
+                          ) : (
+                            <span aria-hidden="true">{getGameInitials(item.name)}</span>
+                          )}
+                        </div>
+                        <div className="public-related-info">
+                          <h3 className="public-related-name">{item.name}</h3>
+                          <p className="public-related-meta">
+                            {formatPlayers(item.min_players, item.max_players)} ·{' '}
+                            {formatPlayTime(item.min_play_time, item.max_play_time)}
+                          </p>
+                        </div>
+                      </Link>
+                    )
+                  })}
                 </div>
               </section>
             ) : null}
