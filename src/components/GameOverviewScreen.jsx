@@ -252,20 +252,22 @@ export function GameOverviewScreen({ boardGameId, onBack, onCreateScore, toast }
           )}
         </section>
 
-        <section className="overview-leaderboard-section">
-          <h3 className="overview-section-title">Bảng xếp hạng</h3>
-          <div className="overview-leaderboard-list" aria-label="Bảng xếp hạng">
-            {leaders.map((item) => (
-              <LeaderboardItemCard
-                key={item.user_id}
-                rank={item.rank}
-                name={item.name}
-                avatarUrl={item.avatar_url || item.avatarUrl}
-                wins={item.wins}
-              />
-            ))}
-          </div>
-        </section>
+        {leaders.length > 0 && (
+          <section className="overview-leaderboard-section">
+            <h3 className="overview-section-title">Bảng xếp hạng</h3>
+            <div className="overview-leaderboard-list" aria-label="Bảng xếp hạng">
+              {leaders.map((item) => (
+                <LeaderboardItemCard
+                  key={item.user_id}
+                  rank={item.rank}
+                  name={item.name}
+                  avatarUrl={item.avatar_url || item.avatarUrl}
+                  wins={item.wins}
+                />
+              ))}
+            </div>
+          </section>
+        )}
 
         {showUserRanking && (
           <section className="overview-leaderboard-section">
@@ -348,6 +350,28 @@ export function GameOverviewScreen({ boardGameId, onBack, onCreateScore, toast }
             )}
           </div>
         </section>
+
+        {overview.bggId ? (
+          <p
+            style={{
+              textAlign: 'center',
+              fontSize: '12px',
+              color: 'var(--color-subtext)',
+              marginTop: '12px',
+              marginBottom: '4px',
+            }}
+          >
+            Nguồn dữ liệu:{' '}
+            <a
+              href={`https://boardgamegeek.com/boardgame/${overview.bggId}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: 'inherit', textDecoration: 'underline' }}
+            >
+              BoardGameGeek (Powered by BGG) ↗
+            </a>
+          </p>
+        ) : null}
       </main>
     </div>
   )

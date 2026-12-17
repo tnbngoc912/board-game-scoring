@@ -42,6 +42,7 @@ export function normalizeBoardGameOverview(raw, fallbackBoardGameId = '') {
 
   return {
     id: getEntityId(source) || fallbackBoardGameId,
+    bggId: source.bgg_id ?? source.bggId ?? null,
     name: source.name || '',
     description: source.description || '',
     minPlayers: source.min_players ?? source.minPlayers ?? 1,

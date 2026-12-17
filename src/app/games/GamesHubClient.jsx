@@ -11,6 +11,47 @@ const SCORING_TYPE_LABELS = {
   WINNER_ONLY: 'Chọn người thắng',
 }
 
+const PLAYER_COUNT_FILTERS = [
+  { id: 'all', label: 'Mọi số người' },
+  { id: '2', label: '2 người' },
+  { id: '3-4', label: '3–4 người' },
+  { id: '5+', label: 'Nhóm đông 5+' },
+]
+
+const PLAY_OCCASION_GUIDES = [
+  {
+    title: 'Khởi động nhanh (20–45 phút)',
+    desc: 'Phù hợp mở đầu buổi họp mặt hoặc chơi giữa giờ nghỉ. Luật dễ giải thích trong 3 phút, ít thời gian chờ lượt và có thể chơi liên tiếp nhiều ván.',
+    tip: 'Gợi ý cách chấm: Thường dùng bảng điểm 3–5 cột cơ bản hoặc tính tổng nhanh.',
+    filterId: '2',
+    actionLabel: 'Lọc game cho 2 người',
+  },
+  {
+    title: 'Chiến thuật cho nhóm 3–4 người',
+    desc: 'Điểm ngọt của phần lớn Eurogame và game xây dựng động cơ. Có chiều sâu quản lý tài nguyên, nhiều hướng ăn điểm và phe phái khác biệt.',
+    tip: 'Gợi ý cách chấm: Bảng điểm chi tiết theo từng hạng mục giúp tổng kết cuối ván minh bạch.',
+    filterId: '3-4',
+    actionLabel: 'Lọc game 3–4 người',
+  },
+  {
+    title: 'Tiệc tùng nhóm đông (5+ người)',
+    desc: 'Ưu tiên tương tác cao, suy luận, đấu giá hoặc chia phe. Ai cũng được tham gia liên tục mà không bị chờ lâu giữa các lượt.',
+    tip: 'Gợi ý cách chấm: Chấm theo phe thắng hoặc chọn người thắng trực tiếp cực nhanh.',
+    filterId: '5+',
+    actionLabel: 'Lọc game nhóm đông 5+',
+  },
+]
+
+function matchesPlayerFilter(game, filterId) {
+  if (!filterId || filterId === 'all') return true
+  const minP = Number(game?.min_players) || 1
+  const maxP = Number(game?.max_players) || 99
+  if (filterId === '2') return minP <= 2 && maxP >= 2
+  if (filterId === '3-4') return minP <= 4 && maxP >= 3
+  if (filterId === '5+') return maxP >= 5
+  return true
+}
+
 function getGameInitials(name = '') {
   const words = name.trim().split(/\s+/).filter(Boolean)
   if (words.length === 0) return 'BG'
@@ -80,6 +121,7 @@ export function GamesHubClient({
   const [searchInput, setSearchInput] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('all')
+  const [selectedPlayers, setSelectedPlayers] = useState('all')
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(Math.max(1, initialTotalPages))
   const [totalResults, setTotalResults] = useState(initialTotalResults || initialGames.length)
@@ -186,8 +228,11 @@ export function GamesHubClient({
     setSearchInput('')
     setDebouncedSearch('')
     setSelectedCategory('all')
+    setSelectedPlayers('all')
     setPage(1)
   }
+
+  const visibleGames = games.filter((g) => matchesPlayerFilter(g, selectedPlayers))
 
   return (
     <div className="public-hub-page">
@@ -289,15 +334,29 @@ export function GamesHubClient({
               )
             })}
           </div>
+
+          <div className="public-hub-player-chips" role="group" aria-label="Lọc theo số người chơi">
+            <span className="public-hub-filter-label">Số người chơi:</span>
+            {PLAYER_COUNT_FILTERS.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                className={`public-hub-chip ${selectedPlayers === opt.id ? 'is-active' : ''}`}
+                onClick={() => setSelectedPlayers(opt.id)}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
         </section>
 
         <section className="public-hub-grid-wrap" aria-live="polite">
           {!loading && !errorMessage && games.length > 0 ? (
             <div className="public-hub-result-meta">
               <span>
-                Hiển thị <strong>{games.length}</strong> / {totalResults} tựa game
+                Hiển thị <strong>{visibleGames.length}</strong> / {totalResults} tựa game
               </span>
-              {selectedCategory !== 'all' || debouncedSearch ? (
+              {selectedCategory !== 'all' || selectedPlayers !== 'all' || debouncedSearch ? (
                 <button type="button" className="public-hub-reset-btn" onClick={handleResetFilters}>
                   Xóa bộ lọc
                 </button>
@@ -319,17 +378,17 @@ export function GamesHubClient({
                 Thử tải lại
               </button>
             </div>
-          ) : games.length === 0 ? (
+          ) : visibleGames.length === 0 ? (
             <div className="public-hub-empty">
               <h2>Chưa tìm thấy BoardGame phù hợp</h2>
-              <p>Hãy thử từ khóa khác hoặc chuyển về danh mục Tất cả để khám phá thêm.</p>
+              <p>Hãy thử từ khóa khác, đổi số người chơi hoặc chuyển về danh mục Tất cả để khám phá thêm.</p>
               <button type="button" className="public-hub-btn-secondary" onClick={handleResetFilters}>
                 Xem tất cả BoardGame
               </button>
             </div>
           ) : (
             <div className="public-hub-grid">
-              {games.map((game, index) => {
+              {visibleGames.map((game, index) => {
                 const slug = getGameSlug(game)
                 const categoryList = Array.isArray(game.category_ids) ? game.category_ids : []
                 const scoringLabel = SCORING_TYPE_LABELS[game.scoring_type] || 'Ghi điểm linh hoạt'
@@ -413,6 +472,34 @@ export function GamesHubClient({
               </button>
             </nav>
           ) : null}
+        </section>
+
+        {/* Cẩm nang chọn Board Game theo dịp chơi */}
+        <section className="public-detail-section" aria-labelledby="hub-occasions-heading">
+          <div className="public-detail-section-header">
+            <h2 id="hub-occasions-heading" className="public-detail-section-title">
+              Cẩm nang chọn Board Game theo nhóm chơi
+            </h2>
+          </div>
+          <div className="public-occasions-grid">
+            {PLAY_OCCASION_GUIDES.map((guide) => (
+              <article key={guide.title} className="public-occasion-card">
+                <h3 className="public-occasion-title">{guide.title}</h3>
+                <p className="public-occasion-desc">{guide.desc}</p>
+                <p className="public-occasion-tip">{guide.tip}</p>
+                <button
+                  type="button"
+                  className="public-occasion-btn"
+                  onClick={() => {
+                    setSelectedPlayers(guide.filterId)
+                    window.scrollTo({ top: 0, behavior: 'smooth' })
+                  }}
+                >
+                  {guide.actionLabel} →
+                </button>
+              </article>
+            ))}
+          </div>
         </section>
 
         {faqs.length > 0 ? (
