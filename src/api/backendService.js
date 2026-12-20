@@ -330,9 +330,10 @@ export async function quickCreateGroupBoardGame(groupId, data) {
   return normalizeBoardGame(payload)
 }
 
-export async function searchBggBoardGames(groupId, query, limit = 15) {
+export async function searchBggBoardGames(groupId, query = '', limit = 10) {
   const searchParams = new URLSearchParams()
-  searchParams.set('q', String(query || '').trim())
+  const trimmed = String(query || '').trim()
+  if (trimmed) searchParams.set('q', trimmed)
   if (limit) searchParams.set('limit', String(limit))
   const payload = await request(
     `/groups/${groupId}/board-games/bgg-search?${searchParams.toString()}`
