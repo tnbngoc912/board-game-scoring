@@ -135,7 +135,7 @@ describe('GroupCatalogModal', () => {
       expect(addBoardGameToGroup).toHaveBeenCalledWith('grp-1', 'g1')
     })
 
-    expect(await screen.findByText('Đã có')).toBeInTheDocument()
+    expect(await screen.findByLabelText('Đã có trong tủ')).toBeInTheDocument()
     expect(screen.getByText('+1 vừa thêm')).toBeInTheDocument()
     expect(onAdded).toHaveBeenCalledTimes(1)
   })
@@ -177,7 +177,7 @@ describe('GroupCatalogModal', () => {
       expect(importBggBoardGameToGroup).toHaveBeenCalledWith('grp-1', 13)
     })
 
-    expect(await screen.findByText('Đã có')).toBeInTheDocument()
+    expect(await screen.findByLabelText('Đã có trong tủ')).toBeInTheDocument()
     expect(screen.getByText('+1 vừa thêm')).toBeInTheDocument()
     expect(onAdded).toHaveBeenCalledTimes(1)
   })

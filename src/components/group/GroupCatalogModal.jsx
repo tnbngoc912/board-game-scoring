@@ -503,9 +503,13 @@ export function GroupCatalogModal({
                         </div>
 
                         {alreadyInCabinet ? (
-                          <span className="gcm-added-pill">
-                            <Check size={14} aria-hidden="true" />
-                            Đã có
+                          <span
+                            className="gcm-added-pill"
+                            role="status"
+                            aria-label="Đã có trong tủ"
+                            title="Đã có trong tủ"
+                          >
+                            <Check size={18} strokeWidth={2.5} aria-hidden="true" />
                           </span>
                         ) : (
                           <button
@@ -513,13 +517,14 @@ export function GroupCatalogModal({
                             className="gcm-add-btn"
                             disabled={isAdding || Boolean(addingId)}
                             onClick={() => handleAddGame(game)}
+                            aria-label={`Thêm ${game.name} vào tủ`}
+                            title="Thêm vào tủ"
                           >
                             {isAdding ? (
-                              <Loader2 size={14} className="gcm-spin" aria-hidden="true" />
+                              <Loader2 size={18} className="gcm-spin" aria-hidden="true" />
                             ) : (
-                              <Plus size={14} aria-hidden="true" />
+                              <Plus size={18} strokeWidth={2.5} aria-hidden="true" />
                             )}
-                            <span>{isAdding ? 'Đang thêm' : 'Thêm'}</span>
                           </button>
                         )}
                       </div>
@@ -564,11 +569,6 @@ export function GroupCatalogModal({
                   Powered by BGG
                   <ExternalLink size={11} aria-hidden="true" />
                 </a>
-              </div>
-
-              <div className="gcm-info-note">
-                Game nhập từ BGG tự động lấy ảnh bìa, số người chơi, thời lượng và mặc định tính{' '}
-                <strong>Điểm tổng</strong> để nhóm chơi ngay.
               </div>
 
               {isSearchingBgg || !hasSearchedBgg ? (
@@ -648,9 +648,13 @@ export function GroupCatalogModal({
                         </div>
 
                         {alreadyInCabinet ? (
-                          <span className="gcm-added-pill">
-                            <Check size={14} aria-hidden="true" />
-                            Đã có
+                          <span
+                            className="gcm-added-pill"
+                            role="status"
+                            aria-label="Đã có trong tủ"
+                            title="Đã có trong tủ"
+                          >
+                            <Check size={18} strokeWidth={2.5} aria-hidden="true" />
                           </span>
                         ) : (
                           <button
@@ -658,13 +662,14 @@ export function GroupCatalogModal({
                             className="gcm-add-btn"
                             disabled={isImporting || importingBggId !== null}
                             onClick={() => handleImportBggGame(item)}
+                            aria-label={`Thêm ${item.name} vào tủ`}
+                            title="Thêm vào tủ"
                           >
                             {isImporting ? (
-                              <Loader2 size={14} className="gcm-spin" aria-hidden="true" />
+                              <Loader2 size={18} className="gcm-spin" aria-hidden="true" />
                             ) : (
-                              <Plus size={14} aria-hidden="true" />
+                              <Plus size={18} strokeWidth={2.5} aria-hidden="true" />
                             )}
-                            <span>{isImporting ? 'Đang nhập' : 'Thêm'}</span>
                           </button>
                         )}
                       </div>
