@@ -73,7 +73,7 @@ describe('GroupCatalogModal', () => {
     })
   })
 
-  it('đồng bộ chiều cao với visualViewport và ẩn footer khi bàn phím mobile bật lên', async () => {
+  it('đồng bộ chiều cao với visualViewport khi bàn phím mobile bật lên', async () => {
     const listeners = {}
     const mockVv = {
       height: 800,
@@ -101,7 +101,7 @@ describe('GroupCatalogModal', () => {
 
     const dialog = screen.getByRole('dialog')
     expect(dialog).toHaveStyle({ height: '800px', top: '0px' })
-    expect(screen.getByText('Chọn "+ Thêm" để đưa game vào tủ')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Đóng' })).toBeInTheDocument()
 
     // Giả lập bàn phím ảo iOS bật lên: visualViewport thu hẹp còn 440px và offsetTop dịch 20px
     mockVv.height = 440
@@ -111,7 +111,6 @@ describe('GroupCatalogModal', () => {
     })
 
     expect(dialog).toHaveStyle({ height: '440px', top: '20px' })
-    expect(screen.queryByText('Chọn "+ Thêm" để đưa game vào tủ')).not.toBeInTheDocument()
   })
 
   it('thêm game từ thư viện mẫu, cập nhật bộ đếm và đổi sang trạng thái Đã có', async () => {
@@ -138,7 +137,6 @@ describe('GroupCatalogModal', () => {
 
     expect(await screen.findByText('Đã có')).toBeInTheDocument()
     expect(screen.getByText('+1 vừa thêm')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Xong (1)' })).toBeInTheDocument()
     expect(onAdded).toHaveBeenCalledTimes(1)
   })
 

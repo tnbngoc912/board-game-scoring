@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import Image from 'next/image'
 import { Check, Clock, ExternalLink, Loader2, Plus, RefreshCw, Users } from 'lucide-react'
 import {
   addBoardGameToGroup,
@@ -9,7 +10,6 @@ import {
 import { Icon } from '../ui/Icon'
 import { SwitchTabs } from '../ui/SwitchTabs'
 import { EmptyState } from '../ui/EmptyState'
-import { Button } from '../ui/Button'
 
 const SOURCE_TABS = [
   { value: 'library', label: 'Thư viện mẫu' },
@@ -73,7 +73,6 @@ export function GroupCatalogModal({
   const [addedLocalBggIds, setAddedLocalBggIds] = useState(() => new Set())
 
   const [viewportStyle, setViewportStyle] = useState(null)
-  const [isKeyboardOpen, setIsKeyboardOpen] = useState(false)
 
   const inputRef = useRef(null)
   const contentRef = useRef(null)
@@ -116,7 +115,6 @@ export function GroupCatalogModal({
   useEffect(() => {
     if (!isOpen || typeof window === 'undefined') {
       setViewportStyle(null)
-      setIsKeyboardOpen(false)
       return
     }
 
@@ -127,7 +125,6 @@ export function GroupCatalogModal({
       const vv = window.visualViewport
       if (!vv) {
         setViewportStyle(null)
-        setIsKeyboardOpen(false)
         return
       }
       const height = Math.round(vv.height)
@@ -136,8 +133,6 @@ export function GroupCatalogModal({
         height: `${height}px`,
         top: `${offsetTop}px`,
       })
-      const isMobile = window.innerWidth < 640
-      setIsKeyboardOpen(isMobile && height < window.innerHeight * 0.78)
     }
 
     syncViewport()
@@ -383,7 +378,7 @@ export function GroupCatalogModal({
             onClick={onClose}
             aria-label="Đóng"
           >
-            <Icon src="/close-icon.svg" color="var(--color-white)" size={20} />
+            <Image src="/close-icon.svg" alt="" width={32} height={32} />
           </button>
         </div>
 
@@ -419,19 +414,6 @@ export function GroupCatalogModal({
                 aria-label="Xóa từ khóa"
               >
                 <Icon src="/cancel.png" color="var(--color-gray-40)" size={20} />
-              </button>
-            ) : null}
-            {activeTab === 'bgg' ? (
-              <button
-                type="submit"
-                className="gcm-search-submit"
-                disabled={!canSearchBgg || isSearchingBgg}
-              >
-                {isSearchingBgg ? (
-                  <Loader2 size={16} className="gcm-spin" />
-                ) : (
-                  'Tìm'
-                )}
               </button>
             ) : null}
           </form>
@@ -693,24 +675,6 @@ export function GroupCatalogModal({
             </>
           )}
         </div>
-
-        {/* Footer cố định — tự ẩn trên mobile khi bàn phím đang mở để nhường không gian cho kết quả */}
-        {!isKeyboardOpen ? (
-          <div className="gcm-footer">
-            <span className="gcm-footer-status">
-              {addedCount > 0
-                ? `Đã thêm ${addedCount} game vào tủ nhóm`
-                : 'Chọn "+ Thêm" để đưa game vào tủ'}
-            </span>
-            <Button
-              variant={addedCount > 0 ? 'primary' : 'secondary'}
-              size="sm"
-              onClick={onClose}
-            >
-              {addedCount > 0 ? `Xong (${addedCount})` : 'Đóng'}
-            </Button>
-          </div>
-        ) : null}
       </div>
     </div>
   )

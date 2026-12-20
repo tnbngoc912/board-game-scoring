@@ -107,22 +107,21 @@
 }
 
 .gcm-close-btn {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
   border: 0;
   border-radius: var(--radius-round);
-  background: rgba(255, 255, 255, 0.16);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  background: transparent;
+  display: grid;
+  place-items: center;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background-color 0.15s ease;
+  transition: opacity 0.15s ease;
 }
 
-.gcm-close-btn:hover,
 .gcm-close-btn:active {
-  background: rgba(255, 255, 255, 0.28);
+  opacity: 0.75;
 }
 
 /* Vùng tìm kiếm + SwitchTabs cố định phía trên danh sách */
@@ -202,32 +201,6 @@
   background: var(--color-gray-8);
 }
 
-.gcm-search-submit {
-  min-height: 34px;
-  padding: 0 var(--space-3);
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--color-brand);
-  color: var(--color-white);
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  transition: background-color 0.15s ease, opacity 0.15s ease;
-}
-
-.gcm-search-submit:hover:not(:disabled) {
-  background: var(--color-brand-dark);
-}
-
-.gcm-search-submit:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
 /* Vùng danh sách cuộn độc lập */
 .gcm-content {
   flex: 1;
@@ -235,7 +208,7 @@
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
-  padding: var(--space-3) var(--space-4) var(--space-5);
+  padding: var(--space-3) var(--space-4) calc(env(safe-area-inset-bottom, 0px) + var(--space-5));
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -557,29 +530,4 @@
   to {
     transform: rotate(360deg);
   }
-}
-
-/* Footer cố định */
-.gcm-footer {
-  flex-shrink: 0;
-  background: var(--color-card);
-  border-top: 1px solid var(--color-border-soft);
-  padding: var(--space-3) var(--space-4) calc(env(safe-area-inset-bottom, 0px) + var(--space-3));
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  box-shadow: var(--shadow-nav);
-}
-
-@media (min-width: 640px) {
-  .gcm-footer {
-    padding: var(--space-3) var(--space-4);
-  }
-}
-
-.gcm-footer-status {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-subtext);
 }
