@@ -162,9 +162,12 @@ describe('GroupCatalogModal', () => {
     const bggTab = screen.getByRole('tab', { name: 'BoardGameGeek' })
     fireEvent.click(bggTab)
 
-    await waitFor(() => {
-      expect(searchBggBoardGames).toHaveBeenCalledWith('grp-1', 'Catan', 15)
-    })
+    await waitFor(
+      () => {
+        expect(searchBggBoardGames).toHaveBeenCalledWith('grp-1', 'Catan', 10)
+      },
+      { timeout: 1500 }
+    )
 
     expect(await screen.findByText('CATAN')).toBeInTheDocument()
     expect(screen.getByText('(1995)')).toBeInTheDocument()
@@ -204,7 +207,45 @@ describe('GroupCatalogModal', () => {
     fireEvent.click(fallbackBtn)
 
     await waitFor(() => {
-      expect(searchBggBoardGames).toHaveBeenCalledWith('grp-1', 'Wingspan', 15)
+      expect(searchBggBoardGames).toHaveBeenCalledWith('grp-1', 'Wingspan', 10)
     })
+  })
+
+  it('tự động tải 10 game BGG khi chưa nhập từ khóa và debounce khi gõ liên tiếp', async () => {
+    render(
+      <GroupCatalogModal
+        isOpen
+        groupId="grp-1"
+        existingGames={[]}
+        onClose={vi.fn()}
+        onAdded={vi.fn()}
+        toast={vi.fn()}
+      />
+    )
+
+    // Mở tab BGG khi chưa nhập từ khóa -> gọi load 10 game thịnh hành
+    fireEvent.click(screen.getByRole('tab', { name: 'BoardGameGeek' }))
+
+    await waitFor(() => {
+      expect(searchBggBoardGames).toHaveBeenCalledWith('grp-1', '', 10)
+    })
+
+    searchBggBoardGames.mockClear()
+
+    // Gõ liên tiếp nhiều ký tự -> debounce 550ms chỉ gọi API 1 lần cho từ khóa cuối
+    const searchInput = screen.getByRole('searchbox', { name: 'Tìm kiếm board game' })
+    fireEvent.change(searchInput, { target: { value: 'Ca' } })
+    fireEvent.change(searchInput, { target: { value: 'Cat' } })
+    fireEvent.change(searchInput, { target: { value: 'Catan' } })
+
+    expect(searchBggBoardGames).not.toHaveBeenCalled()
+
+    await waitFor(
+      () => {
+        expect(searchBggBoardGames).toHaveBeenCalledTimes(1)
+        expect(searchBggBoardGames).toHaveBeenCalledWith('grp-1', 'Catan', 10)
+      },
+      { timeout: 1500 }
+    )
   })
 })

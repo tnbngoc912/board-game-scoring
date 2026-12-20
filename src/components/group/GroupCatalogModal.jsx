@@ -16,6 +16,9 @@ const SOURCE_TABS = [
   { value: 'bgg', label: 'BoardGameGeek' },
 ]
 
+const BGG_DEFAULT_LIMIT = 10
+const BGG_DEBOUNCE_MS = 550
+
 function formatPlayTime(item) {
   const minT = item.min_play_time ?? item.minPlayTime
   const maxT = item.max_play_time ?? item.maxPlayTime
@@ -75,6 +78,8 @@ export function GroupCatalogModal({
   const inputRef = useRef(null)
   const contentRef = useRef(null)
   const bggRequestIdRef = useRef(0)
+  const bggDebounceTimerRef = useRef(null)
+  const lastBggQueryRef = useRef(null)
 
   const existingIdSet = useMemo(() => {
     const set = new Set((existingGames || []).map((g) => String(g.id || g._id)))
@@ -100,6 +105,7 @@ export function GroupCatalogModal({
     setBggGames([])
     setHasSearchedBgg(false)
     setLastBggQuery('')
+    lastBggQueryRef.current = null
     setBggError('')
     setAddedCount(0)
     setAddedLocalIds(new Set())
@@ -190,32 +196,26 @@ export function GroupCatalogModal({
     }
   }, [isOpen, search, toast])
 
-  // Reset kết quả BGG cũ khi đổi từ khóa
-  useEffect(() => {
-    const trimmed = search.trim()
-    if (trimmed !== lastBggQuery) {
-      setBggGames([])
-      setHasSearchedBgg(false)
-      setBggError('')
-    }
-  }, [search, lastBggQuery])
-
   const executeSearchBgg = useCallback(
     async (rawQuery) => {
       const q = (rawQuery ?? search).trim()
-      if (!groupId || q.length < 2) {
-        toast?.('Vui lòng nhập ít nhất 2 ký tự để tìm trên BoardGameGeek')
-        return
+      if (!groupId) return
+      if (q.length === 1) return
+
+      if (bggDebounceTimerRef.current) {
+        clearTimeout(bggDebounceTimerRef.current)
+        bggDebounceTimerRef.current = null
       }
 
       const reqId = ++bggRequestIdRef.current
+      lastBggQueryRef.current = q
       setIsSearchingBgg(true)
       setBggError('')
       setHasSearchedBgg(true)
       setLastBggQuery(q)
 
       try {
-        const items = await searchBggBoardGames(groupId, q, 15)
+        const items = await searchBggBoardGames(groupId, q, BGG_DEFAULT_LIMIT)
         if (bggRequestIdRef.current === reqId) {
           setBggGames(items || [])
         }
@@ -230,22 +230,42 @@ export function GroupCatalogModal({
         }
       }
     },
-    [groupId, search, toast]
+    [groupId, search]
   )
 
-  const handleTabChange = useCallback(
-    (nextTab) => {
-      setActiveTab(nextTab)
-      if (contentRef.current) {
-        contentRef.current.scrollTop = 0
+  // Tự động tải BGG: chưa nhập từ khóa -> load 10 game thịnh hành; gõ >= 2 ký tự -> debounce tránh gọi API liên tục
+  useEffect(() => {
+    if (!isOpen || activeTab !== 'bgg' || !groupId) return
+
+    const trimmed = search.trim()
+    if (trimmed.length === 1) {
+      setBggError('')
+      return
+    }
+
+    if (hasSearchedBgg && lastBggQueryRef.current === trimmed && !bggError) {
+      return
+    }
+
+    const delay = trimmed.length === 0 ? (hasSearchedBgg ? 250 : 0) : BGG_DEBOUNCE_MS
+    bggDebounceTimerRef.current = setTimeout(() => {
+      executeSearchBgg(trimmed)
+    }, delay)
+
+    return () => {
+      if (bggDebounceTimerRef.current) {
+        clearTimeout(bggDebounceTimerRef.current)
+        bggDebounceTimerRef.current = null
       }
-      const trimmed = search.trim()
-      if (nextTab === 'bgg' && groupId && trimmed.length >= 2 && trimmed !== lastBggQuery) {
-        executeSearchBgg(trimmed)
-      }
-    },
-    [search, groupId, lastBggQuery, executeSearchBgg]
-  )
+    }
+  }, [isOpen, activeTab, search, groupId, hasSearchedBgg, bggError, executeSearchBgg])
+
+  const handleTabChange = useCallback((nextTab) => {
+    setActiveTab(nextTab)
+    if (contentRef.current) {
+      contentRef.current.scrollTop = 0
+    }
+  }, [])
 
   const handleSwitchToBggAndSearch = useCallback(() => {
     setActiveTab('bgg')
@@ -333,9 +353,6 @@ export function GroupCatalogModal({
 
   function handleClearSearch() {
     setSearch('')
-    setBggGames([])
-    setHasSearchedBgg(false)
-    setLastBggQuery('')
     setBggError('')
     inputRef.current?.focus()
   }
@@ -547,10 +564,14 @@ export function GroupCatalogModal({
               <div className="gcm-meta-bar">
                 <span className="gcm-meta-count">
                   {isSearchingBgg
-                    ? 'Đang tìm trên BoardGameGeek...'
-                    : hasSearchedBgg
-                      ? `${bggGames.length} kết quả từ BGG`
-                      : 'Kho dữ liệu BoardGameGeek'}
+                    ? trimmedSearch
+                      ? `Đang tìm "${trimmedSearch}" trên BGG...`
+                      : 'Đang tải 10 game thịnh hành trên BGG...'
+                    : trimmedSearch.length === 1
+                      ? 'Nhập thêm ít nhất 1 ký tự để tìm trên BGG'
+                      : lastBggQuery
+                        ? `${bggGames.length} kết quả từ BGG cho "${lastBggQuery}"`
+                        : `${bggGames.length} game thịnh hành trên BGG`}
                 </span>
                 <a
                   href="https://boardgamegeek.com"
@@ -568,7 +589,7 @@ export function GroupCatalogModal({
                 <strong>Điểm tổng</strong> để nhóm chơi ngay.
               </div>
 
-              {isSearchingBgg ? (
+              {isSearchingBgg || !hasSearchedBgg ? (
                 <CatalogSkeletonList count={5} />
               ) : bggError ? (
                 <div className="gcm-error-box">
@@ -582,30 +603,22 @@ export function GroupCatalogModal({
                     Thử lại
                   </button>
                 </div>
-              ) : !hasSearchedBgg ? (
-                <div className="gcm-empty-wrap">
-                  <EmptyState
-                    imageSrc="/not-found.png"
-                    imageWidth={80}
-                    imageHeight={80}
-                    title="Tìm game từ BoardGameGeek"
-                    description={
-                      canSearchBgg
-                        ? `Bấm "Tìm" để tra cứu "${trimmedSearch}" trên BoardGameGeek.`
-                        : 'Nhập tên tiếng Anh của board game (tối thiểu 2 ký tự) rồi bấm Tìm.'
-                    }
-                    actionText={canSearchBgg ? `Tìm "${trimmedSearch}" ngay` : undefined}
-                    onAction={canSearchBgg ? () => executeSearchBgg(trimmedSearch) : undefined}
-                  />
-                </div>
               ) : bggGames.length === 0 ? (
                 <div className="gcm-empty-wrap">
                   <EmptyState
                     imageSrc="/not-found.png"
                     imageWidth={88}
                     imageHeight={88}
-                    title={`Không tìm thấy "${lastBggQuery}"`}
-                    description="Hãy thử lại với tên tiếng Anh gốc hoặc từ khóa ngắn gọn hơn."
+                    title={
+                      lastBggQuery
+                        ? `Không tìm thấy "${lastBggQuery}"`
+                        : 'Chưa tải được danh sách game từ BGG'
+                    }
+                    description={
+                      lastBggQuery
+                        ? 'Hãy thử lại với tên tiếng Anh gốc hoặc từ khóa ngắn gọn hơn.'
+                        : 'Vui lòng thử lại sau vài giây hoặc nhập tên game tiếng Anh để tìm.'
+                    }
                   />
                 </div>
               ) : (
