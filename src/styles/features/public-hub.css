@@ -1253,6 +1253,107 @@
   color: var(--hub-ink);
 }
 
+/* Deep Editorial Game Guide (/games/[slug]) */
+.public-guide-article {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.public-guide-difficulty {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--hub-bg-subtle);
+  border: 1px solid var(--hub-border);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--hub-ink-secondary);
+}
+
+.public-guide-difficulty strong {
+  color: var(--hub-ink);
+}
+
+.public-guide-subblock {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.public-guide-subtitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--hub-ink);
+}
+
+.public-guide-paragraph {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--hub-ink-secondary);
+}
+
+.public-guide-scoring-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.public-guide-scoring-item {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--hub-bg);
+  border: 1px solid var(--hub-border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.public-guide-item-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--hub-ink);
+}
+
+.public-guide-example-box {
+  padding: 16px;
+  border-radius: 10px;
+  background: var(--hub-bg-subtle);
+  border: 1px solid var(--hub-border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.public-guide-example-total {
+  margin: 4px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--hub-border);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--hub-ink);
+}
+
+.public-guide-bullet-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--hub-ink-secondary);
+}
+
 .public-detail-see-all {
   font-size: 13px;
   font-weight: 600;
