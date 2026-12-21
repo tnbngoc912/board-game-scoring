@@ -1,9 +1,9 @@
 /**
  * Data layer cho chuyên mục bài viết hướng dẫn (/guides & /guides/[slug]).
  *
- * Metadata nhẹ nằm ở GUIDE_SUMMARIES để trang danh sách /guides và sitemap.js
- * không phải nạp toàn bộ nội dung bài viết. Nội dung từng bài được tách riêng
- * theo slug và nạp lười ở Server Component qua `getGuideBySlug(slug)`.
+ * Metadata nhẹ (kèm ảnh bìa thật) nằm ở GUIDE_SUMMARIES để trang danh sách /guides
+ * và sitemap.js không phải nạp toàn bộ nội dung bài viết. Nội dung từng bài được
+ * tách riêng theo slug và nạp lười ở Server Component qua `getGuideBySlug(slug)`.
  */
 
 export const GUIDE_CATEGORIES = [
@@ -13,6 +13,108 @@ export const GUIDE_CATEGORIES = [
   { id: 'nhap-mon', label: 'Mẹo & Chiến thuật' },
   { id: 'to-chuc-nhom', label: 'Kinh nghiệm nhóm chơi' },
 ]
+
+export const GUIDE_GAME_CATALOG = {
+  azul: {
+    slug: 'azul',
+    name: 'Azul',
+    players: '2–4 người',
+    playTime: '30–45 phút',
+    scoringLabel: 'Nhập tổng điểm',
+    thumbnailUrl:
+      'https://pub-70f2144755a54a8b9eb91429661197f9.r2.dev/boardgames/drive_1FHH4dN7NzYcBqQ02xD_brfehbRRcF2N9_azulthumb.jpg',
+  },
+  wingspan: {
+    slug: 'wingspan',
+    name: 'Wingspan',
+    players: '1–5 người',
+    playTime: '40–70 phút',
+    scoringLabel: '6 cột điểm',
+    thumbnailUrl:
+      'https://pub-70f2144755a54a8b9eb91429661197f9.r2.dev/boardgames/drive_1-m1PepK3_CwMqvl_N-AQmau7yRlm1j_z_wingspanthumb.jpg',
+  },
+  'terraforming-mars': {
+    slug: 'terraforming-mars',
+    name: 'Terraforming Mars',
+    players: '1–5 người',
+    playTime: '120 phút',
+    scoringLabel: '7 cột điểm',
+    thumbnailUrl:
+      'https://pub-70f2144755a54a8b9eb91429661197f9.r2.dev/boardgames/drive_1vta_7ctv6dcmJTwPoHxS2ptmnkhsSwbn_terraforming-marsthumb.jpg',
+  },
+  'dune-imperium': {
+    slug: 'dune-imperium',
+    name: 'Dune: Imperium',
+    players: '1–4 người',
+    playTime: '60–120 phút',
+    scoringLabel: 'VP · 8 lãnh chúa',
+    thumbnailUrl:
+      'https://pub-70f2144755a54a8b9eb91429661197f9.r2.dev/boardgames/drive_1QOJT3A1j-oj1WWzV7gYSfXNRmrId7ztL_dune-imperiumthumb.jpg',
+  },
+  'dune-imperium-uprising': {
+    slug: 'dune-imperium-uprising',
+    name: 'Dune: Imperium – Uprising',
+    players: '2–6 người',
+    playTime: '60–120 phút',
+    scoringLabel: 'VP · 9 lãnh chúa',
+    thumbnailUrl:
+      'https://pub-70f2144755a54a8b9eb91429661197f9.r2.dev/boardgames/1796096518959_pic7664424.webp',
+  },
+  scythe: {
+    slug: 'scythe',
+    name: 'Scythe',
+    players: '1–7 người',
+    playTime: '115 phút',
+    scoringLabel: '6 cột điểm',
+    thumbnailUrl:
+      'https://pub-70f2144755a54a8b9eb91429661197f9.r2.dev/boardgames/drive_1O9CnidupZ6nCGB2Vau6KpYIn68_j-F59_scythethumb.jpg',
+  },
+  'lost-ruins-of-arnak': {
+    slug: 'lost-ruins-of-arnak',
+    name: 'Lost Ruins of Arnak',
+    players: '1–4 người',
+    playTime: '30–120 phút',
+    scoringLabel: '6 cột điểm',
+    thumbnailUrl:
+      'https://pub-70f2144755a54a8b9eb91429661197f9.r2.dev/boardgames/drive_154ovp7biZ5IB9ZY3PgKg9OkSHC6pWUuC_lost-ruins-of-arnakthumb.jpg',
+  },
+  concordia: {
+    slug: 'concordia',
+    name: 'Concordia',
+    players: '2–5 người',
+    playTime: '100 phút',
+    scoringLabel: 'Tính theo vị thần',
+    thumbnailUrl:
+      'https://pub-70f2144755a54a8b9eb91429661197f9.r2.dev/boardgames/drive_18cFtQlvtoHx_oIT0F2tKTzwuRleumkPh_concordiathumb.jpg',
+  },
+  'five-tribes-the-djinns-of-naqala': {
+    slug: 'five-tribes-the-djinns-of-naqala',
+    name: 'Five Tribes: The Djinns of Naqala',
+    players: '2–4 người',
+    playTime: '40–80 phút',
+    scoringLabel: '8 cột điểm',
+    thumbnailUrl:
+      'https://pub-70f2144755a54a8b9eb91429661197f9.r2.dev/boardgames/drive_17xBPVkSgyjBpOQ3qUQ44qUX-IQhLQxjr_five-tribes-the-djinns-of-naqalathumb.jpg',
+  },
+  'phuc-dung-restoration': {
+    slug: 'phuc-dung-restoration',
+    name: 'Phục Dựng (Restoration)',
+    players: '2–4 người',
+    playTime: '45–60 phút',
+    scoringLabel: '6 cột điểm',
+    thumbnailUrl:
+      'https://pub-70f2144755a54a8b9eb91429661197f9.r2.dev/boardgames/drive_102oByx3Ma13XtbdZ24PUGpI77nimjGHh_phuc-dung-restorationthumb.png',
+  },
+  red7: {
+    slug: 'red7',
+    name: 'Red7',
+    players: '2–4 người',
+    playTime: '10–15 phút',
+    scoringLabel: 'Chọn người thắng',
+    thumbnailUrl:
+      'https://pub-70f2144755a54a8b9eb91429661197f9.r2.dev/boardgames/drive_15j1rAw715igqZyqfKk2pfYod9EX5c1X3_red7thumb.png',
+  },
+}
 
 export const GUIDE_SUMMARIES = [
   {
@@ -25,6 +127,9 @@ export const GUIDE_SUMMARIES = [
     publishedAt: '2026-12-10',
     updatedAt: '2026-12-21',
     readingMinutes: 6,
+    coverImage: '/images/guides/gateway-tabletop.jpg',
+    coverAlt: 'Bàn chơi board game 2 người với quân gỗ ấm cúng',
+    coverCaption: 'Những tựa board game có nhịp chơi gọn gàng, tương tác trực diện rất hợp cho buổi tối 2 người.',
   },
   {
     slug: 'top-board-game-4-nguoi-choi-cuoi-tuan',
@@ -36,6 +141,9 @@ export const GUIDE_SUMMARIES = [
     publishedAt: '2026-12-11',
     updatedAt: '2026-12-21',
     readingMinutes: 7,
+    coverImage: '/images/guides/group-night.jpg',
+    coverAlt: 'Nhóm bạn quây quần chơi board game cuối tuần',
+    coverCaption: 'Bàn 4 người là sĩ số vàng giúp hầu hết các tựa board game chiến thuật đạt độ cân bằng tốt nhất.',
   },
   {
     slug: 'chon-board-game-cho-nguoi-moi-bat-dau',
@@ -47,6 +155,9 @@ export const GUIDE_SUMMARIES = [
     publishedAt: '2026-12-12',
     updatedAt: '2026-12-21',
     readingMinutes: 6,
+    coverImage: '/images/guides/gateway-tabletop.jpg',
+    coverAlt: 'Thành phần board game cổ điển dễ tiếp cận cho người mới',
+    coverCaption: 'Một tựa Gateway Game hay giúp người mới nắm luật chỉ trong 5–10 phút và muốn chơi ngay ván thứ hai.',
   },
   {
     slug: 'cach-tinh-diem-eurogame-khong-bi-nham',
@@ -58,6 +169,9 @@ export const GUIDE_SUMMARIES = [
     publishedAt: '2026-12-13',
     updatedAt: '2026-12-21',
     readingMinutes: 6,
+    coverImage: '/images/guides/eurogame-table.jpg',
+    coverAlt: 'Bàn chơi Eurogame nhiều tài nguyên và khu vực bản đồ',
+    coverCaption: 'Các tựa Eurogame có nhiều nguồn điểm và tài nguyên cần quy trình tổng kết rõ ràng theo từng cột.',
   },
   {
     slug: 'luat-phan-xu-hoa-tie-breaker-board-game-pho-bien',
@@ -69,6 +183,9 @@ export const GUIDE_SUMMARIES = [
     publishedAt: '2026-12-14',
     updatedAt: '2026-12-21',
     readingMinutes: 7,
+    coverImage: '/images/guides/tie-breaker-strategy.jpg',
+    coverAlt: 'Cận cảnh các quân cờ gỗ chiến thuật trên bàn đấu',
+    coverCaption: 'Khi hai người bằng tổng điểm cuối ván, nắm đúng thứ tự phân xử hòa giúp chốt kết quả công bằng ngay lập tức.',
   },
   {
     slug: 'so-sanh-dune-imperium-va-dune-imperium-uprising',
@@ -80,6 +197,10 @@ export const GUIDE_SUMMARIES = [
     publishedAt: '2026-12-15',
     updatedAt: '2026-12-21',
     readingMinutes: 7,
+    coverImage:
+      'https://pub-70f2144755a54a8b9eb91429661197f9.r2.dev/boardgames/1796096518959_pic7664424.webp',
+    coverAlt: 'Bìa hộp board game Dune: Imperium – Uprising',
+    coverCaption: 'Dune: Imperium và Dune: Imperium – Uprising dùng chung khung Deck-building + Worker Placement nhưng nhịp chiến trận rất khác nhau.',
   },
   {
     slug: 'meo-choi-azul-cho-nguoi-moi-dat-diem-cao',
@@ -91,6 +212,10 @@ export const GUIDE_SUMMARIES = [
     publishedAt: '2026-12-16',
     updatedAt: '2026-12-21',
     readingMinutes: 6,
+    coverImage:
+      'https://pub-70f2144755a54a8b9eb91429661197f9.r2.dev/boardgames/drive_1FHH4dN7NzYcBqQ02xD_brfehbRRcF2N9_azulthumb.jpg',
+    coverAlt: 'Bìa hộp board game Azul với họa tiết gạch men Azulejos',
+    coverCaption: 'Tối ưu cụm gạch ở 3 cột giữa và kiểm soát hàng sàn là chìa khóa giúp điểm Azul vượt mốc 80.',
   },
   {
     slug: 'huong-dan-xay-engine-wingspan-hieu-qua',
@@ -102,6 +227,10 @@ export const GUIDE_SUMMARIES = [
     publishedAt: '2026-12-17',
     updatedAt: '2026-12-21',
     readingMinutes: 7,
+    coverImage:
+      'https://pub-70f2144755a54a8b9eb91429661197f9.r2.dev/boardgames/drive_1-m1PepK3_CwMqvl_N-AQmau7yRlm1j_z_wingspanthumb.jpg',
+    coverAlt: 'Bìa hộp board game Wingspan',
+    coverCaption: 'Wingspan chỉ có 26 lượt cho cả 4 vòng — xây động cơ gọn từ vòng 1 quyết định tốc độ bứt điểm cuối trận.',
   },
   {
     slug: 'huong-dan-to-chuc-buoi-choi-board-game-nhom',
@@ -113,6 +242,9 @@ export const GUIDE_SUMMARIES = [
     publishedAt: '2026-12-18',
     updatedAt: '2026-12-21',
     readingMinutes: 6,
+    coverImage: '/images/guides/group-night.jpg',
+    coverAlt: 'Cả nhóm cùng chơi board game quanh bàn gỗ',
+    coverCaption: 'Chuẩn bị sẵn 2–3 lựa chọn theo sĩ số và dạy luật dưới 10 phút giúp buổi chơi mượt từ đầu tới cuối.',
   },
   {
     slug: 'theo-doi-lich-su-va-ty-le-thang-nhom-board-game',
@@ -124,6 +256,9 @@ export const GUIDE_SUMMARIES = [
     publishedAt: '2026-12-19',
     updatedAt: '2026-12-21',
     readingMinutes: 5,
+    coverImage: '/images/guides/eurogame-table.jpg',
+    coverAlt: 'Bàn chơi board game chiến thuật của hội bạn',
+    coverCaption: 'Lưu lại lịch sử ván đấu biến các buổi tụ tập cuối tuần thành bảng thành tích đáng nhớ cho cả hội.',
   },
 ]
 
@@ -166,13 +301,28 @@ export function listGuideSlugs() {
   return GUIDE_SUMMARIES.map((item) => item.slug)
 }
 
+export function getGuideGameInfo(slug) {
+  const key = normalizeSlug(slug)
+  return GUIDE_GAME_CATALOG[key] || null
+}
+
 export async function getGuideBySlug(slug) {
   const key = normalizeSlug(slug)
   const loader = GUIDE_ARTICLE_LOADERS[key]
   if (!loader) return null
 
   const mod = await loader()
-  return mod?.default || null
+  const article = mod?.default || null
+  if (!article) return null
+
+  const summary = GUIDE_SUMMARIES.find((item) => item.slug === key)
+  return {
+    ...(summary || {}),
+    ...article,
+    coverImage: article.coverImage || summary?.coverImage || null,
+    coverAlt: article.coverAlt || summary?.coverAlt || article.title,
+    coverCaption: article.coverCaption || summary?.coverCaption || null,
+  }
 }
 
 export function getRelatedGuides(currentSlug, limit = 3) {

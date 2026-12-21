@@ -2,33 +2,23 @@ import React from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowLeft, ArrowRight, BookOpen, Calendar, Clock, Dices, LogIn } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, Calendar, Clock, Dices, LogIn, Users } from 'lucide-react'
 import '../../../styles/features/public-hub.css'
 import '../../../styles/features/guides.css'
-import { getGuideBySlug, getRelatedGuides, listGuideSlugs } from '../../../data/guides'
+import {
+  getGuideBySlug,
+  getGuideGameInfo,
+  getRelatedGuides,
+  listGuideSlugs,
+} from '../../../data/guides'
 import { SITE_URL } from '../../../lib/seo'
 
 export const revalidate = 3600
 
-const GAME_DISPLAY_NAMES = {
-  azul: 'Azul',
-  wingspan: 'Wingspan',
-  'terraforming-mars': 'Terraforming Mars',
-  'dune-imperium': 'Dune: Imperium',
-  'dune-imperium-uprising': 'Dune: Imperium – Uprising',
-  scythe: 'Scythe',
-  'lost-ruins-of-arnak': 'Lost Ruins of Arnak',
-  concordia: 'Concordia',
-  'five-tribes-the-djinns-of-naqala': 'Five Tribes: The Djinns of Naqala',
-  'phuc-dung-restoration': 'Phục Dựng (Restoration)',
-  red7: 'Red7',
-}
-
-function getGameDisplayName(slug) {
-  if (GAME_DISPLAY_NAMES[slug]) return GAME_DISPLAY_NAMES[slug]
-  return String(slug)
-    .replace(/[-_]+/g, ' ')
-    .replace(/\b\w/g, (c) => c.toUpperCase())
+function toAbsoluteUrl(url) {
+  if (!url) return `${SITE_URL}/og-image.png?v=2`
+  if (url.startsWith('http://') || url.startsWith('https://')) return url
+  return `${SITE_URL}${url.startsWith('/') ? '' : '/'}${url}`
 }
 
 export async function generateStaticParams() {
@@ -47,6 +37,7 @@ export async function generateMetadata({ params }) {
   }
 
   const canonicalUrl = `${SITE_URL}/guides/${encodeURIComponent(article.slug)}`
+  const coverUrl = toAbsoluteUrl(article.coverImage)
 
   return {
     title: `${article.title} | HomeBoard`,
@@ -64,6 +55,14 @@ export async function generateMetadata({ params }) {
       description: article.excerpt,
       publishedTime: article.publishedAt,
       modifiedTime: article.updatedAt,
+      images: [
+        {
+          url: coverUrl,
+          width: 1200,
+          height: 675,
+          alt: article.coverAlt || article.title,
+        },
+      ],
     },
   }
 }
@@ -78,8 +77,11 @@ export default async function GuideDetailPage({ params }) {
 
   const relatedGuides = getRelatedGuides(article.slug, 3)
   const canonicalUrl = `${SITE_URL}/guides/${encodeURIComponent(article.slug)}`
+  const coverUrl = toAbsoluteUrl(article.coverImage)
   const faqs = Array.isArray(article.faqs) ? article.faqs : []
-  const relatedGameSlugs = Array.isArray(article.relatedGameSlugs) ? article.relatedGameSlugs : []
+  const relatedGames = (Array.isArray(article.relatedGameSlugs) ? article.relatedGameSlugs : [])
+    .map((gameSlug) => getGuideGameInfo(gameSlug))
+    .filter(Boolean)
 
   const graph = [
     {
@@ -109,6 +111,7 @@ export default async function GuideDetailPage({ params }) {
       '@type': 'Article',
       headline: article.title,
       description: article.excerpt,
+      image: [coverUrl],
       url: canonicalUrl,
       inLanguage: 'vi-VN',
       datePublished: article.publishedAt,
@@ -209,11 +212,11 @@ export default async function GuideDetailPage({ params }) {
                 {article.categoryLabel}
               </Link>
               <span className="guides-card-time">
-                <Clock size={13} strokeWidth={1.6} aria-hidden="true" />
+                <Clock size={14} strokeWidth={1.6} aria-hidden="true" />
                 <span>{article.readingMinutes} phút đọc</span>
               </span>
               <span className="guides-card-time">
-                <Calendar size={13} strokeWidth={1.6} aria-hidden="true" />
+                <Calendar size={14} strokeWidth={1.6} aria-hidden="true" />
                 <span>Cập nhật {article.updatedAt}</span>
               </span>
             </div>
@@ -222,10 +225,26 @@ export default async function GuideDetailPage({ params }) {
             <p className="guides-article-excerpt">{article.excerpt}</p>
           </header>
 
+          {article.coverImage ? (
+            <figure className="guides-cover-figure">
+              <img
+                src={article.coverImage}
+                alt={article.coverAlt || article.title}
+                className="guides-cover-image"
+                loading="eager"
+                decoding="async"
+                fetchPriority="high"
+              />
+              {article.coverCaption ? (
+                <figcaption className="guides-cover-caption">{article.coverCaption}</figcaption>
+              ) : null}
+            </figure>
+          ) : null}
+
           {Array.isArray(article.sections) && article.sections.length > 2 ? (
             <nav className="guides-toc" aria-label="Mục lục bài viết">
               <h2 className="guides-toc-title">
-                <BookOpen size={15} strokeWidth={1.6} aria-hidden="true" />
+                <BookOpen size={16} strokeWidth={1.6} aria-hidden="true" />
                 <span>Mục lục nhanh</span>
               </h2>
               <ol className="guides-toc-list">
@@ -270,33 +289,59 @@ export default async function GuideDetailPage({ params }) {
               : null}
           </div>
 
-          {relatedGameSlugs.length > 0 ? (
+          {relatedGames.length > 0 ? (
             <section className="guides-related-games" aria-labelledby="guides-related-games-heading">
-              <h2 id="guides-related-games-heading" className="guides-subbox-title">
-                Xem bảng tính điểm &amp; hướng dẫn từng tựa game trong bài
-              </h2>
-              <div className="guides-game-pills">
-                {relatedGameSlugs.map((gameSlug) => (
+              <div className="guides-related-games-head">
+                <h2 id="guides-related-games-heading" className="guides-subbox-title">
+                  Tựa game nhắc đến trong bài — Mở bảng tính điểm thử
+                </h2>
+                <Link href="/random" className="guides-random-inline-link">
+                  <Dices size={15} strokeWidth={1.6} aria-hidden="true" />
+                  <span>Quay chọn game ngẫu nhiên</span>
+                </Link>
+              </div>
+
+              <div className="guides-game-cards">
+                {relatedGames.map((game) => (
                   <Link
-                    key={gameSlug}
-                    href={`/games/${encodeURIComponent(gameSlug)}`}
-                    className="guides-game-pill"
+                    key={game.slug}
+                    href={`/games/${encodeURIComponent(game.slug)}`}
+                    className="guides-game-card"
                   >
-                    <span>{getGameDisplayName(gameSlug)}</span>
-                    <ArrowRight size={13} strokeWidth={1.75} aria-hidden="true" />
+                    <div className="guides-game-card-thumb">
+                      <img
+                        src={game.thumbnailUrl}
+                        alt={`Board game ${game.name}`}
+                        width={72}
+                        height={72}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </div>
+                    <div className="guides-game-card-info">
+                      <h3 className="guides-game-card-name">{game.name}</h3>
+                      <p className="guides-game-card-meta">
+                        <span>
+                          <Users size={13} strokeWidth={1.6} aria-hidden="true" />
+                          {game.players}
+                        </span>
+                        <span>·</span>
+                        <span>{game.playTime}</span>
+                      </p>
+                      <span className="guides-game-card-cta">
+                        <span>{game.scoringLabel} · Tính điểm thử</span>
+                        <ArrowRight size={13} strokeWidth={1.75} aria-hidden="true" />
+                      </span>
+                    </div>
                   </Link>
                 ))}
-                <Link href="/random" className="guides-game-pill guides-game-pill--accent">
-                  <Dices size={14} strokeWidth={1.6} aria-hidden="true" />
-                  <span>Vòng quay chọn game</span>
-                </Link>
               </div>
             </section>
           ) : null}
 
           {faqs.length > 0 ? (
             <section className="public-detail-section public-faq-section guides-faq-box">
-              <h2 className="public-detail-section-title">Câu hỏi thường gặp</h2>
+              <h2 className="guides-body-heading">Câu hỏi thường gặp</h2>
               <div className="public-faq-list">
                 {faqs.map((item) => (
                   <details key={item.question} className="public-faq-item" open>
@@ -312,7 +357,7 @@ export default async function GuideDetailPage({ params }) {
         {relatedGuides.length > 0 ? (
           <section className="guides-related-section" aria-labelledby="related-guides-heading">
             <div className="public-detail-section-header">
-              <h2 id="related-guides-heading" className="public-detail-section-title">
+              <h2 id="related-guides-heading" className="guides-related-heading">
                 Bài viết liên quan nên đọc tiếp
               </h2>
               <Link href="/guides" className="public-detail-see-all">
@@ -327,9 +372,21 @@ export default async function GuideDetailPage({ params }) {
                   href={`/guides/${encodeURIComponent(item.slug)}`}
                   className="guides-related-card"
                 >
-                  <span className="guides-card-tag">{item.categoryLabel}</span>
-                  <h3>{item.title}</h3>
-                  <p>{item.excerpt}</p>
+                  {item.coverImage ? (
+                    <div className="guides-related-media">
+                      <img
+                        src={item.coverImage}
+                        alt={item.coverAlt || item.title}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </div>
+                  ) : null}
+                  <div className="guides-related-card-body">
+                    <span className="guides-card-tag">{item.categoryLabel}</span>
+                    <h3>{item.title}</h3>
+                    <p>{item.excerpt}</p>
+                  </div>
                 </Link>
               ))}
             </div>

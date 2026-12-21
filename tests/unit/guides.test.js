@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 import {
   GUIDE_CATEGORIES,
   getGuideBySlug,
+  getGuideGameInfo,
   getRelatedGuides,
   listGuides,
   listGuideSlugs,
@@ -28,11 +29,16 @@ describe('guides data layer & sitemap integration', () => {
       expect(article).toBeTruthy()
       expect(article.slug).toBe(summary.slug)
       expect(article.title).toBe(summary.title)
+      expect(typeof article.coverImage === 'string' && article.coverImage.length > 0).toBe(true)
       expect(Array.isArray(article.intro) && article.intro.length >= 1).toBe(true)
       expect(Array.isArray(article.sections) && article.sections.length >= 3).toBe(true)
       expect(Array.isArray(article.relatedGameSlugs) && article.relatedGameSlugs.length >= 2).toBe(
         true,
       )
+      for (const gameSlug of article.relatedGameSlugs) {
+        const gameInfo = getGuideGameInfo(gameSlug)
+        expect(gameInfo?.thumbnailUrl).toBeTruthy()
+      }
       expect(Array.isArray(article.faqs) && article.faqs.length >= 3).toBe(true)
     }
   })

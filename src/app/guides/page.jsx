@@ -33,6 +33,7 @@ export const metadata = {
     title: 'Hướng dẫn Board Game, Mẹo Tính Điểm & Chọn Game | HomeBoard',
     description:
       'Tổng hợp bài viết hướng dẫn chọn board game, mẹo tính điểm chuẩn và kinh nghiệm tổ chức nhóm chơi từ HomeBoard.',
+    images: [{ url: `${SITE_URL}/images/guides/group-night.jpg`, width: 1200, height: 800 }],
   },
 }
 
@@ -45,6 +46,8 @@ export default async function GuidesIndexPage({ searchParams }) {
     : 'all'
 
   const guides = listGuides(activeCategory)
+  const featuredGuide = activeCategory === 'all' && guides.length > 0 ? guides[0] : null
+  const listItems = featuredGuide ? guides.slice(1) : guides
   const canonicalUrl = `${SITE_URL}/guides`
 
   const jsonLd = {
@@ -155,33 +158,92 @@ export default async function GuidesIndexPage({ searchParams }) {
           </div>
         </section>
 
-        <section aria-label="Danh sách bài viết hướng dẫn">
-          <div className="guides-grid">
-            {guides.map((guide) => (
-              <article key={guide.slug} className="guides-card">
+        {featuredGuide ? (
+          <section className="guides-featured" aria-label="Bài viết nổi bật">
+            <article className="guides-featured-card">
+              <Link
+                href={`/guides/${encodeURIComponent(featuredGuide.slug)}`}
+                className="guides-featured-media"
+              >
+                <img
+                  src={featuredGuide.coverImage}
+                  alt={featuredGuide.coverAlt || featuredGuide.title}
+                  loading="eager"
+                  decoding="async"
+                />
+              </Link>
+              <div className="guides-featured-body">
                 <div className="guides-card-meta">
-                  <span className="guides-card-tag">{guide.categoryLabel}</span>
+                  <span className="guides-card-tag">{featuredGuide.categoryLabel}</span>
                   <span className="guides-card-time">
-                    <Clock size={13} strokeWidth={1.6} aria-hidden="true" />
-                    <span>{guide.readingMinutes} phút đọc</span>
+                    <Clock size={14} strokeWidth={1.6} aria-hidden="true" />
+                    <span>{featuredGuide.readingMinutes} phút đọc</span>
                   </span>
                 </div>
-
-                <h2 className="guides-card-title">
-                  <Link href={`/guides/${encodeURIComponent(guide.slug)}`}>{guide.title}</Link>
+                <h2 className="guides-featured-title">
+                  <Link href={`/guides/${encodeURIComponent(featuredGuide.slug)}`}>
+                    {featuredGuide.title}
+                  </Link>
                 </h2>
-
-                <p className="guides-card-excerpt">{guide.excerpt}</p>
-
+                <p className="guides-featured-excerpt">{featuredGuide.excerpt}</p>
                 <div className="guides-card-footer">
-                  <span className="guides-card-date">Cập nhật {guide.updatedAt}</span>
+                  <span className="guides-card-date">Cập nhật {featuredGuide.updatedAt}</span>
                   <Link
-                    href={`/guides/${encodeURIComponent(guide.slug)}`}
+                    href={`/guides/${encodeURIComponent(featuredGuide.slug)}`}
                     className="guides-card-readmore"
                   >
                     <span>Đọc bài viết</span>
-                    <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
+                    <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />
                   </Link>
+                </div>
+              </div>
+            </article>
+          </section>
+        ) : null}
+
+        <section aria-label="Danh sách bài viết hướng dẫn">
+          <div className="guides-grid">
+            {listItems.map((guide) => (
+              <article key={guide.slug} className="guides-card">
+                {guide.coverImage ? (
+                  <Link
+                    href={`/guides/${encodeURIComponent(guide.slug)}`}
+                    className="guides-card-media"
+                  >
+                    <img
+                      src={guide.coverImage}
+                      alt={guide.coverAlt || guide.title}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </Link>
+                ) : null}
+
+                <div className="guides-card-content">
+                  <div className="guides-card-meta">
+                    <span className="guides-card-tag">{guide.categoryLabel}</span>
+                    <span className="guides-card-time">
+                      <Clock size={13} strokeWidth={1.6} aria-hidden="true" />
+                      <span>{guide.readingMinutes} phút đọc</span>
+                    </span>
+                  </div>
+
+                  <h2 className="guides-card-title">
+                    <Link href={`/guides/${encodeURIComponent(guide.slug)}`}>{guide.title}</Link>
+                  </h2>
+
+                  <p className="guides-card-excerpt">{guide.excerpt}</p>
+
+                  <div className="guides-card-footer">
+                    <span className="guides-card-date">Cập nhật {guide.updatedAt}</span>
+                    <Link
+                      href={`/guides/${encodeURIComponent(guide.slug)}`}
+                      className="guides-card-readmore"
+                    >
+                      <span>Đọc bài viết</span>
+                      <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
+                    </Link>
+                  </div>
                 </div>
               </article>
             ))}
