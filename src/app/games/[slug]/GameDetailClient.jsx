@@ -72,7 +72,13 @@ function getGameSlug(item) {
   return String(item?._id || '')
 }
 
-export function GameDetailClient({ slug, initialGame = null, faqs = [], relatedGames = [] }) {
+export function GameDetailClient({
+  slug,
+  initialGame = null,
+  guide = null,
+  faqs = [],
+  relatedGames = [],
+}) {
   const [game, setGame] = useState(initialGame)
   const [loading, setLoading] = useState(!initialGame)
   const [notFoundState, setNotFoundState] = useState(false)
@@ -141,6 +147,9 @@ export function GameDetailClient({ slug, initialGame = null, faqs = [], relatedG
           <nav className="public-hub-header-actions" aria-label="Điều hướng chính">
             <Link href="/games" className="public-hub-nav-link">
               Thư viện game
+            </Link>
+            <Link href="/guides" className="public-hub-nav-link">
+              Hướng dẫn
             </Link>
             <Link href="/random" className="public-hub-nav-link">
               Vòng quay
@@ -305,38 +314,125 @@ export function GameDetailClient({ slug, initialGame = null, faqs = [], relatedG
             {/* Bảng tính điểm dùng thử trực tiếp không cần đăng nhập */}
             <QuickScoreSandbox game={game} />
 
-            {/* Hướng dẫn nhanh cách chuẩn bị & chấm điểm */}
-            <section className="public-detail-section" aria-labelledby="detail-guide-heading">
-              <div className="public-detail-section-header">
-                <h2 id="detail-guide-heading" className="public-detail-section-title">
-                  <BookOpen size={18} strokeWidth={1.5} aria-hidden="true" />
-                  <span>Hướng dẫn nhanh cách chơi &amp; chấm điểm {game.name}</span>
-                </h2>
-              </div>
-              <ol className="public-detail-guide-steps">
-                <li>
-                  <strong>1. Chuẩn bị bàn chơi:</strong> Tựa game {game.name} phù hợp nhất cho nhóm{' '}
-                  {formatPlayers(game.min_players, game.max_players)}, thời lượng dự kiến khoảng{' '}
-                  {formatPlayTime(game.min_play_time, game.max_play_time)}.
-                  {factions.length > 0
-                    ? ` Trước khi bắt đầu, mỗi người chọn một trong ${factions.length} phe phái / nhân vật để tận dụng năng lực riêng.`
-                    : ''}
-                </li>
-                <li>
-                  <strong>2. Chấm điểm cuối ván ({scoringInfo.label}):</strong>{' '}
-                  {scoreColumns.length > 0
-                    ? `Lần lượt tổng kết ${scoreColumns.length} hạng mục điểm (${scoreColumns
-                        .map((c) => c.name)
-                        .filter(Boolean)
-                        .slice(0, 6)
-                        .join(', ')}${scoreColumns.length > 6 ? ', ...' : ''}). Bạn có thể nhập trực tiếp vào bảng tính thử phía trên để tránh cộng nhẩm sai.`
-                    : scoringInfo.note}
-                </li>
-                <li>
-                  <strong>3. Lưu lịch sử &amp; xếp hạng nhóm:</strong> Khi chơi cùng nhóm bạn cố định, hãy tạo ván trong nhóm trên HomeBoard để tự động lưu lịch sử, thống kê tỷ lệ thắng theo từng người và theo từng tựa game.
-                </li>
-              </ol>
-            </section>
+            {/* Hướng dẫn tính điểm chuyên sâu (nếu có) hoặc hướng dẫn nhanh */}
+            {guide ? (
+              <article className="public-detail-section public-guide-article" aria-labelledby="detail-guide-heading">
+                <div className="public-detail-section-header">
+                  <h2 id="detail-guide-heading" className="public-detail-section-title">
+                    <BookOpen size={18} strokeWidth={1.5} aria-hidden="true" />
+                    <span>Hướng dẫn tính điểm &amp; chiến thuật {game.name}</span>
+                  </h2>
+                  {guide.updatedAt ? (
+                    <span className="public-detail-section-meta">Cập nhật {guide.updatedAt}</span>
+                  ) : null}
+                </div>
+
+                {guide.difficulty ? (
+                  <p className="public-guide-difficulty">
+                    <strong>Độ khó làm quen:</strong> {guide.difficulty}
+                  </p>
+                ) : null}
+
+                {Array.isArray(guide.overview) && guide.overview.length > 0 ? (
+                  <div className="public-guide-subblock">
+                    {guide.overview.map((paragraph, idx) => (
+                      <p key={idx} className="public-guide-paragraph">
+                        {paragraph}
+                      </p>
+                    ))}
+                  </div>
+                ) : null}
+
+                {Array.isArray(guide.scoringGuide) && guide.scoringGuide.length > 0 ? (
+                  <div className="public-guide-subblock">
+                    <h3 className="public-guide-subtitle">Chi tiết cách tính từng hạng mục điểm</h3>
+                    <ul className="public-guide-scoring-list">
+                      {guide.scoringGuide.map((item) => (
+                        <li key={item.title} className="public-guide-scoring-item">
+                          <h4 className="public-guide-item-title">{item.title}</h4>
+                          <p className="public-guide-paragraph">{item.detail}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+
+                {guide.scoringExample ? (
+                  <div className="public-guide-example-box">
+                    <h3 className="public-guide-subtitle">{guide.scoringExample.title}</h3>
+                    <ul className="public-guide-bullet-list">
+                      {guide.scoringExample.breakdown.map((line, idx) => (
+                        <li key={idx}>{line}</li>
+                      ))}
+                    </ul>
+                    {guide.scoringExample.totalNote ? (
+                      <p className="public-guide-example-total">{guide.scoringExample.totalNote}</p>
+                    ) : null}
+                  </div>
+                ) : null}
+
+                {guide.tieBreaker ? (
+                  <div className="public-guide-subblock">
+                    <h3 className="public-guide-subtitle">Luật phân xử hòa (Tie-breaker)</h3>
+                    <p className="public-guide-paragraph">{guide.tieBreaker}</p>
+                  </div>
+                ) : null}
+
+                {Array.isArray(guide.commonMistakes) && guide.commonMistakes.length > 0 ? (
+                  <div className="public-guide-subblock">
+                    <h3 className="public-guide-subtitle">Lỗi thường gặp khi tính điểm {game.name}</h3>
+                    <ul className="public-guide-bullet-list">
+                      {guide.commonMistakes.map((mistake, idx) => (
+                        <li key={idx}>{mistake}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+
+                {Array.isArray(guide.beginnerTips) && guide.beginnerTips.length > 0 ? (
+                  <div className="public-guide-subblock">
+                    <h3 className="public-guide-subtitle">Mẹo nhập môn cho người mới chơi</h3>
+                    <ul className="public-guide-bullet-list">
+                      {guide.beginnerTips.map((tip, idx) => (
+                        <li key={idx}>{tip}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+              </article>
+            ) : (
+              <section className="public-detail-section" aria-labelledby="detail-guide-heading">
+                <div className="public-detail-section-header">
+                  <h2 id="detail-guide-heading" className="public-detail-section-title">
+                    <BookOpen size={18} strokeWidth={1.5} aria-hidden="true" />
+                    <span>Hướng dẫn nhanh cách chơi &amp; chấm điểm {game.name}</span>
+                  </h2>
+                </div>
+                <ol className="public-detail-guide-steps">
+                  <li>
+                    <strong>1. Chuẩn bị bàn chơi:</strong> Tựa game {game.name} phù hợp nhất cho nhóm{' '}
+                    {formatPlayers(game.min_players, game.max_players)}, thời lượng dự kiến khoảng{' '}
+                    {formatPlayTime(game.min_play_time, game.max_play_time)}.
+                    {factions.length > 0
+                      ? ` Trước khi bắt đầu, mỗi người chọn một trong ${factions.length} phe phái / nhân vật để tận dụng năng lực riêng.`
+                      : ''}
+                  </li>
+                  <li>
+                    <strong>2. Chấm điểm cuối ván ({scoringInfo.label}):</strong>{' '}
+                    {scoreColumns.length > 0
+                      ? `Lần lượt tổng kết ${scoreColumns.length} hạng mục điểm (${scoreColumns
+                          .map((c) => c.name)
+                          .filter(Boolean)
+                          .slice(0, 6)
+                          .join(', ')}${scoreColumns.length > 6 ? ', ...' : ''}). Bạn có thể nhập trực tiếp vào bảng tính thử phía trên để tránh cộng nhẩm sai.`
+                      : scoringInfo.note}
+                  </li>
+                  <li>
+                    <strong>3. Lưu lịch sử &amp; xếp hạng nhóm:</strong> Khi chơi cùng nhóm bạn cố định, hãy tạo ván trong nhóm trên HomeBoard để tự động lưu lịch sử, thống kê tỷ lệ thắng theo từng người và theo từng tựa game.
+                  </li>
+                </ol>
+              </section>
+            )}
 
             {factions.length > 0 ? (
               <section className="public-detail-section">
@@ -454,6 +550,9 @@ export function GameDetailClient({ slug, initialGame = null, faqs = [], relatedG
           <div className="public-hub-footer-links">
             <Link href="/games" className="public-hub-footer-link">
               Thư viện BoardGame
+            </Link>
+            <Link href="/guides" className="public-hub-footer-link">
+              Hướng dẫn
             </Link>
             <Link href="/random" className="public-hub-footer-link">
               Vòng quay chọn game

@@ -1,3 +1,5 @@
+import { listGuides } from '../data/guides'
+
 const SITE_URL = 'https://www.homeboard.fun'
 const BACKEND_URL = process.env.BACKEND_PROXY_TARGET || 'https://api.homeboard.fun'
 
@@ -44,6 +46,12 @@ export default async function sitemap() {
       priority: 0.9,
     },
     {
+      url: `${SITE_URL}/guides`,
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.9,
+    },
+    {
       url: `${SITE_URL}/random`,
       lastModified: now,
       changeFrequency: 'weekly',
@@ -77,5 +85,12 @@ export default async function sitemap() {
     priority: 0.8,
   }))
 
-  return [...staticRoutes, ...gameRoutes]
+  const guideRoutes = listGuides().map((guide) => ({
+    url: `${SITE_URL}/guides/${encodeURIComponent(guide.slug)}`,
+    lastModified: guide.updatedAt ? new Date(guide.updatedAt) : now,
+    changeFrequency: 'monthly',
+    priority: 0.85,
+  }))
+
+  return [...staticRoutes, ...guideRoutes, ...gameRoutes]
 }

@@ -2,6 +2,32 @@ import { RandomWheelClient } from './RandomWheelClient'
 import { buildPageMetadata, fetchSeoPagesConfig } from '../../lib/seo'
 
 const SITE_URL = 'https://www.homeboard.fun'
+const BACKEND_URL = process.env.BACKEND_PROXY_TARGET || 'https://api.homeboard.fun'
+
+export const revalidate = 300
+
+async function fetchInitialPublicGames() {
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), 3000)
+
+  try {
+    const res = await fetch(`${BACKEND_URL}/api/v1/public/games?limit=50`, {
+      signal: controller.signal,
+      next: { revalidate: 300 },
+    })
+    if (!res.ok) return []
+    const payload = await res.json()
+    return Array.isArray(payload?.data?.results)
+      ? payload.data.results
+      : Array.isArray(payload?.data)
+        ? payload.data
+        : []
+  } catch {
+    return []
+  } finally {
+    clearTimeout(timeoutId)
+  }
+}
 
 export async function generateMetadata() {
   const seoPages = await fetchSeoPagesConfig()
@@ -35,7 +61,10 @@ const RANDOM_WHEEL_FAQS = [
 ]
 
 export default async function RandomGameWheelPage() {
-  const seoPages = await fetchSeoPagesConfig()
+  const [seoPages, initialGames] = await Promise.all([
+    fetchSeoPagesConfig(),
+    fetchInitialPublicGames(),
+  ])
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -86,7 +115,7 @@ export default async function RandomGameWheelPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <RandomWheelClient faqs={RANDOM_WHEEL_FAQS} />
+      <RandomWheelClient faqs={RANDOM_WHEEL_FAQS} initialGames={initialGames} />
     </>
   )
 }

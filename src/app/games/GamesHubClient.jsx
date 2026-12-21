@@ -252,6 +252,9 @@ export function GamesHubClient({
           </Link>
 
           <nav className="public-hub-header-actions" aria-label="Điều hướng chính">
+            <Link href="/guides" className="public-hub-nav-link">
+              Hướng dẫn
+            </Link>
             <Link href="/random" className="public-hub-nav-link">
               Vòng quay
             </Link>
@@ -518,6 +521,9 @@ export function GamesHubClient({
 
         <footer className="public-hub-footer">
           <div className="public-hub-footer-links">
+            <Link href="/guides" className="public-hub-footer-link">
+              Hướng dẫn
+            </Link>
             <Link href="/about" className="public-hub-footer-link">
               Giới thiệu
             </Link>

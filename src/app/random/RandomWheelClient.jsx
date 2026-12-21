@@ -90,7 +90,7 @@ function formatPlayTime(min, max) {
   return `${min || max} phút`
 }
 
-function unwrapGamesArray(payload) {
+export function unwrapGamesArray(payload) {
   if (Array.isArray(payload)) return payload
   if (Array.isArray(payload?.data?.results)) return payload.data.results
   if (Array.isArray(payload?.data)) return payload.data
@@ -101,7 +101,7 @@ function unwrapGamesArray(payload) {
   return []
 }
 
-function normalizeGameItem(raw, index) {
+export function normalizeGameItem(raw, index) {
   const name = String(raw?.name || '').trim()
   const slug = typeof raw?.slug === 'string' && raw.slug.trim() ? raw.slug.trim() : ''
   const id = String(raw?._id || raw?.id || slug || `game-${index}`)
@@ -121,6 +121,11 @@ function normalizeGameItem(raw, index) {
     maxPlayTime,
     isCustom: false,
   }
+}
+
+export function normalizeInitialGames(initialGames = []) {
+  if (!Array.isArray(initialGames)) return []
+  return initialGames.map(normalizeGameItem).filter((game) => game.name)
 }
 
 function matchesPlayerFilter(game, filterId) {
@@ -152,7 +157,12 @@ function easeOutQuartic(t) {
   return 1 - Math.pow(1 - t, 3.6)
 }
 
-export function RandomWheelClient({ faqs = [] }) {
+export function RandomWheelClient({ faqs = [], initialGames = [] }) {
+  const normalizedInitialGames = useMemo(
+    () => normalizeInitialGames(initialGames),
+    [initialGames]
+  )
+
   const [authContext, setAuthContext] = useState({
     checked: false,
     token: null,
@@ -160,14 +170,14 @@ export function RandomWheelClient({ faqs = [] }) {
   })
   const [source, setSource] = useState('public')
   const [sourceNote, setSourceNote] = useState('')
-  const [apiGames, setApiGames] = useState([])
+  const [apiGames, setApiGames] = useState(normalizedInitialGames)
   const [customGames, setCustomGames] = useState([])
   const [customInput, setCustomInput] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
   const [showSelectedOnly, setShowSelectedOnly] = useState(false)
   const [playerFilter, setPlayerFilter] = useState('all')
   const [excludedIds, setExcludedIds] = useState(() => new Set())
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(normalizedInitialGames.length === 0)
   const [errorMessage, setErrorMessage] = useState('')
 
   const [isSpinning, setIsSpinning] = useState(false)
@@ -216,12 +226,17 @@ export function RandomWheelClient({ faqs = [] }) {
     }
 
     async function loadGames() {
-      setLoading(true)
+      const hasInitialPublicGames = normalizedInitialGames.length > 0
+      const isGroupRequest = source === 'group' && Boolean(authContext.token && authContext.groupId)
+
+      if (isGroupRequest || !hasInitialPublicGames) {
+        setLoading(true)
+      }
       setErrorMessage('')
       setSourceNote('')
 
       try {
-        if (source === 'group' && authContext.token && authContext.groupId) {
+        if (isGroupRequest) {
           try {
             const res = await fetch(
               `/api/v1/groups/${encodeURIComponent(authContext.groupId)}/board-games`,
@@ -247,16 +262,28 @@ export function RandomWheelClient({ faqs = [] }) {
             }
 
             // Fallback to public games if group shelf is empty or request failed
-            const publicList = await fetchPublicGames()
-            setApiGames(publicList)
+            try {
+              const publicList = await fetchPublicGames()
+              setApiGames(publicList.length > 0 ? publicList : normalizedInitialGames)
+            } catch (publicErr) {
+              if (publicErr?.name === 'AbortError') return
+              if (!hasInitialPublicGames) throw publicErr
+              setApiGames(normalizedInitialGames)
+            }
             setExcludedIds(new Set())
             setSource('public')
             setSourceNote('Tủ game nhóm hiện chưa có game nên đã tự chuyển sang Kho game công khai.')
             return
           } catch (groupErr) {
             if (groupErr?.name === 'AbortError') return
-            const publicList = await fetchPublicGames()
-            setApiGames(publicList)
+            try {
+              const publicList = await fetchPublicGames()
+              setApiGames(publicList.length > 0 ? publicList : normalizedInitialGames)
+            } catch (publicErr) {
+              if (publicErr?.name === 'AbortError') return
+              if (!hasInitialPublicGames) throw publicErr
+              setApiGames(normalizedInitialGames)
+            }
             setExcludedIds(new Set())
             setSource('public')
             setSourceNote('Không thể tải tủ game nhóm, đã tự chuyển sang Kho game công khai.')
@@ -265,10 +292,22 @@ export function RandomWheelClient({ faqs = [] }) {
         }
 
         const publicList = await fetchPublicGames()
-        setApiGames(publicList)
-        setExcludedIds(new Set())
+        if (publicList.length > 0) {
+          setApiGames(publicList)
+        } else if (hasInitialPublicGames) {
+          setApiGames(normalizedInitialGames)
+        } else {
+          setApiGames([])
+        }
+        if (!hasInitialPublicGames) {
+          setExcludedIds(new Set())
+        }
       } catch (err) {
         if (err?.name === 'AbortError') return
+        if (hasInitialPublicGames) {
+          setApiGames(normalizedInitialGames)
+          return
+        }
         setApiGames([])
         setErrorMessage('Không thể tải danh sách BoardGame. Bạn vẫn có thể tự thêm tên game ở ô bên dưới.')
       } finally {
@@ -280,7 +319,7 @@ export function RandomWheelClient({ faqs = [] }) {
 
     loadGames()
     return () => controller.abort()
-  }, [authContext.checked, authContext.token, authContext.groupId, source])
+  }, [authContext.checked, authContext.token, authContext.groupId, source, normalizedInitialGames])
 
   // Track responsive canvas stage width
   useEffect(() => {
@@ -646,6 +685,9 @@ export function RandomWheelClient({ faqs = [] }) {
           <nav className="random-header-actions" aria-label="Điều hướng chính">
             <Link href="/games" className="random-nav-link">
               Thư viện
+            </Link>
+            <Link href="/guides" className="random-nav-link">
+              Hướng dẫn
             </Link>
             <Link href="/about" className="random-nav-link">
               Giới thiệu
@@ -1058,6 +1100,9 @@ export function RandomWheelClient({ faqs = [] }) {
           <div className="random-footer-links">
             <Link href="/games" className="random-footer-link">
               Thư viện BoardGame
+            </Link>
+            <Link href="/guides" className="random-footer-link">
+              Hướng dẫn
             </Link>
             <Link href="/about" className="random-footer-link">
               Giới thiệu

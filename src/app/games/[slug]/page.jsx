@@ -1,6 +1,7 @@
 import '../../../styles/features/public-hub.css'
 import { GameDetailClient } from './GameDetailClient'
 import { buildGameSeoMetadata } from '../../../lib/seo'
+import { getGameGuideBySlug } from '../../../data/gameGuides'
 
 const SITE_URL = 'https://www.homeboard.fun'
 const BACKEND_URL = process.env.BACKEND_PROXY_TARGET || 'https://api.homeboard.fun'
@@ -170,13 +171,23 @@ function buildGameFaqs(game, displayName) {
   return faqs
 }
 
+export function resolveGameFaqs(game, displayName, guide = null) {
+  if (Array.isArray(guide?.customFaqs) && guide.customFaqs.length > 0) {
+    return guide.customFaqs.filter((item) => item?.question && item?.answer)
+  }
+  return buildGameFaqs(game, displayName)
+}
+
 export default async function PublicGameDetailPage({ params }) {
   const { slug } = await params
-  const initialGame = await fetchPublicGameServer(slug)
+  const [initialGame, guide] = await Promise.all([
+    fetchPublicGameServer(slug),
+    getGameGuideBySlug(slug),
+  ])
   const relatedGames = await fetchRelatedGamesServer(slug, initialGame)
   const displayName = initialGame?.name || humanizeSlug(slug) || 'Board Game'
   const canonicalUrl = `${SITE_URL}/games/${encodeURIComponent(slug)}`
-  const faqs = buildGameFaqs(initialGame, displayName)
+  const faqs = resolveGameFaqs(initialGame, displayName, guide)
   const categories = Array.isArray(initialGame?.category_ids)
     ? initialGame.category_ids
         .map((cat) => (typeof cat === 'string' ? cat : cat?.name))
@@ -232,6 +243,9 @@ export default async function PublicGameDetailPage({ params }) {
         ...(initialGame.max_players ? { maxValue: initialGame.max_players } : {}),
       }
     }
+    if (guide?.updatedAt) {
+      gameEntity.dateModified = guide.updatedAt
+    }
     graph.push(gameEntity)
   }
 
@@ -263,6 +277,7 @@ export default async function PublicGameDetailPage({ params }) {
       <GameDetailClient
         slug={slug}
         initialGame={initialGame}
+        guide={guide}
         faqs={faqs}
         relatedGames={relatedGames}
       />
