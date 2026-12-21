@@ -148,6 +148,9 @@ export function GameDetailClient({
             <Link href="/games" className="public-hub-nav-link">
               Thư viện game
             </Link>
+            <Link href="/guides" className="public-hub-nav-link">
+              Hướng dẫn
+            </Link>
             <Link href="/random" className="public-hub-nav-link">
               Vòng quay
             </Link>
@@ -547,6 +550,9 @@ export function GameDetailClient({
           <div className="public-hub-footer-links">
             <Link href="/games" className="public-hub-footer-link">
               Thư viện BoardGame
+            </Link>
+            <Link href="/guides" className="public-hub-footer-link">
+              Hướng dẫn
             </Link>
             <Link href="/random" className="public-hub-footer-link">
               Vòng quay chọn game

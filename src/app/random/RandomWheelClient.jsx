@@ -686,6 +686,9 @@ export function RandomWheelClient({ faqs = [], initialGames = [] }) {
             <Link href="/games" className="random-nav-link">
               Thư viện
             </Link>
+            <Link href="/guides" className="random-nav-link">
+              Hướng dẫn
+            </Link>
             <Link href="/about" className="random-nav-link">
               Giới thiệu
             </Link>
@@ -1097,6 +1100,9 @@ export function RandomWheelClient({ faqs = [], initialGames = [] }) {
           <div className="random-footer-links">
             <Link href="/games" className="random-footer-link">
               Thư viện BoardGame
+            </Link>
+            <Link href="/guides" className="random-footer-link">
+              Hướng dẫn
             </Link>
             <Link href="/about" className="random-footer-link">
               Giới thiệu

@@ -132,6 +132,9 @@ export function PublicLandingView() {
             <Link href="/games" className="public-landing-nav-link">
               Thư viện Game
             </Link>
+            <Link href="/guides" className="public-landing-nav-link">
+              Hướng dẫn
+            </Link>
             <Link href="/random" className="public-landing-nav-link">
               Chọn ngẫu nhiên
             </Link>
@@ -505,6 +508,7 @@ export function PublicLandingView() {
           <span className="public-landing-footer-copy">© HomeBoard — BGScore</span>
           <div className="public-landing-footer-links">
             <Link href="/games">Thư viện Board Game</Link>
+            <Link href="/guides">Hướng dẫn</Link>
             <Link href="/random">Chọn game ngẫu nhiên</Link>
             <Link href="/about">Giới thiệu</Link>
             <Link href="/privacy-policy">Chính sách bảo mật</Link>
