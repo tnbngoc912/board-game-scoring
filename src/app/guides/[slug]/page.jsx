@@ -164,7 +164,7 @@ export default async function GuideDetailPage({ params }) {
       />
 
       <header className="public-hub-header">
-        <div className="public-hub-header-inner">
+        <div className="public-hub-header-inner guides-wide-header">
           <Link href="/" className="public-hub-brand" aria-label="HomeBoard Trang chủ">
             <Image
               src="/logo.png"
@@ -196,163 +196,182 @@ export default async function GuideDetailPage({ params }) {
         </div>
       </header>
 
-      <main className="public-hub-container guides-detail-container">
+      <main className="public-hub-container guides-wide-container">
         <Link href="/guides" className="public-detail-back">
           <ArrowLeft size={16} strokeWidth={1.5} aria-hidden="true" />
           <span>Quay lại chuyên mục Hướng dẫn</span>
         </Link>
 
-        <article className="guides-article">
-          <header className="guides-article-header">
-            <div className="guides-card-meta">
-              <Link
-                href={`/guides?category=${encodeURIComponent(article.category)}`}
-                className="guides-card-tag"
-              >
-                {article.categoryLabel}
-              </Link>
-              <span className="guides-card-time">
-                <Clock size={14} strokeWidth={1.6} aria-hidden="true" />
-                <span>{article.readingMinutes} phút đọc</span>
-              </span>
-              <span className="guides-card-time">
-                <Calendar size={14} strokeWidth={1.6} aria-hidden="true" />
-                <span>Cập nhật {article.updatedAt}</span>
-              </span>
+        <div className="guides-detail-layout">
+          <article className="guides-article">
+            <header className="guides-article-header">
+              <div className="guides-card-meta">
+                <Link
+                  href={`/guides?category=${encodeURIComponent(article.category)}`}
+                  className="guides-card-tag"
+                >
+                  {article.categoryLabel}
+                </Link>
+                <span className="guides-card-time">
+                  <Clock size={14} strokeWidth={1.6} aria-hidden="true" />
+                  <span>{article.readingMinutes} phút đọc</span>
+                </span>
+                <span className="guides-card-time">
+                  <Calendar size={14} strokeWidth={1.6} aria-hidden="true" />
+                  <span>Cập nhật {article.updatedAt}</span>
+                </span>
+              </div>
+
+              <h1 className="guides-article-title">{article.title}</h1>
+              <p className="guides-article-excerpt">{article.excerpt}</p>
+            </header>
+
+            {article.coverImage ? (
+              <figure className="guides-cover-figure">
+                <img
+                  src={article.coverImage}
+                  alt={article.coverAlt || article.title}
+                  className="guides-cover-image"
+                  loading="eager"
+                  decoding="async"
+                  fetchPriority="high"
+                />
+                {article.coverCaption ? (
+                  <figcaption className="guides-cover-caption">{article.coverCaption}</figcaption>
+                ) : null}
+              </figure>
+            ) : null}
+
+            {Array.isArray(article.sections) && article.sections.length > 2 ? (
+              <nav className="guides-toc guides-toc--mobile" aria-label="Mục lục bài viết">
+                <h2 className="guides-toc-title">
+                  <BookOpen size={16} strokeWidth={1.6} aria-hidden="true" />
+                  <span>Mục lục nhanh</span>
+                </h2>
+                <ol className="guides-toc-list">
+                  {article.sections.map((section) => (
+                    <li key={section.id}>
+                      <a href={`#${section.id}`}>{section.heading}</a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            ) : null}
+
+            <div className="guides-article-body">
+              {Array.isArray(article.intro)
+                ? article.intro.map((para, idx) => (
+                    <p key={`intro-${idx}`} className="guides-body-paragraph">
+                      {para}
+                    </p>
+                  ))
+                : null}
+
+              {Array.isArray(article.sections)
+                ? article.sections.map((section) => (
+                    <section key={section.id} id={section.id} className="guides-body-section">
+                      <h2 className="guides-body-heading">{section.heading}</h2>
+                      {Array.isArray(section.paragraphs)
+                        ? section.paragraphs.map((para, pIdx) => (
+                            <p key={pIdx} className="guides-body-paragraph">
+                              {para}
+                            </p>
+                          ))
+                        : null}
+                      {Array.isArray(section.bullets) && section.bullets.length > 0 ? (
+                        <ul className="guides-body-list">
+                          {section.bullets.map((bullet, bIdx) => (
+                            <li key={bIdx}>{bullet}</li>
+                          ))}
+                        </ul>
+                      ) : null}
+                    </section>
+                  ))
+                : null}
             </div>
 
-            <h1 className="guides-article-title">{article.title}</h1>
-            <p className="guides-article-excerpt">{article.excerpt}</p>
-          </header>
+            {faqs.length > 0 ? (
+              <section className="public-detail-section public-faq-section guides-faq-box">
+                <h2 className="guides-body-heading">Câu hỏi thường gặp</h2>
+                <div className="public-faq-list">
+                  {faqs.map((item) => (
+                    <details key={item.question} className="public-faq-item" open>
+                      <summary className="public-faq-question">{item.question}</summary>
+                      <p className="public-faq-answer">{item.answer}</p>
+                    </details>
+                  ))}
+                </div>
+              </section>
+            ) : null}
+          </article>
 
-          {article.coverImage ? (
-            <figure className="guides-cover-figure">
-              <img
-                src={article.coverImage}
-                alt={article.coverAlt || article.title}
-                className="guides-cover-image"
-                loading="eager"
-                decoding="async"
-                fetchPriority="high"
-              />
-              {article.coverCaption ? (
-                <figcaption className="guides-cover-caption">{article.coverCaption}</figcaption>
-              ) : null}
-            </figure>
-          ) : null}
-
-          {Array.isArray(article.sections) && article.sections.length > 2 ? (
-            <nav className="guides-toc" aria-label="Mục lục bài viết">
-              <h2 className="guides-toc-title">
-                <BookOpen size={16} strokeWidth={1.6} aria-hidden="true" />
-                <span>Mục lục nhanh</span>
-              </h2>
-              <ol className="guides-toc-list">
-                {article.sections.map((section) => (
-                  <li key={section.id}>
-                    <a href={`#${section.id}`}>{section.heading}</a>
-                  </li>
-                ))}
-              </ol>
-            </nav>
-          ) : null}
-
-          <div className="guides-article-body">
-            {Array.isArray(article.intro)
-              ? article.intro.map((para, idx) => (
-                  <p key={`intro-${idx}`} className="guides-body-paragraph">
-                    {para}
-                  </p>
-                ))
-              : null}
-
-            {Array.isArray(article.sections)
-              ? article.sections.map((section) => (
-                  <section key={section.id} id={section.id} className="guides-body-section">
-                    <h2 className="guides-body-heading">{section.heading}</h2>
-                    {Array.isArray(section.paragraphs)
-                      ? section.paragraphs.map((para, pIdx) => (
-                          <p key={pIdx} className="guides-body-paragraph">
-                            {para}
-                          </p>
-                        ))
-                      : null}
-                    {Array.isArray(section.bullets) && section.bullets.length > 0 ? (
-                      <ul className="guides-body-list">
-                        {section.bullets.map((bullet, bIdx) => (
-                          <li key={bIdx}>{bullet}</li>
-                        ))}
-                      </ul>
-                    ) : null}
-                  </section>
-                ))
-              : null}
-          </div>
-
-          {relatedGames.length > 0 ? (
-            <section className="guides-related-games" aria-labelledby="guides-related-games-heading">
-              <div className="guides-related-games-head">
-                <h2 id="guides-related-games-heading" className="guides-subbox-title">
-                  Tựa game nhắc đến trong bài — Mở bảng tính điểm thử
+          <aside className="guides-sidebar" aria-label="Mục lục và tựa game trong bài">
+            {Array.isArray(article.sections) && article.sections.length > 2 ? (
+              <nav className="guides-toc guides-toc--desktop" aria-label="Mục lục bài viết">
+                <h2 className="guides-toc-title">
+                  <BookOpen size={16} strokeWidth={1.6} aria-hidden="true" />
+                  <span>Mục lục nhanh</span>
                 </h2>
-                <Link href="/random" className="guides-random-inline-link">
-                  <Dices size={15} strokeWidth={1.6} aria-hidden="true" />
-                  <span>Quay chọn game ngẫu nhiên</span>
-                </Link>
-              </div>
+                <ol className="guides-toc-list">
+                  {article.sections.map((section) => (
+                    <li key={section.id}>
+                      <a href={`#${section.id}`}>{section.heading}</a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            ) : null}
 
-              <div className="guides-game-cards">
-                {relatedGames.map((game) => (
-                  <Link
-                    key={game.slug}
-                    href={`/games/${encodeURIComponent(game.slug)}`}
-                    className="guides-game-card"
-                  >
-                    <div className="guides-game-card-thumb">
-                      <img
-                        src={game.thumbnailUrl}
-                        alt={`Board game ${game.name}`}
-                        width={72}
-                        height={72}
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </div>
-                    <div className="guides-game-card-info">
-                      <h3 className="guides-game-card-name">{game.name}</h3>
-                      <p className="guides-game-card-meta">
-                        <span>
-                          <Users size={13} strokeWidth={1.6} aria-hidden="true" />
-                          {game.players}
+            {relatedGames.length > 0 ? (
+              <section className="guides-related-games" aria-labelledby="guides-related-games-heading">
+                <h2 id="guides-related-games-heading" className="guides-subbox-title">
+                  Tựa game trong bài · Tính điểm thử
+                </h2>
+
+                <div className="guides-game-cards">
+                  {relatedGames.map((game) => (
+                    <Link
+                      key={game.slug}
+                      href={`/games/${encodeURIComponent(game.slug)}`}
+                      className="guides-game-card"
+                    >
+                      <div className="guides-game-card-thumb">
+                        <img
+                          src={game.thumbnailUrl}
+                          alt={`Board game ${game.name}`}
+                          width={64}
+                          height={64}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </div>
+                      <div className="guides-game-card-info">
+                        <h3 className="guides-game-card-name">{game.name}</h3>
+                        <p className="guides-game-card-meta">
+                          <span>
+                            <Users size={13} strokeWidth={1.6} aria-hidden="true" />
+                            {game.players}
+                          </span>
+                          <span>·</span>
+                          <span>{game.playTime}</span>
+                        </p>
+                        <span className="guides-game-card-cta">
+                          <span>{game.scoringLabel}</span>
+                          <ArrowRight size={13} strokeWidth={1.75} aria-hidden="true" />
                         </span>
-                        <span>·</span>
-                        <span>{game.playTime}</span>
-                      </p>
-                      <span className="guides-game-card-cta">
-                        <span>{game.scoringLabel} · Tính điểm thử</span>
-                        <ArrowRight size={13} strokeWidth={1.75} aria-hidden="true" />
-                      </span>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </section>
-          ) : null}
+                      </div>
+                    </Link>
+                  ))}
+                </div>
 
-          {faqs.length > 0 ? (
-            <section className="public-detail-section public-faq-section guides-faq-box">
-              <h2 className="guides-body-heading">Câu hỏi thường gặp</h2>
-              <div className="public-faq-list">
-                {faqs.map((item) => (
-                  <details key={item.question} className="public-faq-item" open>
-                    <summary className="public-faq-question">{item.question}</summary>
-                    <p className="public-faq-answer">{item.answer}</p>
-                  </details>
-                ))}
-              </div>
-            </section>
-          ) : null}
-        </article>
+                <Link href="/random" className="guides-sidebar-random-btn">
+                  <Dices size={16} strokeWidth={1.6} aria-hidden="true" />
+                  <span>Mở Vòng quay chọn game</span>
+                </Link>
+              </section>
+            ) : null}
+          </aside>
+        </div>
 
         {relatedGuides.length > 0 ? (
           <section className="guides-related-section" aria-labelledby="related-guides-heading">

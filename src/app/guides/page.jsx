@@ -97,7 +97,7 @@ export default async function GuidesIndexPage({ searchParams }) {
       />
 
       <header className="public-hub-header">
-        <div className="public-hub-header-inner">
+        <div className="public-hub-header-inner guides-wide-header">
           <Link href="/" className="public-hub-brand" aria-label="HomeBoard Trang chủ">
             <Image
               src="/logo.png"
@@ -129,7 +129,7 @@ export default async function GuidesIndexPage({ searchParams }) {
         </div>
       </header>
 
-      <main className="public-hub-container">
+      <main className="public-hub-container guides-wide-container">
         <section className="guides-hero">
           <div className="guides-hero-badge">
             <BookOpen size={14} strokeWidth={1.75} aria-hidden="true" />
