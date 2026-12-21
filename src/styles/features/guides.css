@@ -1,5 +1,10 @@
 /* Editorial Guides Section (/guides & /guides/[slug]) — Medium × Paragraph inspired */
 
+.guides-layout-shell {
+  height: 100%;
+  width: 100%;
+}
+
 .guides-nav-active {
   color: var(--hub-accent);
   font-weight: 600;

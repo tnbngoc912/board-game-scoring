@@ -9,5 +9,5 @@ const editorialSerif = Lora({
 })
 
 export default function GuidesLayout({ children }) {
-  return <div className={editorialSerif.variable}>{children}</div>
+  return <div className={`${editorialSerif.variable} guides-layout-shell`}>{children}</div>
 }
