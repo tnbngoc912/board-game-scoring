@@ -566,7 +566,10 @@ export function HistoryScreen({ onNewGame, onShowSetup, toast }) {
 
     setIsDeleting(true)
     try {
+      const deletedMatchId = String(matchToDelete.id)
       await deleteMatch(matchToDelete.id)
+      closedMatchIdRef.current = deletedMatchId
+      isClosingDetailRef.current = true
       removeHistoryMatch(matchToDelete.id)
       const deletedBgId = matchToDelete?.board_game_id || matchToDelete?.boardGameId || matchToDelete?.board_game?.id
       useAppDataStore.getState().invalidateHistory()
@@ -595,6 +598,9 @@ export function HistoryScreen({ onNewGame, onShowSetup, toast }) {
       } else {
         router.push('/history')
       }
+      setTimeout(() => {
+        isClosingDetailRef.current = false
+      }, 500)
     } catch {
       toast('Không thể xóa bảng điểm')
     } finally {

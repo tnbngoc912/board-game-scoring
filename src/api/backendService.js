@@ -130,14 +130,16 @@ async function request(path, options = {}) {
       triggerTokenExpired()
     }
     const errMsg = payload?.message || payload?.error || `API request failed: ${response.status}`
-    reportClientError({
-      type: 'API_ERROR',
-      statusCode: response.status,
-      method,
-      endpoint: path,
-      message: errMsg,
-      extra: payload,
-    })
+    if (response.status !== 401) {
+      reportClientError({
+        type: 'API_ERROR',
+        statusCode: response.status,
+        method,
+        endpoint: path,
+        message: errMsg,
+        extra: payload,
+      })
+    }
     throw new Error(errMsg)
   }
 
@@ -184,14 +186,16 @@ async function requestFormData(path, formData, options = {}, retries = 2) {
           continue
         }
         const errMsg = payload?.message || payload?.error || `API request failed: ${response.status}`
-        reportClientError({
-          type: 'API_FORM_ERROR',
-          statusCode: response.status,
-          method: (options.method || 'POST').toUpperCase(),
-          endpoint: path,
-          message: errMsg,
-          extra: payload,
-        })
+        if (response.status !== 401) {
+          reportClientError({
+            type: 'API_FORM_ERROR',
+            statusCode: response.status,
+            method: (options.method || 'POST').toUpperCase(),
+            endpoint: path,
+            message: errMsg,
+            extra: payload,
+          })
+        }
         throw new Error(errMsg)
       }
 
