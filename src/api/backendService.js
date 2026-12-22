@@ -281,13 +281,6 @@ export async function getGroupMembers(groupId) {
   return unwrapList(payload)
 }
 
-export async function createVirtualMember(groupId, { display_name, avatar_url }) {
-  return request(`/groups/${groupId}/members/virtual`, {
-    method: 'POST',
-    body: JSON.stringify({ display_name, avatar_url }),
-  })
-}
-
 export async function approveGroupMember(groupId, memberId) {
   return request(`/groups/${groupId}/members/${memberId}/approve`, {
     method: 'PATCH',

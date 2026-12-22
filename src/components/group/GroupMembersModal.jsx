@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { Shield, Trash2 } from 'lucide-react'
 import {
   approveGroupMember,
-  createVirtualMember,
   deleteGroupMember,
   getGroupMembers,
   rejectGroupMember,
@@ -42,8 +41,6 @@ export function GroupMembersModal({
 }) {
   const [members, setMembers] = useState([])
   const [isLoading, setIsLoading] = useState(false)
-  const [virtualName, setVirtualName] = useState('')
-  const [isAddingVirtual, setIsAddingVirtual] = useState(false)
   const [editingMemberId, setEditingMemberId] = useState('')
   const [draftPermissions, setDraftPermissions] = useState(getDefaultPerms(null))
   const [isSavingPerms, setIsSavingPerms] = useState(false)
@@ -107,25 +104,6 @@ export function GroupMembersModal({
       onUpdated?.()
     } catch (error) {
       toast?.(error?.message || 'Không thể từ chối yêu cầu')
-    }
-  }
-
-  async function handleAddVirtual(event) {
-    event.preventDefault()
-    const cleanName = virtualName.trim()
-    if (!cleanName) return
-
-    setIsAddingVirtual(true)
-    try {
-      await createVirtualMember(groupId, { display_name: cleanName })
-      setVirtualName('')
-      toast?.(`Đã thêm bạn chơi ảo "${cleanName}"`)
-      await loadMembers()
-      onUpdated?.()
-    } catch (error) {
-      toast?.(error?.message || 'Không thể tạo người chơi ảo')
-    } finally {
-      setIsAddingVirtual(false)
     }
   }
 
@@ -248,21 +226,6 @@ export function GroupMembersModal({
             </section>
           ) : null}
 
-          {canManage ? (
-            <form className="group-field-row" onSubmit={handleAddVirtual}>
-              <input
-                type="text"
-                className="group-virtual-input"
-                value={virtualName}
-                onChange={(e) => setVirtualName(e.target.value)}
-                placeholder="Tên bạn chơi ảo (VD: Huy bạn Nam)"
-              />
-              <button type="submit" className="group-btn-secondary" disabled={isAddingVirtual}>
-                {isAddingVirtual ? 'Đang thêm...' : '+ Người chơi ảo'}
-              </button>
-            </form>
-          ) : null}
-
           {confirmDeleteMember ? (
             <div className="group-pending-banner" role="alertdialog">
               <div className="group-pending-banner-title">
@@ -304,31 +267,25 @@ export function GroupMembersModal({
                       <div className="group-member-info">
                         <span className="group-member-name">{member.display_name}</span>
                         <span className="group-role-badge">
-                          {isOwner
-                            ? 'Chủ nhóm'
-                            : member.is_virtual
-                              ? 'Người chơi ảo'
-                              : 'Thành viên'}
+                          {isOwner ? 'Chủ nhóm' : 'Thành viên'}
                         </span>
                       </div>
 
                       {canManage && !isOwner ? (
                         <div className="group-member-actions">
-                          {!member.is_virtual ? (
-                            <button
-                              type="button"
-                              className={`group-member-icon-btn ${editingMemberId === mid ? 'group-member-icon-btn--active' : ''}`}
-                              onClick={() =>
-                                editingMemberId === mid
-                                  ? setEditingMemberId(null)
-                                  : openPermissionEditor(member)
-                              }
-                              title="Phân quyền thành viên"
-                              aria-label="Phân quyền"
-                            >
-                              <Shield size={16} />
-                            </button>
-                          ) : null}
+                          <button
+                            type="button"
+                            className={`group-member-icon-btn ${editingMemberId === mid ? 'group-member-icon-btn--active' : ''}`}
+                            onClick={() =>
+                              editingMemberId === mid
+                                ? setEditingMemberId(null)
+                                : openPermissionEditor(member)
+                            }
+                            title="Phân quyền thành viên"
+                            aria-label="Phân quyền"
+                          >
+                            <Shield size={16} />
+                          </button>
                           <button
                             type="button"
                             className="group-member-icon-btn group-member-icon-btn--danger"
