@@ -521,6 +521,127 @@
   color: var(--hub-ink);
 }
 
+/* TL;DR Summary Box */
+.guides-tldr-box {
+  padding: 20px 22px;
+  border-radius: 12px;
+  background: var(--hub-accent-soft);
+  border: 1px solid var(--hub-border-strong);
+  border-left: 4px solid var(--hub-accent);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.guides-tldr-title {
+  margin: 0;
+  font-family: var(--font-editorial-serif, Georgia, serif);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--hub-ink);
+}
+
+.guides-tldr-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--hub-ink);
+}
+
+/* Responsive Data Table */
+.guides-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--hub-border-strong);
+  border-radius: 12px;
+  background: var(--hub-surface);
+  -webkit-overflow-scrolling: touch;
+}
+
+.guides-data-table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  font-size: 14.5px;
+  line-height: 1.55;
+  text-align: left;
+}
+
+.guides-data-table caption {
+  caption-side: top;
+  padding: 12px 14px 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--hub-ink-secondary);
+  text-align: left;
+  background: var(--hub-bg-subtle);
+  border-bottom: 1px solid var(--hub-border);
+}
+
+.guides-data-table thead th {
+  padding: 11px 14px;
+  font-weight: 600;
+  color: var(--hub-ink);
+  background: var(--hub-bg-subtle);
+  border-bottom: 1px solid var(--hub-border-strong);
+  white-space: nowrap;
+}
+
+.guides-data-table tbody td {
+  padding: 11px 14px;
+  color: var(--hub-ink-secondary);
+  border-bottom: 1px solid var(--hub-border);
+  vertical-align: top;
+}
+
+.guides-data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.guides-data-table tbody td:first-child {
+  font-weight: 600;
+  color: var(--hub-ink);
+}
+
+/* Callout Box (Tip / Warning / Info) */
+.guides-callout {
+  padding: 16px 18px;
+  border-radius: 10px;
+  background: var(--hub-bg-subtle);
+  border: 1px solid var(--hub-border-strong);
+  border-left: 4px solid var(--hub-accent);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.guides-callout--tip {
+  background: var(--hub-accent-soft);
+}
+
+.guides-callout--warning {
+  border-left-color: var(--hub-ink);
+  background: var(--hub-bg-subtle);
+}
+
+.guides-callout-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--hub-ink);
+}
+
+.guides-callout-text {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.68;
+  color: var(--hub-ink-secondary);
+}
+
 /* Related Game Spotlight Cards with Real Thumbnails */
 .guides-related-games {
   margin-top: 0;

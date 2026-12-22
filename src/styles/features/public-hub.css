@@ -1343,6 +1343,119 @@
   color: var(--hub-ink);
 }
 
+.public-guide-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--hub-border-strong);
+  border-radius: 10px;
+  background: var(--hub-surface);
+  -webkit-overflow-scrolling: touch;
+}
+
+.public-guide-table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  line-height: 1.55;
+  text-align: left;
+}
+
+.public-guide-table caption {
+  caption-side: top;
+  padding: 10px 12px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--hub-ink-secondary);
+  text-align: left;
+  background: var(--hub-bg-subtle);
+  border-bottom: 1px solid var(--hub-border);
+}
+
+.public-guide-table thead th {
+  padding: 10px 12px;
+  font-weight: 600;
+  color: var(--hub-ink);
+  background: var(--hub-bg-subtle);
+  border-bottom: 1px solid var(--hub-border-strong);
+  white-space: nowrap;
+}
+
+.public-guide-table tbody td {
+  padding: 10px 12px;
+  color: var(--hub-ink-secondary);
+  border-bottom: 1px solid var(--hub-border);
+  vertical-align: top;
+}
+
+.public-guide-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.public-guide-table tbody td:first-child {
+  font-weight: 600;
+  color: var(--hub-ink);
+}
+
+.public-guide-callout {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--hub-bg-subtle);
+  border: 1px solid var(--hub-border-strong);
+  border-left: 4px solid var(--hub-accent);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.public-guide-callout--tip {
+  background: var(--hub-accent-soft);
+}
+
+.public-guide-callout--warning {
+  border-left-color: var(--hub-ink);
+  background: var(--hub-bg-subtle);
+}
+
+.public-guide-callout-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--hub-ink);
+}
+
+.public-guide-callout-text {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.62;
+  color: var(--hub-ink-secondary);
+}
+
+.public-guide-cases {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.public-guide-case-card {
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--hub-bg);
+  border: 1px solid var(--hub-border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.public-guide-case-takeaway {
+  margin: 2px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--hub-border);
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--hub-ink);
+}
+
 .public-guide-bullet-list {
   margin: 0;
   padding-left: 20px;
