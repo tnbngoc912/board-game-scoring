@@ -566,15 +566,15 @@
   width: 100%;
   min-width: 560px;
   border-collapse: collapse;
-  font-size: 14.5px;
-  line-height: 1.55;
+  font-size: 15.5px;
+  line-height: 1.6;
   text-align: left;
 }
 
 .guides-data-table caption {
   caption-side: top;
   padding: 12px 14px 8px;
-  font-size: 13.5px;
+  font-size: 14.5px;
   font-weight: 600;
   color: var(--hub-ink-secondary);
   text-align: left;
@@ -630,15 +630,15 @@
 
 .guides-callout-title {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--hub-ink);
 }
 
 .guides-callout-text {
   margin: 0;
-  font-size: 15.5px;
-  line-height: 1.68;
+  font-size: 16.5px;
+  line-height: 1.72;
   color: var(--hub-ink-secondary);
 }
 
