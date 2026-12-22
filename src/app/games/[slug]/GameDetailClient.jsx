@@ -371,10 +371,83 @@ export function GameDetailClient({
                   </div>
                 ) : null}
 
+                {guide.scoringTable &&
+                Array.isArray(guide.scoringTable.headers) &&
+                Array.isArray(guide.scoringTable.rows) &&
+                guide.scoringTable.rows.length > 0 ? (
+                  <div className="public-guide-subblock">
+                    {guide.scoringTable.title ? (
+                      <h3 className="public-guide-subtitle">{guide.scoringTable.title}</h3>
+                    ) : null}
+                    <div className="public-guide-table-wrap">
+                      <table className="public-guide-table">
+                        {guide.scoringTable.caption ? (
+                          <caption>{guide.scoringTable.caption}</caption>
+                        ) : null}
+                        <thead>
+                          <tr>
+                            {guide.scoringTable.headers.map((header, hIdx) => (
+                              <th key={hIdx} scope="col">
+                                {header}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {guide.scoringTable.rows.map((row, rIdx) => (
+                            <tr key={rIdx}>
+                              {row.map((cell, cIdx) => (
+                                <td key={cIdx}>{cell}</td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                ) : null}
+
                 {guide.tieBreaker ? (
                   <div className="public-guide-subblock">
                     <h3 className="public-guide-subtitle">Luật phân xử hòa (Tie-breaker)</h3>
                     <p className="public-guide-paragraph">{guide.tieBreaker}</p>
+                  </div>
+                ) : null}
+
+                {guide.callout && guide.callout.text ? (
+                  <aside
+                    className={`public-guide-callout public-guide-callout--${guide.callout.type || 'info'}`}
+                  >
+                    {guide.callout.title ? (
+                      <p className="public-guide-callout-title">{guide.callout.title}</p>
+                    ) : null}
+                    <p className="public-guide-callout-text">{guide.callout.text}</p>
+                  </aside>
+                ) : null}
+
+                {Array.isArray(guide.caseStudies) && guide.caseStudies.length > 0 ? (
+                  <div className="public-guide-subblock">
+                    <h3 className="public-guide-subtitle">
+                      Tình huống thực chiến &amp; xử lý tranh cãi
+                    </h3>
+                    <div className="public-guide-cases">
+                      {guide.caseStudies.map((item) => (
+                        <div key={item.title} className="public-guide-case-card">
+                          <h4 className="public-guide-item-title">{item.title}</h4>
+                          <p className="public-guide-paragraph">
+                            <strong>Tình huống:</strong> {item.scenario}
+                          </p>
+                          <p className="public-guide-paragraph">
+                            <strong>Cách xử lý chuẩn:</strong> {item.ruling}
+                          </p>
+                          {item.takeaway ? (
+                            <p className="public-guide-case-takeaway">
+                              <strong>Bài học:</strong> {item.takeaway}
+                            </p>
+                          ) : null}
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 ) : null}
 
@@ -394,6 +467,19 @@ export function GameDetailClient({
                     <h3 className="public-guide-subtitle">Mẹo nhập môn cho người mới chơi</h3>
                     <ul className="public-guide-bullet-list">
                       {guide.beginnerTips.map((tip, idx) => (
+                        <li key={idx}>{tip}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+
+                {Array.isArray(guide.advancedTips) && guide.advancedTips.length > 0 ? (
+                  <div className="public-guide-subblock">
+                    <h3 className="public-guide-subtitle">
+                      Chiến thuật nâng cao cho bàn chơi quen tay
+                    </h3>
+                    <ul className="public-guide-bullet-list">
+                      {guide.advancedTips.map((tip, idx) => (
                         <li key={idx}>{tip}</li>
                       ))}
                     </ul>
