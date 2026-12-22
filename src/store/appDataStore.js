@@ -22,7 +22,6 @@ function normalizeGroupMemberAsUser(member) {
     avatar_url: userObj?.avatar_url || member?.avatar_url || '',
     role: member?.role || 'MEMBER',
     status: member?.status || 'ACTIVE',
-    is_virtual: Boolean(member?.is_virtual),
     permissions: member?.permissions || null,
     stats: member?.stats || null,
   }
