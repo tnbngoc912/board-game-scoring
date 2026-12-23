@@ -1,10 +1,10 @@
 const arnakGuide = {
   slug: 'lost-ruins-of-arnak',
-  updatedAt: '2026-12-21',
+  updatedAt: '2026-12-22',
   difficulty: 'Trung bình (2.9 / 5) — Deck-building nhẹ kết hợp thám hiểm & tối ưu tài nguyên',
   overview: [
     'Lost Ruins of Arnak kéo dài đúng 5 vòng chơi, mỗi vòng người chơi luân phiên thực hiện hành động thám hiểm khu rừng cổ đại, đánh bại Thần thú, mua Vật phẩm/Cổ vật và leo tháp Nghiên Cứu cho đến khi tất cả đều qua lượt (Pass).',
-    'Điểm số được tổng kết hoàn toàn ở cuối vòng 5 dựa trên 6 hạng mục (5 hạng mục cộng điểm và 1 hạng mục trừ điểm Hoảng Sợ). Bảng điểm trên HomeBoard đã tách đủ 6 cột: Nghiên Cứu, Mảnh Đền Thờ, Mảnh Tượng Thần, Thần Thú, Vật Phẩm / Cổ Vật và Hoảng Sợ (nhập số âm cho cột Hoảng Sợ).',
+    'Điểm số được tổng kết hoàn toàn ở cuối vòng 5 dựa trên 6 hạng mục (5 hạng mục cộng điểm và 1 hạng mục trừ điểm Hoảng Sợ). Bảng điểm trên HomeBoard dành cho 1–4 người chơi (30–120 phút) đã tách đủ 6 cột: Nghiên Cứu, Mảnh Đền Thờ, Mảnh Tượng Thần, Thần Thú, Vật Phẩm / Cổ Vật và Hoảng Sợ (nhập số âm cho cột Hoảng Sợ).',
   ],
   scoringGuide: [
     {
@@ -50,8 +50,55 @@ const arnakGuide = {
     ],
     totalNote: 'Tổng điểm cuối ván = 29 + 8 + 13 + 15 + 11 - 2 = 74 điểm.',
   },
+  scoringTable: {
+    title: 'Bảng so sánh 6 cột điểm trong Lost Ruins of Arnak',
+    caption: 'Đánh giá tỷ trọng điểm thực tế và ưu tiên đầu tư theo vòng',
+    headers: ['Cột điểm', 'Mức điểm thực tế/ván', 'Tính chất', 'Giai đoạn tối ưu'],
+    rows: [
+      ['Nghiên Cứu', '20–36 điểm', 'Trụ cột lớn nhất (Kính lúp + Quyển sổ)', 'Đều tay từ vòng 1–5 (đặc biệt vòng 3–5)'],
+      ['Mảnh Đền Thờ', '2–17+ điểm', 'Vàng 11đ, Bạc 6đ, Đồng 2đ', 'Vòng 4–5 (khi Kính lúp đã lên đỉnh)'],
+      ['Mảnh Tượng Thần', '9–18 điểm', '3đ/tượng + điểm ô trống chưa dùng', 'Vòng 1–4 (lấy sớm để dùng ô thưởng)'],
+      ['Thần Thú', '5–20 điểm', '+5đ/con (tránh nhận thêm Fear)', 'Vòng 2–5 (cân bằng giữa công & tài nguyên)'],
+      ['Vật Phẩm / Cổ Vật', '6–16 điểm', 'Tổng điểm in ở góc dưới bài', 'Vật phẩm vòng 1–2, Cổ vật vòng 4–5'],
+      ['Hoảng Sợ', '-4 đến 0 điểm', 'Trừ trực tiếp 1đ/lá còn trong deck', 'Lọc bài (exile) sớm để giữ deck sạch'],
+    ],
+  },
   tieBreaker:
     'Nếu bằng tổng điểm cuối ván, người có tổng điểm ở riêng đường Nghiên Cứu (Kính lúp + Quyển sổ) cao hơn sẽ thắng. Nếu vẫn hòa, người đạt đỉnh đền thờ sớm hơn (sở hữu mảnh thưởng vị trí cao hơn) thắng; nếu vẫn bằng nhau thì đồng chiến thắng.',
+  callout: {
+    type: 'warning',
+    title: 'Quy tắc vàng cột Hoảng Sợ: Luôn nhập SỐ ÂM trên HomeBoard',
+    text: 'Mỗi lá bài Hoảng Sợ còn lại trong bộ bài (kể cả trên tay, chồng rút hay chồng bỏ) bị trừ -1 điểm. Khi nhập điểm lên HomeBoard, bạn bắt buộc gõ dấu trừ (ví dụ -2 hoặc -3) thay vì nhập số dương.',
+  },
+  caseStudies: [
+    {
+      title: 'Tình huống 1: Đã đặt Mảnh Tượng Thần vào ô thưởng nhưng phân vân điểm cuối ván',
+      scenario:
+        'Người chơi A thu thập được 4 Mảnh Tượng Thần và đã đặt cả 4 vào 4 ô thưởng trên bảng cá nhân để lấy tài nguyên tức thì trong trận.',
+      ruling:
+        'Mọi Mảnh Tượng Thần bạn sở hữu đều luôn được tính +3 điểm bất kể đã đặt vào ô hay chưa (4 × 3 = 12 điểm). A chỉ mất phần điểm thưởng phụ nhỏ in trên các ô đã bị tượng che lấp.',
+      takeaway:
+        'Đừng ngại đặt Tượng Thần vào ô lấy tài nguyên ở vòng 2–3 — lợi thế tài nguyên sớm thường giúp bạn leo Nghiên Cứu hoặc mua thêm 1 Mảnh Đền Thờ (+6 đến +11 điểm), lời hơn nhiều so với 1–2 điểm ô trống.',
+    },
+    {
+      title: 'Tình huống 2: Quên cộng điểm của Quyển sổ trên đường Nghiên Cứu',
+      scenario:
+        'Cuối ván, Kính lúp của người chơi B đã lên đỉnh đền thờ (20 điểm), còn Quyển sổ mới dừng ở bậc 9 điểm.',
+      ruling:
+        'Cả Kính lúp lẫn Quyển sổ đều được tính điểm ĐỘC LẬP theo bậc chúng đang đứng. Điểm cột Nghiên Cứu của B là 20 + 9 = 29 điểm (không phải chỉ tính 20 điểm của Kính lúp).',
+      takeaway:
+        'Đừng bỏ quên Quyển sổ ở dưới thấp; trong 2 vòng cuối, kéo Quyển sổ lên thêm 2 bậc vừa mang lại tài nguyên thưởng vừa cộng trực tiếp 5–7 điểm rất dễ ăn.',
+    },
+    {
+      title: 'Tình huống 3: Dư nhiều tiền và la bàn sau khi Pass ở vòng 5',
+      scenario:
+        'Kết thúc vòng 5, người chơi C còn thừa 5 đồng tiền, 4 la bàn và 1 viên đá quý nhưng đã hết hành động.',
+      ruling:
+        'Toàn bộ tài nguyên thừa trong Lost Ruins of Arnak có giá trị 0 điểm ở cuối ván. C không được quy đổi số tài nguyên này thành bất kỳ điểm thưởng nào.',
+      takeaway:
+        'Từ đầu vòng 5 hãy tính ngược từng hành động cuối để tiêu sạch tài nguyên vào Mảnh Đền Thờ, Thần Thú hoặc mua thêm bài có điểm VP.',
+    },
+  ],
   commonMistakes: [
     'Nhập số dương thay vì số âm vào cột Hoảng Sợ trên bảng tính điểm — mỗi lá Hoảng Sợ là -1 điểm.',
     'Quên cộng điểm từ các ô trống trên bảng Tượng Thần (nếu bạn chỉ đặt 1 hoặc 2 tượng vào ô đổi thưởng, các ô chưa che vẫn có chỉ số điểm thưởng ở cuối trận).',
@@ -63,6 +110,12 @@ const arnakGuide = {
     'Tuyển Trợ lý (Assistants) càng sớm càng tốt ở vòng 1–2 — mỗi Trợ lý kích hoạt miễn phí 1 lần mỗi vòng, tạo nguồn tài nguyên ổn định suốt 4 vòng còn lại.',
     'Ở vòng 1 và 2, ưu tiên mua các lá Vật phẩm giúp sinh tài nguyên hoặc di chuyển; sang vòng 4–5 mới dồn La bàn mua Cổ vật nhiều điểm.',
     'Chủ động xóa (exile) bài Hoảng Sợ bằng năng lực của bảng nghiên cứu hoặc cổ vật để vừa tránh bị trừ điểm vừa giúp bộ bài không bị rác ở vòng 4–5.',
+  ],
+  advancedTips: [
+    'Kiểm soát nhịp lên đỉnh đền thờ: Mảnh Đền Thờ Vàng (11 điểm) có số lượng rất giới hạn. Ở vòng 4, nếu thấy đối thủ chuẩn bị chạm đỉnh, hãy tính trước lộ trình tài nguyên để lấy trước ít nhất 1 mảnh Vàng hoặc Bạc.',
+    'Đừng quá ám ảnh với việc đánh sạch mọi Thần Thú: nếu một Thần Thú ở ô xa đòi quá nhiều tài nguyên quý để khuất phục ở vòng 4, đôi khi chấp nhận nhận 1 lá Hoảng Sợ (-1 điểm) để dồn tài nguyên lên bậc Nghiên Cứu (+6 điểm) lại lời hơn.',
+    'Tối ưu thứ tự hành động miễn phí: luôn kết hợp biểu tượng di chuyển của bài với hành động Trợ lý trước khi Pass vòng, vì trong Arnak chỉ một chuỗi combo gọn cũng đủ kéo dài vòng 5 thêm 2–3 lượt.',
+    'Canh thời điểm nâng cấp Trợ lý từ bạc sang vàng ở giữa trận: một Trợ lý vàng ở vòng 3–4 tạo ra lượng tài nguyên đủ để quyết định trực tiếp bạn có mua được Mảnh Đền Thờ cuối hay không.',
   ],
   customFaqs: [
     {
@@ -78,7 +131,12 @@ const arnakGuide = {
     {
       question: 'Mảnh Tượng Thần đã đặt vào ô lấy thưởng có còn được tính 3 điểm cuối ván không?',
       answer:
-        'Có! Mọi Mảnh Tượng Thần bạn sở hữu đều luôn mang về 3 điểm cuối ván. Việc đặt tượng vào ô thưởng trên bảng cá nhân chỉ làm che đi phần điểm thưởng phụ in sẵn trong ô đó (đổi lấy lợi ích tức thì trong trận).',
+        'Có. Mọi Mảnh Tượng Thần bạn sở hữu đều luôn mang về 3 điểm cuối ván. Việc đặt tượng vào ô thưởng trên bảng cá nhân chỉ làm che đi phần điểm thưởng phụ in sẵn trong ô đó (đổi lấy lợi ích tức thì trong trận).',
+    },
+    {
+      question: 'Nếu hai người bằng tổng điểm cuối ván Lost Ruins of Arnak thì phân xử hòa ra sao?',
+      answer:
+        'Người có tổng điểm ở riêng đường Nghiên Cứu (Kính lúp + Quyển sổ) cao hơn sẽ thắng. Nếu vẫn bằng nhau, người đạt đỉnh đền thờ sớm hơn (giữ mảnh vị trí cao hơn) thắng; nếu vẫn hòa thì đồng chiến thắng.',
     },
     {
       question: 'Nhập điểm Hoảng Sợ trên bảng tính nhanh HomeBoard thế nào cho đúng?',

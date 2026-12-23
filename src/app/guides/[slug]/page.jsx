@@ -259,6 +259,19 @@ export default async function GuideDetailPage({ params }) {
             ) : null}
 
             <div className="guides-article-body">
+              {article.tldr && Array.isArray(article.tldr.points) && article.tldr.points.length > 0 ? (
+                <aside className="guides-tldr-box" aria-label="Tóm tắt nhanh">
+                  <h2 className="guides-tldr-title">
+                    {article.tldr.title || 'Tóm tắt nhanh (TL;DR)'}
+                  </h2>
+                  <ul className="guides-tldr-list">
+                    {article.tldr.points.map((point, idx) => (
+                      <li key={idx}>{point}</li>
+                    ))}
+                  </ul>
+                </aside>
+              ) : null}
+
               {Array.isArray(article.intro)
                 ? article.intro.map((para, idx) => (
                     <p key={`intro-${idx}`} className="guides-body-paragraph">
@@ -284,6 +297,44 @@ export default async function GuideDetailPage({ params }) {
                             <li key={bIdx}>{bullet}</li>
                           ))}
                         </ul>
+                      ) : null}
+                      {section.table &&
+                      Array.isArray(section.table.headers) &&
+                      Array.isArray(section.table.rows) &&
+                      section.table.rows.length > 0 ? (
+                        <div className="guides-table-wrap">
+                          <table className="guides-data-table">
+                            {section.table.caption ? <caption>{section.table.caption}</caption> : null}
+                            <thead>
+                              <tr>
+                                {section.table.headers.map((header, hIdx) => (
+                                  <th key={hIdx} scope="col">
+                                    {header}
+                                  </th>
+                                ))}
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {section.table.rows.map((row, rIdx) => (
+                                <tr key={rIdx}>
+                                  {row.map((cell, cIdx) => (
+                                    <td key={cIdx}>{cell}</td>
+                                  ))}
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      ) : null}
+                      {section.callout && section.callout.text ? (
+                        <aside
+                          className={`guides-callout guides-callout--${section.callout.type || 'info'}`}
+                        >
+                          {section.callout.title ? (
+                            <p className="guides-callout-title">{section.callout.title}</p>
+                          ) : null}
+                          <p className="guides-callout-text">{section.callout.text}</p>
+                        </aside>
                       ) : null}
                     </section>
                   ))
