@@ -5,36 +5,29 @@ import { ArrowRight, BookOpen, Clock, Dices, Library, LogIn } from 'lucide-react
 import '../../styles/features/public-hub.css'
 import '../../styles/features/guides.css'
 import { GUIDE_CATEGORIES, listGuides } from '../../data/guides'
-import { SITE_URL } from '../../lib/seo'
+import { buildPageMetadata, DEFAULT_SEO_PAGES, fetchSeoPagesConfig, SITE_URL } from '../../lib/seo'
 
 export const revalidate = 3600
 
-export const metadata = {
-  title: 'Hướng dẫn Board Game, Mẹo Tính Điểm & Chọn Game | HomeBoard',
-  description:
-    'Chuyên mục hướng dẫn chơi board game bằng tiếng Việt: gợi ý chọn game theo số người chơi, quy trình tính điểm Eurogame, luật phân xử hòa và kinh nghiệm tổ chức nhóm chơi.',
-  keywords: [
-    'hướng dẫn board game',
-    'cách tính điểm board game',
-    'chọn board game cho người mới',
-    'board game 2 người',
-    'board game 4 người',
-    'luật phân xử hòa board game',
-    'HomeBoard',
-  ],
-  alternates: {
-    canonical: `${SITE_URL}/guides`,
-  },
-  openGraph: {
-    type: 'website',
-    locale: 'vi_VN',
-    url: `${SITE_URL}/guides`,
-    siteName: 'HomeBoard',
-    title: 'Hướng dẫn Board Game, Mẹo Tính Điểm & Chọn Game | HomeBoard',
-    description:
-      'Tổng hợp bài viết hướng dẫn chọn board game, mẹo tính điểm chuẩn và kinh nghiệm tổ chức nhóm chơi từ HomeBoard.',
-    images: [{ url: `${SITE_URL}/images/guides/group-night.jpg`, width: 1200, height: 800 }],
-  },
+export async function generateMetadata() {
+  const seoPages = await fetchSeoPagesConfig()
+  const guidesConfig = seoPages.guides || DEFAULT_SEO_PAGES.guides
+  const ogImageUrl = guidesConfig.ogImage?.startsWith('http')
+    ? guidesConfig.ogImage
+    : `${SITE_URL}${guidesConfig.ogImage || '/images/guides/group-night.jpg'}`
+
+  return buildPageMetadata('guides', seoPages, {
+    alternates: {
+      canonical: `${SITE_URL}/guides`,
+    },
+    openGraph: {
+      url: `${SITE_URL}/guides`,
+      images: [{ url: ogImageUrl, width: 1200, height: 800 }],
+    },
+    twitter: {
+      images: [ogImageUrl],
+    },
+  })
 }
 
 export default async function GuidesIndexPage({ searchParams }) {
@@ -75,7 +68,7 @@ export default async function GuidesIndexPage({ searchParams }) {
         name: 'Hướng dẫn Board Game & Mẹo Tính Điểm — HomeBoard',
         url: canonicalUrl,
         inLanguage: 'vi-VN',
-        description: metadata.description,
+        description: DEFAULT_SEO_PAGES.guides.description,
         mainEntity: {
           '@type': 'ItemList',
           itemListElement: guides.map((item, idx) => ({
