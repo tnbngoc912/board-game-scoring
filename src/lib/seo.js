@@ -41,6 +41,21 @@ export const DEFAULT_SEO_PAGES = {
     ],
     ogImage: DEFAULT_OG_IMAGE,
   },
+  guides: {
+    title: 'Hướng dẫn Board Game, Mẹo Tính Điểm & Chọn Game | HomeBoard',
+    description:
+      'Chuyên mục hướng dẫn chơi board game bằng tiếng Việt: gợi ý chọn game theo số người chơi, quy trình tính điểm Eurogame, luật phân xử hòa và kinh nghiệm tổ chức nhóm chơi.',
+    keywords: [
+      'hướng dẫn board game',
+      'cách tính điểm board game',
+      'chọn board game cho người mới',
+      'board game 2 người',
+      'board game 4 người',
+      'luật phân xử hòa board game',
+      'HomeBoard',
+    ],
+    ogImage: '/images/guides/group-night.jpg',
+  },
   random: {
     title: 'Vòng quay chọn Board Game ngẫu nhiên | HomeBoard',
     description:
