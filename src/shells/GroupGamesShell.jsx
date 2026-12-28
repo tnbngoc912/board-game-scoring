@@ -131,44 +131,49 @@ export function GroupGamesShell() {
                 </div>
               ) : (
                 <div className="group-member-list">
-                  {filteredGames.map((game) => (
-                    <div key={game.id || game._id} className="group-catalog-item" style={{ padding: '12px' }}>
-                      <div style={{ display: 'flex', gap: '12px', alignItems: 'center', minWidth: 0, flex: 1 }}>
-                        <div
-                          style={{
-                            width: 48,
-                            height: 48,
-                            borderRadius: 'var(--radius-sm)',
-                            overflow: 'hidden',
-                            background: 'var(--color-brand-100)',
-                            flexShrink: 0,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontWeight: 700,
-                            color: 'var(--color-brand-700)',
-                          }}
-                        >
+                  {filteredGames.map((game) => {
+                    const approvalStatus = game.approval_status || game.approvalStatus || 'APPROVED'
+                    const rejectionReason = game.rejection_reason || game.rejectionReason || ''
+                    return (
+                    <div key={game.id || game._id} className="group-catalog-item group-catalog-item--cabinet">
+                      <div className="group-catalog-left group-catalog-left--top">
+                        <div className="group-catalog-thumb group-catalog-thumb--cabinet">
                           {game.thumbnail_url || game.thumbnailUrl ? (
                             <img
                               src={game.thumbnail_url || game.thumbnailUrl}
                               alt={game.name}
-                              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                             />
                           ) : (
                             game.name?.slice(0, 2).toUpperCase() || 'BG'
                           )}
                         </div>
                         <div className="group-catalog-meta">
-                          <div className="group-catalog-title">{game.name}</div>
+                          <div className="group-catalog-title-row">
+                            <div className="group-catalog-title">{game.name}</div>
+                            {approvalStatus === 'PENDING' ? (
+                              <span className="group-game-status-badge group-game-status-badge--pending">
+                                Chờ duyệt
+                              </span>
+                            ) : approvalStatus === 'REJECTED' ? (
+                              <span className="group-game-status-badge group-game-status-badge--rejected">
+                                Bị từ chối
+                              </span>
+                            ) : null}
+                          </div>
                           <div className="group-catalog-sub">
                             {game.min_players || game.minPlayers || 2} - {game.max_players || game.maxPlayers || 6} người chơi
                             {formatGameGenres(game)}
                           </div>
+                          {approvalStatus === 'REJECTED' && rejectionReason ? (
+                            <div className="group-game-rejection-note">
+                              Lý do từ chối: {rejectionReason}
+                            </div>
+                          ) : null}
                         </div>
                       </div>
                     </div>
-                  ))}
+                    )
+                  })}
                 </div>
               )}
             </div>

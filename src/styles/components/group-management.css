@@ -664,6 +664,29 @@
   display: grid;
   gap: var(--space-1);
   min-width: 0;
+  flex: 1;
+}
+
+.group-catalog-item--cabinet {
+  padding: var(--space-3);
+}
+
+.group-catalog-left--top {
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.group-catalog-thumb--cabinet {
+  width: 48px;
+  height: 48px;
+}
+
+.group-catalog-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  min-width: 0;
 }
 
 .group-catalog-title {
@@ -678,6 +701,41 @@
 .group-catalog-sub {
   font-size: 12px;
   color: var(--color-subtext);
+}
+
+.group-game-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.group-game-status-badge--pending {
+  background: var(--color-brand-100);
+  color: var(--color-brand-700);
+}
+
+.group-game-status-badge--rejected {
+  background: var(--color-brand-50);
+  border: 1px solid var(--color-sys-danger);
+  color: var(--color-danger);
+}
+
+.group-game-rejection-note {
+  margin-top: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-card-soft);
+  border: 1px solid var(--color-border-light);
+  color: var(--color-danger);
+  font-size: 12px;
+  line-height: 1.4;
+  word-break: break-word;
 }
 
 .group-bgg-fallback-box {
