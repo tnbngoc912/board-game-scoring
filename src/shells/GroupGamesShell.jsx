@@ -131,12 +131,9 @@ export function GroupGamesShell() {
                 </div>
               ) : (
                 <div className="group-member-list">
-                  {filteredGames.map((game) => {
-                    const approvalStatus = game.approval_status || game.approvalStatus || 'APPROVED'
-                    const rejectionReason = game.rejection_reason || game.rejectionReason || ''
-                    return (
+                  {filteredGames.map((game) => (
                     <div key={game.id || game._id} className="group-catalog-item group-catalog-item--cabinet">
-                      <div className="group-catalog-left group-catalog-left--top">
+                      <div className="group-catalog-left group-catalog-left--cabinet">
                         <div className="group-catalog-thumb group-catalog-thumb--cabinet">
                           {game.thumbnail_url || game.thumbnailUrl ? (
                             <img
@@ -148,32 +145,15 @@ export function GroupGamesShell() {
                           )}
                         </div>
                         <div className="group-catalog-meta">
-                          <div className="group-catalog-title-row">
-                            <div className="group-catalog-title">{game.name}</div>
-                            {approvalStatus === 'PENDING' ? (
-                              <span className="group-game-status-badge group-game-status-badge--pending">
-                                Chờ duyệt
-                              </span>
-                            ) : approvalStatus === 'REJECTED' ? (
-                              <span className="group-game-status-badge group-game-status-badge--rejected">
-                                Bị từ chối
-                              </span>
-                            ) : null}
-                          </div>
+                          <div className="group-catalog-title">{game.name}</div>
                           <div className="group-catalog-sub">
                             {game.min_players || game.minPlayers || 2} - {game.max_players || game.maxPlayers || 6} người chơi
                             {formatGameGenres(game)}
                           </div>
-                          {approvalStatus === 'REJECTED' && rejectionReason ? (
-                            <div className="group-game-rejection-note">
-                              Lý do từ chối: {rejectionReason}
-                            </div>
-                          ) : null}
                         </div>
                       </div>
                     </div>
-                    )
-                  })}
+                  ))}
                 </div>
               )}
             </div>
