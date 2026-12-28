@@ -132,28 +132,13 @@ export function GroupGamesShell() {
               ) : (
                 <div className="group-member-list">
                   {filteredGames.map((game) => (
-                    <div key={game.id || game._id} className="group-catalog-item" style={{ padding: '12px' }}>
-                      <div style={{ display: 'flex', gap: '12px', alignItems: 'center', minWidth: 0, flex: 1 }}>
-                        <div
-                          style={{
-                            width: 48,
-                            height: 48,
-                            borderRadius: 'var(--radius-sm)',
-                            overflow: 'hidden',
-                            background: 'var(--color-brand-100)',
-                            flexShrink: 0,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontWeight: 700,
-                            color: 'var(--color-brand-700)',
-                          }}
-                        >
+                    <div key={game.id || game._id} className="group-catalog-item group-catalog-item--cabinet">
+                      <div className="group-catalog-left group-catalog-left--cabinet">
+                        <div className="group-catalog-thumb group-catalog-thumb--cabinet">
                           {game.thumbnail_url || game.thumbnailUrl ? (
                             <img
                               src={game.thumbnail_url || game.thumbnailUrl}
                               alt={game.name}
-                              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                             />
                           ) : (
                             game.name?.slice(0, 2).toUpperCase() || 'BG'

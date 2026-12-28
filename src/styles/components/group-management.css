@@ -664,6 +664,20 @@
   display: grid;
   gap: var(--space-1);
   min-width: 0;
+  flex: 1;
+}
+
+.group-catalog-item--cabinet {
+  padding: var(--space-3);
+}
+
+.group-catalog-left--cabinet {
+  gap: var(--space-3);
+}
+
+.group-catalog-thumb--cabinet {
+  width: 48px;
+  height: 48px;
 }
 
 .group-catalog-title {
