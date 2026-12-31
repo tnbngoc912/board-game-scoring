@@ -5,7 +5,6 @@ import {
   getGroupBoardGames,
   getGroupMembers,
   getMatches,
-  getUsers,
   getUserGameStats,
 } from '../api/backendService'
 import { preloadImages } from '../utils/imagePreloader'
@@ -101,6 +100,10 @@ export const useAppDataStore = create((set, get) => ({
   isLoadingUserGameStats: false,
 
   async fetchAllBoardGames({ force = false } = {}) {
+    if (!getActiveGroupId()) {
+      set({ allBoardGames: [], isLoadingAllBoardGames: false })
+      return []
+    }
     const { allBoardGames, allBoardGamesFetchedAt } = get()
     if (!force && isFresh(allBoardGamesFetchedAt, BOARD_GAMES_TTL) && allBoardGames.length > 0) return allBoardGames
     if (allBoardGamesRequest) return allBoardGamesRequest
@@ -139,18 +142,28 @@ export const useAppDataStore = create((set, get) => ({
 
     if (boardGamesRequest && !filterKeyChanged) return boardGamesRequest
 
-    set({ isLoadingBoardGames: true, boardGamesFilters: filters })
     const activeGroupId = getActiveGroupId()
-    const requestPromise = activeGroupId
-      ? getGroupBoardGames(activeGroupId).then((groupItems) => {
-          const filtered = filterGroupCabinetGames(groupItems, filters)
-          return {
-            items: filtered,
-            totalPages: 1,
-            totalResults: filtered.length,
-          }
-        })
-      : getBoardGames({ page, limit, ...filters })
+    if (!activeGroupId) {
+      set({
+        boardGames: [],
+        boardGamesPage: 1,
+        boardGamesTotalPages: 1,
+        boardGamesTotalResults: 0,
+        boardGamesHasMore: false,
+        isLoadingBoardGames: false,
+      })
+      return []
+    }
+
+    set({ isLoadingBoardGames: true, boardGamesFilters: filters })
+    const requestPromise = getGroupBoardGames(activeGroupId).then((groupItems) => {
+      const filtered = filterGroupCabinetGames(groupItems, filters)
+      return {
+        items: filtered,
+        totalPages: 1,
+        totalResults: filtered.length,
+      }
+    })
 
     boardGamesRequest = requestPromise
       .then((res) => {
@@ -222,15 +235,21 @@ export const useAppDataStore = create((set, get) => ({
     if (!force && isFresh(usersFetchedAt, USERS_TTL)) return users
     if (usersRequest) return usersRequest
 
-    set({ isLoadingUsers: true })
     const activeGroupId = getActiveGroupId()
-    const requestPromise = activeGroupId
-      ? getGroupMembers(activeGroupId).then((members) =>
-          (members || [])
-            .filter((m) => (m.status || 'ACTIVE') === 'ACTIVE')
-            .map(normalizeGroupMemberAsUser)
-        )
-      : getUsers()
+    if (!activeGroupId) {
+      set({
+        users: [],
+        isLoadingUsers: false,
+      })
+      return []
+    }
+
+    set({ isLoadingUsers: true })
+    const requestPromise = getGroupMembers(activeGroupId).then((members) =>
+      (members || [])
+        .filter((m) => (m.status || 'ACTIVE') === 'ACTIVE')
+        .map(normalizeGroupMemberAsUser)
+    )
 
     usersRequest = requestPromise
       .then((items) => {
@@ -262,6 +281,18 @@ export const useAppDataStore = create((set, get) => ({
     }
 
     if (historyRequest && !filterKeyChanged) return historyRequest
+
+    if (!getActiveGroupId()) {
+      set({
+        history: [],
+        historyPage: 1,
+        historyTotalPages: 1,
+        historyTotalResults: 0,
+        historyHasMore: false,
+        isLoadingHistory: false,
+      })
+      return []
+    }
 
     set({ isLoadingHistory: true, historyFilters: filters })
     historyRequest = getMatches({ page, limit, ...filters })

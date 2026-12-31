@@ -51,6 +51,8 @@ export const useAuthStore = create(
       async login(email, password) {
         const { token } = await loginApi({ email, password })
         if (!token) throw new Error('Khong nhan duoc token')
+        useGroupStore.getState().clearGroups()
+        useAppDataStore.getState().resetAllGroupData()
         setAuthToken(token)
         try {
           const user = await getMyProfile()
@@ -65,6 +67,8 @@ export const useAuthStore = create(
       async register({ name, email, password }) {
         const { token, user: registeredUser } = await registerApi({ name, email, password })
         if (!token) throw new Error('Không nhận được token sau khi đăng ký')
+        useGroupStore.getState().clearGroups()
+        useAppDataStore.getState().resetAllGroupData()
         setAuthToken(token)
         try {
           const user = (await getMyProfile()) || registeredUser
