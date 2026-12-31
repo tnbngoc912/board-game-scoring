@@ -52,3 +52,21 @@
   letter-spacing: 0.8px;
 }
 
+.match-receipt-footer-brand {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--color-border-control, #d8c9b7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--color-subtext, #70655c);
+}
+
+.match-receipt-footer-brand strong {
+  color: var(--color-brand, #93653f);
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+

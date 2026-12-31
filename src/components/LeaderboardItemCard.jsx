@@ -1,7 +1,8 @@
 import React from 'react'
 import Image from 'next/image'
+import { SupporterBadge } from './ui/SupporterBadge'
 
-export function LeaderboardItemCard({ rank, name, avatarUrl, wins = 0 }) {
+export function LeaderboardItemCard({ rank, name, avatarUrl, wins = 0, isSupporter = false }) {
   let rankClass = 'rank-other'
   if (rank === 1) rankClass = 'rank-1'
   else if (rank === 2) rankClass = 'rank-2'
@@ -22,7 +23,10 @@ export function LeaderboardItemCard({ rank, name, avatarUrl, wins = 0 }) {
             </svg>
           )}
         </div>
-        <h4 className="leaderboard-name">{name}</h4>
+        <div className="leaderboard-name-row">
+          <h4 className="leaderboard-name">{name}</h4>
+          {isSupporter ? <SupporterBadge compact /> : null}
+        </div>
       </div>
       <div className="leaderboard-wins-box">
         <span className="leaderboard-wins-label">Thắng</span>
