@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
+import { useTranslations } from 'next-intl'
 import { Check, Clock, ExternalLink, Loader2, Plus, RefreshCw, Users } from 'lucide-react'
 import {
   addBoardGameToGroup,
@@ -11,27 +12,24 @@ import { Icon } from '../ui/Icon'
 import { SwitchTabs } from '../ui/SwitchTabs'
 import { EmptyState } from '../ui/EmptyState'
 
-const SOURCE_TABS = [
-  { value: 'library', label: 'Thư viện mẫu' },
-  { value: 'bgg', label: 'BoardGameGeek' },
-]
-
 const BGG_DEFAULT_LIMIT = 10
 const BGG_DEBOUNCE_MS = 550
 
-function formatPlayTime(item) {
+function formatPlayTime(item, t) {
   const minT = item.min_play_time ?? item.minPlayTime
   const maxT = item.max_play_time ?? item.maxPlayTime
   if (minT && maxT) {
-    return minT === maxT ? `${minT} phút` : `${minT}-${maxT} phút`
+    return minT === maxT
+      ? t('minutesSingle', { time: minT })
+      : t('minutesRange', { min: minT, max: maxT })
   }
   const single = minT || maxT || item.play_time || item.playing_time
-  return single ? `${single} phút` : ''
+  return single ? t('minutesSingle', { time: single }) : ''
 }
 
-function CatalogSkeletonList({ count = 5 }) {
+function CatalogSkeletonList({ count = 5, ariaLabel }) {
   return (
-    <div className="gcm-list" aria-busy="true" aria-label="Đang tải danh sách trò chơi">
+    <div className="gcm-list" aria-busy="true" aria-label={ariaLabel}>
       {Array.from({ length: count }).map((_, idx) => (
         <div key={idx} className="gcm-skeleton-card">
           <div className="gcm-skeleton-thumb" />
@@ -54,6 +52,14 @@ export function GroupCatalogModal({
   onAdded,
   toast,
 }) {
+  const t = useTranslations('group.catalogModal')
+  const sourceTabs = useMemo(
+    () => [
+      { value: 'library', label: t('tabLibrary') },
+      { value: 'bgg', label: t('tabBgg') },
+    ],
+    [t]
+  )
   const [activeTab, setActiveTab] = useState('library')
   const [search, setSearch] = useState('')
 
@@ -175,7 +181,7 @@ export function GroupCatalogModal({
         }
       } catch {
         if (!cancelled) {
-          toast?.('Không thể tải kho game mẫu')
+          toast?.(t('libraryLoadError'))
         }
       } finally {
         if (!cancelled) {
@@ -189,7 +195,7 @@ export function GroupCatalogModal({
       cancelled = true
       clearTimeout(timer)
     }
-  }, [isOpen, search, toast])
+  }, [isOpen, search, toast, t])
 
   const executeSearchBgg = useCallback(
     async (rawQuery) => {
@@ -217,7 +223,7 @@ export function GroupCatalogModal({
       } catch (error) {
         if (bggRequestIdRef.current === reqId) {
           setBggGames([])
-          setBggError(error?.message || 'Không thể tìm kiếm trên BoardGameGeek lúc này')
+          setBggError(error?.message || t('bggSearchError'))
         }
       } finally {
         if (bggRequestIdRef.current === reqId) {
@@ -225,7 +231,7 @@ export function GroupCatalogModal({
         }
       }
     },
-    [groupId, search]
+    [groupId, search, t]
   )
 
   // Tự động tải BGG: chưa nhập từ khóa -> load 10 game thịnh hành; gõ >= 2 ký tự -> debounce tránh gọi API liên tục
@@ -289,10 +295,10 @@ export function GroupCatalogModal({
         return next
       })
       setAddedCount((c) => c + 1)
-      toast?.(`Đã thêm "${game.name}" vào Tủ game của nhóm`)
+      toast?.(t('addedLibraryToast', { name: game.name }))
       onAdded?.()
     } catch (error) {
-      toast?.(error?.message || 'Không thể thêm game vào tủ nhóm')
+      toast?.(error?.message || t('addLibraryError'))
     } finally {
       setAddingId('')
     }
@@ -323,10 +329,10 @@ export function GroupCatalogModal({
         )
       )
       setAddedCount((c) => c + 1)
-      toast?.(`Đã nhập "${created?.name || bggGame.name}" từ BGG vào Tủ game`)
+      toast?.(t('importedBggToast', { name: created?.name || bggGame.name }))
       onAdded?.()
     } catch (error) {
-      toast?.(error?.message || 'Không thể nhập game từ BoardGameGeek')
+      toast?.(error?.message || t('importBggError'))
     } finally {
       setImportingBggId(null)
     }
@@ -366,17 +372,17 @@ export function GroupCatalogModal({
         <div className="gcm-header">
           <div className="gcm-header-title-wrap">
             <h2 id="gcm-modal-title" className="gcm-header-title">
-              Thêm Game Vào Tủ
+              {t('title')}
             </h2>
             {addedCount > 0 ? (
-              <span className="gcm-added-badge">+{addedCount} vừa thêm</span>
+              <span className="gcm-added-badge">{t('addedBadge', { count: addedCount })}</span>
             ) : null}
           </div>
           <button
             type="button"
             className="gcm-close-btn"
             onClick={onClose}
-            aria-label="Đóng"
+            aria-label={t('closeAria')}
           >
             <Image src="/close-icon.svg" alt="" width={32} height={32} />
           </button>
@@ -401,17 +407,17 @@ export function GroupCatalogModal({
               onChange={(e) => setSearch(e.target.value)}
               placeholder={
                 activeTab === 'library'
-                  ? 'Tìm tên game trong thư viện mẫu...'
-                  : 'Nhập tên tiếng Anh trên BGG (vd: Catan)...'
+                  ? t('searchPlaceholderLibrary')
+                  : t('searchPlaceholderBgg')
               }
-              aria-label="Tìm kiếm board game"
+              aria-label={t('searchAria')}
             />
             {search ? (
               <button
                 type="button"
                 className="gcm-search-clear"
                 onClick={handleClearSearch}
-                aria-label="Xóa từ khóa"
+                aria-label={t('clearSearchAria')}
               >
                 <Icon src="/cancel.png" color="var(--color-gray-40)" size={20} />
               </button>
@@ -419,10 +425,10 @@ export function GroupCatalogModal({
           </form>
 
           <SwitchTabs
-            options={SOURCE_TABS}
+            options={sourceTabs}
             value={activeTab}
             onChange={handleTabChange}
-            ariaLabel="Chọn nguồn thêm board game"
+            ariaLabel={t('tabsAria')}
           />
         </div>
 
@@ -433,13 +439,13 @@ export function GroupCatalogModal({
               <div className="gcm-meta-bar">
                 <span className="gcm-meta-count">
                   {isLoadingLibrary
-                    ? 'Đang tìm trong thư viện...'
-                    : `${catalogGames.length} trò chơi trong thư viện mẫu`}
+                    ? t('searchingLibrary')
+                    : t('libraryCount', { count: catalogGames.length })}
                 </span>
               </div>
 
               {isLoadingLibrary ? (
-                <CatalogSkeletonList count={5} />
+                <CatalogSkeletonList count={5} ariaLabel={t('loadingListAria')} />
               ) : catalogGames.length === 0 ? (
                 <div className="gcm-empty-wrap">
                   <EmptyState
@@ -448,17 +454,17 @@ export function GroupCatalogModal({
                     imageHeight={88}
                     title={
                       trimmedSearch
-                        ? `Không thấy "${trimmedSearch}" trong thư viện`
-                        : 'Thư viện mẫu chưa có dữ liệu'
+                        ? t('libraryEmptySearchTitle', { query: trimmedSearch })
+                        : t('libraryEmptyTitle')
                     }
                     description={
                       canSearchBgg
-                        ? 'Bạn có thể tìm trực tiếp trên kho dữ liệu BoardGameGeek và nhập tự động về tủ nhóm.'
-                        : 'Nhập ít nhất 2 ký tự để tìm và thêm game trực tiếp từ BoardGameGeek.'
+                        ? t('libraryEmptyBggHint')
+                        : t('libraryEmptyShortHint')
                     }
                     actionText={
                       canSearchBgg
-                        ? `Tìm "${trimmedSearch}" trên BGG`
+                        ? t('searchOnBggAction', { query: trimmedSearch })
                         : undefined
                     }
                     onAction={canSearchBgg ? handleSwitchToBggAndSearch : undefined}
@@ -473,7 +479,7 @@ export function GroupCatalogModal({
                     const minP = game.min_players ?? game.minPlayers ?? 2
                     const maxP = game.max_players ?? game.maxPlayers ?? 6
                     const thumb = game.thumbnail_url || game.thumbnailUrl || ''
-                    const playTime = formatPlayTime(game)
+                    const playTime = formatPlayTime(game, t)
 
                     return (
                       <div key={gid} className="gcm-game-card">
@@ -490,7 +496,7 @@ export function GroupCatalogModal({
                             <div className="gcm-game-sub">
                               <span className="gcm-game-sub-item">
                                 <Users size={12} aria-hidden="true" />
-                                {minP}-{maxP} người
+                                {t('playersShort', { min: minP, max: maxP })}
                               </span>
                               {playTime ? (
                                 <span className="gcm-game-sub-item">
@@ -506,8 +512,8 @@ export function GroupCatalogModal({
                           <span
                             className="gcm-added-pill"
                             role="status"
-                            aria-label="Đã có trong tủ"
-                            title="Đã có trong tủ"
+                            aria-label={t('alreadyInShelf')}
+                            title={t('alreadyInShelf')}
                           >
                             <Check size={18} strokeWidth={2.5} aria-hidden="true" />
                           </span>
@@ -517,8 +523,8 @@ export function GroupCatalogModal({
                             className="gcm-add-btn"
                             disabled={isAdding || Boolean(addingId)}
                             onClick={() => handleAddGame(game)}
-                            aria-label={`Thêm ${game.name} vào tủ`}
-                            title="Thêm vào tủ"
+                            aria-label={t('addToShelfAria', { name: game.name })}
+                            title={t('addToShelfTitle')}
                           >
                             {isAdding ? (
                               <Loader2 size={18} className="gcm-spin" aria-hidden="true" />
@@ -533,13 +539,13 @@ export function GroupCatalogModal({
 
                   {canSearchBgg ? (
                     <div className="gcm-bgg-banner">
-                      <span>Chưa thấy đúng game bạn cần?</span>
+                      <span>{t('bggBannerPrompt')}</span>
                       <button
                         type="button"
                         className="gcm-bgg-banner-btn"
                         onClick={handleSwitchToBggAndSearch}
                       >
-                        Tìm trên BGG →
+                        {t('bggBannerBtn')}
                       </button>
                     </div>
                   ) : null}
@@ -552,13 +558,13 @@ export function GroupCatalogModal({
                 <span className="gcm-meta-count">
                   {isSearchingBgg
                     ? trimmedSearch
-                      ? `Đang tìm "${trimmedSearch}" trên BGG...`
-                      : 'Đang tải 10 game thịnh hành trên BGG...'
+                      ? t('bggSearchingQuery', { query: trimmedSearch })
+                      : t('bggLoadingHot')
                     : trimmedSearch.length === 1
-                      ? 'Nhập thêm ít nhất 1 ký tự để tìm trên BGG'
+                      ? t('bggNeedMoreChars')
                       : lastBggQuery
-                        ? `${bggGames.length} kết quả từ BGG cho "${lastBggQuery}"`
-                        : `${bggGames.length} game thịnh hành trên BGG`}
+                        ? t('bggResultsCount', { count: bggGames.length, query: lastBggQuery })
+                        : t('bggHotCount', { count: bggGames.length })}
                 </span>
                 <a
                   href="https://boardgamegeek.com"
@@ -572,7 +578,7 @@ export function GroupCatalogModal({
               </div>
 
               {isSearchingBgg || !hasSearchedBgg ? (
-                <CatalogSkeletonList count={5} />
+                <CatalogSkeletonList count={5} ariaLabel={t('loadingListAria')} />
               ) : bggError ? (
                 <div className="gcm-error-box">
                   <p className="gcm-error-text">{bggError}</p>
@@ -582,7 +588,7 @@ export function GroupCatalogModal({
                     onClick={() => executeSearchBgg(trimmedSearch)}
                   >
                     <RefreshCw size={14} aria-hidden="true" />
-                    Thử lại
+                    {t('retry')}
                   </button>
                 </div>
               ) : bggGames.length === 0 ? (
@@ -593,13 +599,13 @@ export function GroupCatalogModal({
                     imageHeight={88}
                     title={
                       lastBggQuery
-                        ? `Không tìm thấy "${lastBggQuery}"`
-                        : 'Chưa tải được danh sách game từ BGG'
+                        ? t('bggEmptySearchTitle', { query: lastBggQuery })
+                        : t('bggEmptyHotTitle')
                     }
                     description={
                       lastBggQuery
-                        ? 'Hãy thử lại với tên tiếng Anh gốc hoặc từ khóa ngắn gọn hơn.'
-                        : 'Vui lòng thử lại sau vài giây hoặc nhập tên game tiếng Anh để tìm.'
+                        ? t('bggEmptySearchDesc')
+                        : t('bggEmptyHotDesc')
                     }
                   />
                 </div>
@@ -613,7 +619,7 @@ export function GroupCatalogModal({
                       (item.existing_board_game_id &&
                         existingIdSet.has(String(item.existing_board_game_id)))
                     const isImporting = importingBggId === bggId
-                    const playTime = formatPlayTime(item)
+                    const playTime = formatPlayTime(item, t)
 
                     return (
                       <div key={item.bgg_id} className="gcm-game-card">
@@ -635,7 +641,7 @@ export function GroupCatalogModal({
                             <div className="gcm-game-sub">
                               <span className="gcm-game-sub-item">
                                 <Users size={12} aria-hidden="true" />
-                                {item.min_players}-{item.max_players} người
+                                {t('playersShort', { min: item.min_players, max: item.max_players })}
                               </span>
                               {playTime ? (
                                 <span className="gcm-game-sub-item">
@@ -651,8 +657,8 @@ export function GroupCatalogModal({
                           <span
                             className="gcm-added-pill"
                             role="status"
-                            aria-label="Đã có trong tủ"
-                            title="Đã có trong tủ"
+                            aria-label={t('alreadyInShelf')}
+                            title={t('alreadyInShelf')}
                           >
                             <Check size={18} strokeWidth={2.5} aria-hidden="true" />
                           </span>
@@ -662,8 +668,8 @@ export function GroupCatalogModal({
                             className="gcm-add-btn"
                             disabled={isImporting || importingBggId !== null}
                             onClick={() => handleImportBggGame(item)}
-                            aria-label={`Thêm ${item.name} vào tủ`}
-                            title="Thêm vào tủ"
+                            aria-label={t('addToShelfAria', { name: item.name })}
+                            title={t('addToShelfTitle')}
                           >
                             {isImporting ? (
                               <Loader2 size={18} className="gcm-spin" aria-hidden="true" />

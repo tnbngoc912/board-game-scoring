@@ -1,0 +1,108 @@
+/* Encapsulated styles for LanguageSwitcher component */
+
+.lang-switcher-compact {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--color-gray-4);
+  border: 1px solid var(--color-border-soft);
+}
+
+.lang-switcher-compact--header {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.lang-switcher-pill {
+  border: none;
+  background: transparent;
+  color: var(--color-subtext);
+  font-family: var(--font-main);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 6px 9px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.lang-switcher-pill:hover {
+  color: var(--color-text);
+}
+
+.lang-switcher-pill--active {
+  background: var(--color-brand);
+  color: var(--color-white);
+}
+
+.lang-switcher-pill--active:hover {
+  color: var(--color-white);
+}
+
+.lang-switcher-compact--header .lang-switcher-pill {
+  color: rgba(255, 255, 255, 0.82);
+  padding: 5px 8px;
+}
+
+.lang-switcher-compact--header .lang-switcher-pill:hover {
+  color: var(--color-white);
+}
+
+.lang-switcher-compact--header .lang-switcher-pill--active {
+  background: var(--color-white);
+  color: var(--color-brand-dark);
+}
+
+.lang-switcher-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--color-card);
+  border: 1px solid var(--color-border-soft);
+  box-shadow: var(--shadow-card);
+}
+
+.lang-switcher-row-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  flex: 1;
+}
+
+.lang-switcher-row-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: var(--color-text);
+  flex-shrink: 0;
+}
+
+.lang-switcher-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lang-switcher-row-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-text);
+  line-height: 1.25;
+}
+
+.lang-switcher-row-desc {
+  font-size: 12px;
+  color: var(--color-subtext);
+  line-height: 1.25;
+}

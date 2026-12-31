@@ -1,6 +1,7 @@
+import { usePathname, useRouter } from '../i18n/navigation'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { usePathname, useRouter } from 'next/navigation'
+import { useLocale, useTranslations } from 'next-intl'
 import { useShallow } from 'zustand/react/shallow'
 import { useGameStore } from '../store/gameStore'
 import { useAppDataStore } from '../store/appDataStore'
@@ -152,6 +153,9 @@ async function urlToDataUrl(url) {
 export function HistoryScreen({ onNewGame, onShowSetup, toast }) {
   const router = useRouter()
   const pathname = usePathname()
+  const locale = useLocale()
+  const t = useTranslations('history')
+  const tCommon = useTranslations('common')
   const [selectedGameName, setSelectedGameName] = useState('')
   const [selectedPlayerName, setSelectedPlayerName] = useState('')
   const [myMatchesOnly, setMyMatchesOnly] = useState(false)
@@ -246,12 +250,12 @@ export function HistoryScreen({ onNewGame, onShowSetup, toast }) {
           fetchUsers(),
         ])
       } catch {
-        toast('Không tải được lịch sử ván chơi')
+        toast(t('loadError'))
       }
     }
 
     loadHistory()
-  }, [fetchAllBoardGames, fetchBoardGames, fetchHistory, fetchUsers, toast])
+  }, [fetchAllBoardGames, fetchBoardGames, fetchHistory, fetchUsers, toast, t])
 
   const gamesLookup = useMemo(
     () => (allBoardGames.length ? allBoardGames : boardGames),
@@ -266,13 +270,13 @@ export function HistoryScreen({ onNewGame, onShowSetup, toast }) {
   )
 
   const gameOptions = useMemo(
-    () => [...new Set(gamesLookup.map((entry) => entry.name).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi')),
-    [gamesLookup]
+    () => [...new Set(gamesLookup.map((entry) => entry.name).filter(Boolean))].sort((a, b) => a.localeCompare(b, locale)),
+    [gamesLookup, locale]
   )
 
   const playerOptions = useMemo(
-    () => users.map((u) => u.name).filter(Boolean).sort((a, b) => a.localeCompare(b, 'vi')),
-    [users]
+    () => users.map((u) => u.name).filter(Boolean).sort((a, b) => a.localeCompare(b, locale)),
+    [users, locale]
   )
 
   const isInitialHistoryMount = useRef(true)
@@ -329,12 +333,12 @@ export function HistoryScreen({ onNewGame, onShowSetup, toast }) {
         userId: targetUserId,
         search: searchTerm.trim() || undefined,
       }).catch(() => {
-        toast('Không tải được lịch sử ván chơi')
+        toast(t('loadError'))
       })
     }, 300)
 
     return () => clearTimeout(timer)
-  }, [selectedGameName, selectedPlayerName, myMatchesOnly, searchTerm, fetchHistory, toast])
+  }, [selectedGameName, selectedPlayerName, myMatchesOnly, searchTerm, fetchHistory, toast, t])
 
   const filteredHistory = historyWithThumbnails
   const hasFilters = Boolean(selectedGameName || selectedPlayerName || myMatchesOnly || searchTerm.trim())
@@ -398,17 +402,18 @@ export function HistoryScreen({ onNewGame, onShowSetup, toast }) {
   const handleNewGame = useCallback(async () => {
     const ok = await resetBoard()
     if (ok) {
-      toast('Đã tạo ván mới')
+      toast(t('newGameSuccess'))
       onNewGame()
     } else {
-      toast('Không thể tạo ván mới')
+      toast(t('newGameError'))
     }
-  }, [onNewGame, resetBoard, toast])
+  }, [onNewGame, resetBoard, toast, t])
 
   const openMatchDetail = useCallback(async (entry, options = {}) => {
     const { syncRoute = true } = options
     if (syncRoute && typeof window !== 'undefined') {
-      const targetUrl = `/history/${entry.id}`
+      const localePrefix = locale === 'en' ? '/en' : ''
+      const targetUrl = `${localePrefix}/history/${entry.id}`
       if (window.location.pathname !== targetUrl) {
         window.history.pushState({ matchDetailOpen: true, matchId: entry.id }, '', targetUrl)
       }
@@ -432,11 +437,11 @@ export function HistoryScreen({ onNewGame, onShowSetup, toast }) {
         : alignScoreRowsWithBoardGame(matchWithRows, freshBoardGames)
       setSelectedMatch(attachMatchThumbnail(normalizedMatch, freshBoardGames))
     } catch {
-      toast('Không tải được chi tiết bảng điểm')
+      toast(t('detailLoadError'))
     } finally {
       setIsLoadingMatchDetail(false)
     }
-  }, [fetchBoardGames, toast])
+  }, [fetchBoardGames, locale, toast, t])
 
   const handleCloseDetail = useCallback(() => {
     if (selectedMatch) {
@@ -474,7 +479,7 @@ export function HistoryScreen({ onNewGame, onShowSetup, toast }) {
   useEffect(() => {
     const handlePopState = () => {
       if (typeof window === 'undefined') return
-      const match = window.location.pathname.match(/^\/history\/(.+)$/)
+      const match = window.location.pathname.match(/^(?:\/(?:vi|en))?\/history\/(.+)$/)
       if (match?.[1]) {
         const id = match[1]
         if (isClosingDetailRef.current || closedMatchIdRef.current === id) return
@@ -494,7 +499,7 @@ export function HistoryScreen({ onNewGame, onShowSetup, toast }) {
                 setSelectedMatch(attachMatchThumbnail(normalizedMatch, cachedBoardGames))
               })
               .catch(() => {
-                toast('Không tải được chi tiết bảng điểm')
+                toast(t('detailLoadError'))
               })
               .finally(() => {
                 setIsLoadingMatchDetail(false)
@@ -515,11 +520,11 @@ export function HistoryScreen({ onNewGame, onShowSetup, toast }) {
 
     window.addEventListener('popstate', handlePopState)
     return () => window.removeEventListener('popstate', handlePopState)
-  }, [historyWithThumbnails, openMatchDetail, selectedMatch?.id, fetchBoardGames, toast])
+  }, [historyWithThumbnails, openMatchDetail, selectedMatch?.id, fetchBoardGames, toast, t])
 
   useEffect(() => {
     if (!routeDetailMatchId) {
-      if (selectedMatch && typeof window !== 'undefined' && !window.location.pathname.startsWith('/history/')) {
+      if (selectedMatch && typeof window !== 'undefined' && !/^(?:\/(?:vi|en))?\/history\//.test(window.location.pathname)) {
         setSelectedMatch(null)
         setIsDetailMenuOpen(false)
       }
@@ -546,13 +551,13 @@ export function HistoryScreen({ onNewGame, onShowSetup, toast }) {
           setSelectedMatch(attachMatchThumbnail(normalizedMatch, cachedBoardGames))
         })
         .catch(() => {
-          toast('Không tải được chi tiết bảng điểm')
+          toast(t('detailLoadError'))
         })
         .finally(() => {
           setIsLoadingMatchDetail(false)
         })
     }
-  }, [routeDetailMatchId, selectedMatch, historyWithThumbnails, openMatchDetail, fetchBoardGames, toast])
+  }, [routeDetailMatchId, selectedMatch, historyWithThumbnails, openMatchDetail, fetchBoardGames, toast, t])
 
   const clearFilters = useCallback(() => {
     setSelectedGameName('')
@@ -592,7 +597,7 @@ export function HistoryScreen({ onNewGame, onShowSetup, toast }) {
       if (selectedMatch?.id === matchToDelete.id) setSelectedMatch(null)
       setMatchToDelete(null)
       setIsDetailMenuOpen(false)
-      toast('Đã xóa bảng điểm')
+      toast(t('deleteSuccess'))
       if (typeof window !== 'undefined' && window.history.state?.matchDetailOpen) {
         window.history.back()
       } else {
@@ -602,18 +607,18 @@ export function HistoryScreen({ onNewGame, onShowSetup, toast }) {
         isClosingDetailRef.current = false
       }, 500)
     } catch {
-      toast('Không thể xóa bảng điểm')
+      toast(t('deleteError'))
     } finally {
       setIsDeleting(false)
     }
-  }, [matchToDelete, removeHistoryMatch, selectedMatch?.id, toast, router])
+  }, [matchToDelete, removeHistoryMatch, selectedMatch?.id, toast, router, t])
 
   const handleShare = useCallback(async () => {
     if (!selectedMatch) return
 
     const shareData = {
-      title: 'Bảng điểm ván đấu - BGScore',
-      text: `Xem kết quả ván đấu ${selectedMatch.gameName} trên BGScore`,
+      title: t('shareTitle'),
+      text: t('shareText', { gameName: selectedMatch.gameName }),
       url: window.location.href,
     }
 
@@ -622,7 +627,7 @@ export function HistoryScreen({ onNewGame, onShowSetup, toast }) {
         await navigator.share(shareData)
       } else {
         await navigator.clipboard.writeText(window.location.href)
-        toast('Đã sao chép liên kết ván đấu!')
+        toast(t('linkCopied'))
       }
     } catch (error) {
       if (error instanceof Error && error.name === 'AbortError') {
@@ -630,12 +635,12 @@ export function HistoryScreen({ onNewGame, onShowSetup, toast }) {
       }
       try {
         await navigator.clipboard.writeText(window.location.href)
-        toast('Đã sao chép liên kết ván đấu!')
+        toast(t('linkCopied'))
       } catch {
-        toast('Không thể chia sẻ hoặc sao chép liên kết')
+        toast(t('shareError'))
       }
     }
-  }, [selectedMatch, toast])
+  }, [selectedMatch, toast, t])
 
   const handleDownloadMatchImage = useCallback(async () => {
     if (!selectedMatch || !receiptCardRef.current || isExportingImage) return
@@ -700,9 +705,9 @@ export function HistoryScreen({ onNewGame, onShowSetup, toast }) {
           setIsExportingImage(false)
           await navigator.share({
             files: [file],
-            title: `Bảng điểm ${selectedMatch.gameName}`,
+            title: t('imageShareTitle', { gameName: selectedMatch.gameName }),
           })
-          toast('Đã lưu hình ảnh bảng điểm!')
+          toast(t('imageSaved'))
           return
         } catch (err) {
           if (err instanceof Error && err.name === 'AbortError') return
@@ -720,14 +725,14 @@ export function HistoryScreen({ onNewGame, onShowSetup, toast }) {
       link.download = fileName
       link.href = dataUrl
       link.click()
-      toast('Đã lưu hình ảnh bảng điểm!')
+      toast(t('imageSaved'))
     } catch (err) {
       console.error('Lỗi tải ảnh bảng điểm:', err)
-      toast('Không thể lưu hình ảnh bảng điểm')
+      toast(t('imageSaveError'))
     } finally {
       setIsExportingImage(false)
     }
-  }, [isExportingImage, receiptDataUrls, selectedMatch, toast])
+  }, [isExportingImage, receiptDataUrls, selectedMatch, toast, t])
 
   const renderDetailView = () => {
     if (!selectedMatch) {
@@ -778,10 +783,10 @@ export function HistoryScreen({ onNewGame, onShowSetup, toast }) {
         className="screen score-screen history-detail-screen history-detail-overlay loading-shell"
         aria-busy={isLoadingMatchDetail || isExportingImage}
       >
-        {isLoadingMatchDetail ? <LoadingOverlay label="Đang tải..." /> : null}
-        {isExportingImage ? <LoadingOverlay label="Đang tạo ảnh..." /> : null}
+        {isLoadingMatchDetail ? <LoadingOverlay label={t('loading')} /> : null}
+        {isExportingImage ? <LoadingOverlay label={t('generatingImage')} /> : null}
         <Header
-          title="Bảng Điểm"
+          title={t('title')}
           onBack={handleCloseDetail}
           rightElement={
             <Icon
@@ -790,7 +795,7 @@ export function HistoryScreen({ onNewGame, onShowSetup, toast }) {
               color="white"
               onClick={() => setIsDetailMenuOpen(!isDetailMenuOpen)}
               style={{ cursor: 'pointer' }}
-              aria-label="Tùy chọn"
+              aria-label={t('optionsAria')}
             />
           }
         />
@@ -858,8 +863,8 @@ export function HistoryScreen({ onNewGame, onShowSetup, toast }) {
           ) : null}
 
           {memoryImages.length ? (
-            <section className="history-memory-section" aria-label="Hình ảnh kỉ niệm">
-              <h2>Hình ảnh kỉ niệm</h2>
+            <section className="history-memory-section" aria-label={t('memoriesTitle')}>
+              <h2>{t('memoriesTitle')}</h2>
               <div className="history-memory-grid">
                 {memoryImages.map((image, index) => (
                   <button
@@ -867,11 +872,11 @@ export function HistoryScreen({ onNewGame, onShowSetup, toast }) {
                     className="history-memory-card"
                     type="button"
                     onClick={() => setLightboxImageIndex(index)}
-                    aria-label={`Mở hình ảnh kỉ niệm ${index + 1}`}
+                    aria-label={t('openMemoryAria', { index: index + 1 })}
                   >
                     <Image
                       src={image.url}
-                      alt={image.fileName || 'Hình ảnh kỉ niệm'}
+                      alt={image.fileName || t('memoriesTitle')}
                       width={320}
                       height={320}
                       loading="lazy"
@@ -926,16 +931,16 @@ export function HistoryScreen({ onNewGame, onShowSetup, toast }) {
             fetchUsers({ force: true }),
           ])
         } catch (err) {
-          toast('Không thể làm mới lịch sử đấu')
+          toast(t('refreshError'))
         }
       }}>
         <div className="screen-inner history-content">
-          <section className="home-search-panel" aria-label="Tim va loc lich su">
+          <section className="home-search-panel" aria-label={t('searchAria')}>
             <SearchBar
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
               onClear={() => setSearchTerm('')}
-              placeholder="Tìm ván chơi"
+              placeholder={t('searchPlaceholder')}
               isFilterOpen={isFilterOpen}
               onFilterToggle={() => setIsFilterOpen((value) => !value)}
               hasFilters={hasFilters}
@@ -976,15 +981,15 @@ export function HistoryScreen({ onNewGame, onShowSetup, toast }) {
               hasFilters ? (
                 <EmptyState
                   imageSrc="/not-found.png"
-                  title="Không tìm thấy ván đấu!"
-                  actionText="Xóa bộ lọc"
+                  title={t('emptyFilteredTitle')}
+                  actionText={t('clearFilters')}
                   onAction={clearFilters}
                 />
               ) : (
                 <EmptyState
                   imageSrc="/not-found.png"
-                  title="Chưa có ván đấu nào được ghi lại!"
-                  actionText="Tạo ván mới"
+                  title={t('emptyTitle')}
+                  actionText={t('newGameAction')}
                   onAction={handleNewGame}
                 />
               )
@@ -1016,7 +1021,7 @@ export function HistoryScreen({ onNewGame, onShowSetup, toast }) {
                   <p>{entry.playedAt}</p>
                   <div className="history-winner-line">
                     <Image src="/crown.svg" width={16} height={14} alt='' />
-                    <span>{winnerNames || 'Chua co nguoi thang'}</span>
+                    <span>{winnerNames || t('noWinner')}</span>
                   </div>
                 </GameCard>
               )
@@ -1059,6 +1064,8 @@ export function HistoryScreen({ onNewGame, onShowSetup, toast }) {
 
 
 function MemoryImageLightbox({ images, activeIndex, onClose, onChange, toast }) {
+  const t = useTranslations('history')
+  const tCommon = useTranslations('common')
   const [mounted, setMounted] = useState(false)
   useEffect(() => {
     setMounted(true)
@@ -1224,32 +1231,32 @@ function MemoryImageLightbox({ images, activeIndex, onClose, onChange, toast }) 
         await navigator.share({
           files: [file],
         })
-        toast?.('Đã lưu hình ảnh!')
+        toast?.(t('photoSaved'))
       }
     } catch (err) {
       if (err?.name === 'AbortError') return
       console.warn('Lỗi chia sẻ ảnh:', err)
     }
-  }, [activeImage, activeIndex, toast])
+  }, [activeImage, activeIndex, toast, t])
 
   if (!isOpen || !mounted) return null
 
   return createPortal(
-    <div className="memory-lightbox" role="dialog" aria-modal="true" aria-label="Xem hình ảnh kỉ niệm">
-      <button className="memory-lightbox-backdrop" type="button" onClick={onClose} aria-label="Đóng hình ảnh" />
+    <div className="memory-lightbox" role="dialog" aria-modal="true" aria-label={t('lightboxAria')}>
+      <button className="memory-lightbox-backdrop" type="button" onClick={onClose} aria-label={t('closeImageAria')} />
       <div className="memory-lightbox-content">
         <button
           className="memory-lightbox-download"
           type="button"
           onClick={handleDownload}
-          aria-label="Tải hình ảnh"
-          title="Tải hình ảnh xuống"
+          aria-label={t('downloadPhotoAria')}
+          title={t('downloadPhotoTitle')}
         >
           <Icon src="/download.png" size={20} color="#ffffff" />
-          <span>Tải hình</span>
+          <span>{t('downloadPhotoLabel')}</span>
         </button>
 
-        <button className="memory-lightbox-close" type="button" onClick={onClose} aria-label="Đóng">
+        <button className="memory-lightbox-close" type="button" onClick={onClose} aria-label={tCommon('actions.close')}>
           <Image src="/close-icon.svg" alt="" width={32} height={32} />
         </button>
 
@@ -1263,7 +1270,7 @@ function MemoryImageLightbox({ images, activeIndex, onClose, onChange, toast }) 
         >
           <Image
             src={activeImage.url}
-            alt={activeImage.fileName || 'Hình ảnh kỉ niệm'}
+            alt={activeImage.fileName || t('memoriesTitle')}
             width={1200}
             height={900}
             priority
@@ -1283,6 +1290,7 @@ function MemoryImageLightbox({ images, activeIndex, onClose, onChange, toast }) 
 }
 
 function DetailActionMenu({ isOpen, onClose, onEdit, onDelete, onShare, onDownloadImage, canEdit, canDelete }) {
+  const t = useTranslations('history')
   const [mounted, setMounted] = useState(false)
   const menuRef = useRef(null)
 
@@ -1293,9 +1301,10 @@ function DetailActionMenu({ isOpen, onClose, onEdit, onDelete, onShare, onDownlo
   useEffect(() => {
     if (!isOpen) return undefined
 
+    const optionsAria = t('optionsAria')
     const handlePointerDown = (event) => {
       if (menuRef.current && !menuRef.current.contains(event.target)) {
-        const isMenuBtn = event.target.closest?.('.overview-header .score-menu-btn, .overview-header [aria-label="Tùy chọn"]')
+        const isMenuBtn = event.target.closest?.(`.overview-header .score-menu-btn, .overview-header [aria-label="${optionsAria}"]`)
         if (!isMenuBtn) {
           onClose?.()
         }
@@ -1304,7 +1313,7 @@ function DetailActionMenu({ isOpen, onClose, onEdit, onDelete, onShare, onDownlo
 
     document.addEventListener('pointerdown', handlePointerDown)
     return () => document.removeEventListener('pointerdown', handlePointerDown)
-  }, [isOpen, onClose])
+  }, [isOpen, onClose, t])
 
   if (!isOpen || !mounted) return null
 
@@ -1314,21 +1323,21 @@ function DetailActionMenu({ isOpen, onClose, onEdit, onDelete, onShare, onDownlo
         className="detail-menu-dismiss"
         type="button"
         onClick={onClose}
-        aria-label="Đóng tùy chọn"
+        aria-label={t('closeOptionsAria')}
       />
-      <div ref={menuRef} className="detail-action-menu" role="menu" aria-label="Tùy chọn bảng điểm">
+      <div ref={menuRef} className="detail-action-menu" role="menu" aria-label={t('menuAria')}>
         <button type="button" role="menuitem" className="detail-action-item" onClick={onDownloadImage}>
           <span className="detail-action-icon" aria-hidden="true">
             <Icon src="/download.png" size={24} color="var(--color-brand)" />
           </span>
-          <span>Tải hình bảng điểm</span>
+          <span>{t('downloadImage')}</span>
         </button>
 
         <button type="button" role="menuitem" className="detail-action-item" onClick={onShare}>
           <span className="detail-action-icon" aria-hidden="true">
             <Icon src="/share.png" size={24} color="var(--color-brand)" />
           </span>
-          <span>Gửi link bảng điểm</span>
+          <span>{t('shareLink')}</span>
         </button>
 
         {canEdit && (
@@ -1336,7 +1345,7 @@ function DetailActionMenu({ isOpen, onClose, onEdit, onDelete, onShare, onDownlo
             <span className="detail-action-icon" aria-hidden="true">
               <Icon src="/edit_square_fill.png" size={24} color="var(--color-brand)" />
             </span>
-            <span>Chỉnh sửa bảng điểm</span>
+            <span>{t('editScore')}</span>
           </button>
         )}
 
@@ -1345,7 +1354,7 @@ function DetailActionMenu({ isOpen, onClose, onEdit, onDelete, onShare, onDownlo
             <span className="detail-action-icon" aria-hidden="true">
               <Icon src="/trash.png" size={24} color="var(--color-brand)" />
             </span>
-            <span>Xóa bảng điểm</span>
+            <span>{t('deleteScore')}</span>
           </button>
         )}
       </div>
@@ -1355,6 +1364,7 @@ function DetailActionMenu({ isOpen, onClose, onEdit, onDelete, onShare, onDownlo
 }
 
 function DeleteConfirmDialog({ entry, isDeleting, onCancel, onConfirm }) {
+  const t = useTranslations('history')
   const [mounted, setMounted] = useState(false)
   useEffect(() => {
     setMounted(true)
@@ -1365,22 +1375,22 @@ function DeleteConfirmDialog({ entry, isDeleting, onCancel, onConfirm }) {
   return createPortal(
     <div className="confirm-backdrop" role="presentation">
       <div className="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-history-title">
-        <h2 id="delete-history-title">Xóa bảng điểm</h2>
-        <p>Bạn có chắc muốn xóa bảng điểm của ván chơi này?</p>
+        <h2 id="delete-history-title">{t('deleteConfirmTitle')}</h2>
+        <p>{t('deleteConfirmMessage')}</p>
         <div className="confirm-actions">
           <Button
             variant="outline"
             onClick={onCancel}
             disabled={isDeleting}
           >
-            Giữ lại
+            {t('keepButton')}
           </Button>
           <Button
             variant="danger"
             onClick={onConfirm}
             disabled={isDeleting}
           >
-            {isDeleting ? 'Đang xóa...' : 'Xóa'}
+            {isDeleting ? t('deleting') : t('deleteButton')}
           </Button>
         </div>
       </div>

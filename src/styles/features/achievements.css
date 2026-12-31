@@ -49,6 +49,18 @@
   display: block;
 }
 
+.achievements-title-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-brand-600);
+}
+
 /* 2. User Profile Banner Card (Frame 18) */
 .achievements-user-card {
   display: flex;

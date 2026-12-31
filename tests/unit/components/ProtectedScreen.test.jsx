@@ -2,17 +2,6 @@ import React, { useEffect } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 
-vi.mock('next/navigation', () => ({
-  useRouter: () => ({
-    push: vi.fn(),
-    replace: vi.fn(),
-    back: vi.fn(),
-    refresh: vi.fn(),
-    prefetch: vi.fn(),
-  }),
-  usePathname: () => '/',
-}))
-
 vi.mock('../../../src/components/group/GroupOnboardingView', () => ({
   GroupOnboardingView: () => <div data-testid="group-onboarding">GroupOnboardingView</div>,
 }))

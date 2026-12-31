@@ -1,7 +1,7 @@
 'use client'
 
+import { useRouter } from '../i18n/navigation'
 import React, { useState } from 'react'
-import { useRouter } from 'next/navigation'
 import { useGameStore } from '../store/gameStore'
 import { useGameSessionStore } from '../store/gameSessionStore'
 import { SetupScreen } from '../components/SetupScreen'

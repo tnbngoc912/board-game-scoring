@@ -1,7 +1,8 @@
 'use client'
 
+import { useRouter } from '../i18n/navigation'
 import React, { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 import { useShallow } from 'zustand/react/shallow'
 import { useAuthStore } from '../store/authStore'
 import { LoginScreen } from '../components/LoginScreen'
@@ -11,6 +12,7 @@ import { LoadingState } from '../components/ui/LoadingState'
 
 export function LoginShell() {
   const router = useRouter()
+  const t = useTranslations('auth')
   const [redirectUrl, setRedirectUrl] = useState(null)
   const { message, visible, show: showToast } = useToast()
   const [isLoginSubmitting, setIsLoginSubmitting] = useState(false)
@@ -52,14 +54,14 @@ export function LoginShell() {
     try {
       setIsLoginSubmitting(true)
       await login(email, password)
-      showToast('Đăng nhập thành công')
+      showToast(t('loginSuccess'))
       if (redirectUrl) {
         router.replace(decodeURIComponent(redirectUrl))
       } else {
         router.replace('/')
       }
     } catch (error) {
-      showToast(error?.message || 'Đăng nhập thất bại')
+      showToast(error?.message || t('loginError'))
     } finally {
       setIsLoginSubmitting(false)
     }
@@ -69,21 +71,21 @@ export function LoginShell() {
     try {
       setIsLoginSubmitting(true)
       await register({ name, email, password })
-      showToast('Đăng ký tài khoản thành công')
+      showToast(t('registerSuccess'))
       if (redirectUrl) {
         router.replace(decodeURIComponent(redirectUrl))
       } else {
         router.replace('/')
       }
     } catch (error) {
-      showToast(error?.message || 'Đăng ký tài khoản thất bại')
+      showToast(error?.message || t('registerError'))
     } finally {
       setIsLoginSubmitting(false)
     }
   }
 
   if (token && user) {
-    return <LoadingState label="Đang chuyển hướng..." />
+    return <LoadingState label={t('redirecting')} />
   }
 
   return (

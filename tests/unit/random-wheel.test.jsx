@@ -6,7 +6,7 @@ import {
   normalizeGameItem,
   normalizeInitialGames,
   unwrapGamesArray,
-} from '../../src/app/random/RandomWheelClient'
+} from '../../src/app/[locale]/random/RandomWheelClient'
 
 vi.mock('next/image', () => ({
   default: ({ alt = '', src = '', unoptimized: _u, priority: _p, ...props }) => (

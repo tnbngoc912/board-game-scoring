@@ -1,4 +1,5 @@
 import React from 'react'
+import { useTranslations } from 'next-intl'
 import { Select } from './ui/Select'
 import { Button } from './ui/Button'
 
@@ -14,13 +15,15 @@ export function HistoryFilterPanel({
   onClear,
   isOpen,
 }) {
+  const t = useTranslations('history.filter')
+
   const gameSelectOptions = [
-    { value: '', label: 'Tất cả' },
+    { value: '', label: t('all') },
     ...gameOptions.map((name) => ({ value: name, label: name })),
   ]
 
   const playerSelectOptions = [
-    { value: '', label: 'Tất cả' },
+    { value: '', label: t('all') },
     ...playerOptions.map((name) => ({ value: name, label: name })),
   ]
 
@@ -30,31 +33,31 @@ export function HistoryFilterPanel({
     <div className={`filter-panel history-filter-panel ${isOpen ? 'open' : ''}`}>
       <div className="filter-panel-inner">
         <div className="filter-field">
-          <span>TỰA GAME</span>
+          <span>{t('gameLabel')}</span>
           <Select
             value={selectedGameName}
             onChange={setSelectedGameName}
             options={gameSelectOptions}
             searchable={true}
-            searchPlaceholder="Tìm tựa game..."
+            searchPlaceholder={t('gameSearchPlaceholder')}
           />
         </div>
 
         <div className="history-filter-row">
           <div className="filter-field history-player-field">
-            <span>NGƯỜI CHƠI</span>
+            <span>{t('playerLabel')}</span>
             <Select
               value={selectedPlayerName}
               onChange={setSelectedPlayerName}
               options={playerSelectOptions}
               searchable={true}
-              searchPlaceholder="Tìm người chơi..."
+              searchPlaceholder={t('playerSearchPlaceholder')}
             />
           </div>
 
           <div className="filter-field history-toggle-field">
-            <span>VÁN CÓ TÔI</span>
-            <label className="toggle-switch" aria-label="Lọc ván có tôi tham gia">
+            <span>{t('myMatchesLabel')}</span>
+            <label className="toggle-switch" aria-label={t('myMatchesAria')}>
               <input
                 type="checkbox"
                 checked={myMatchesOnly}
@@ -71,7 +74,7 @@ export function HistoryFilterPanel({
           onClick={onClear}
           disabled={isClearDisabled}
         >
-          Xóa bộ lọc
+          {t('clear')}
         </Button>
       </div>
     </div>

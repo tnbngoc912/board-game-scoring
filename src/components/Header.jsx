@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react'
 import Image from "next/image"
+import { useTranslations } from 'next-intl'
 import { useActiveSeason } from '../hooks/useChristmasTheme'
 import {
   ChristmasLightsStrip,
@@ -47,6 +48,7 @@ function HeaderBrand({ title, season }) {
 }
 
 export function Header({ onBack, onClose, isCloseDisabled = false, title, rightElement }) {
+  const t = useTranslations('common')
   const headerRef = useRef(null)
   const { season } = useActiveSeason()
 
@@ -74,8 +76,8 @@ export function Header({ onBack, onClose, isCloseDisabled = false, title, rightE
       {season === 'tet' ? <TetLanternsStrip /> : null}
       <div className="overview-topbar">
         {onBack ? (
-          <button className="overview-back-btn" onClick={onBack} aria-label="Quay lại">
-            <Image src="/back-icon.svg" alt="Back" width={32} height={32} />
+          <button className="overview-back-btn" onClick={onBack} aria-label={t('header.back')}>
+            <Image src="/back-icon.svg" alt={t('header.back')} width={32} height={32} />
           </button>
         ) : (
           <div className="score-entry-spacer" aria-hidden="true" />
@@ -91,7 +93,7 @@ export function Header({ onBack, onClose, isCloseDisabled = false, title, rightE
           <button
             className="score-close-btn"
             onClick={onClose}
-            aria-label="Đóng"
+            aria-label={t('header.close')}
             disabled={isCloseDisabled}
           >
             <Image src="/close-icon.svg" alt='' width={32} height={32} />

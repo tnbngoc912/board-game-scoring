@@ -1,6 +1,11 @@
 import { initializeApp } from 'firebase/app'
 import { deleteToken, getMessaging, getToken, isSupported, onMessage } from 'firebase/messaging'
 import { deleteFcmToken, saveFcmToken } from './backendService'
+import { getDocumentLocale } from '../utils/formatters'
+
+function msg(vi, en) {
+  return getDocumentLocale() === 'en' ? en : vi
+}
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -43,10 +48,10 @@ async function getFirebaseMessaging() {
   if (!messagingPromise) {
     messagingPromise = (async () => {
       if (typeof window === 'undefined') return null
-      if (!hasFirebaseConfig()) throw new Error('Thiếu cấu hình Firebase cho FCM')
-      if (!getNotificationApi()) throw new Error('Trình duyệt không hỗ trợ Web Push Notification')
-      if (!('serviceWorker' in navigator)) throw new Error('Trình duyệt không hỗ trợ Service Worker')
-      if (!(await isSupported())) throw new Error('Trình duyệt không hỗ trợ Firebase Messaging')
+      if (!hasFirebaseConfig()) throw new Error(msg('Thiếu cấu hình Firebase cho FCM', 'Missing Firebase FCM configuration'))
+      if (!getNotificationApi()) throw new Error(msg('Trình duyệt không hỗ trợ Web Push Notification', 'This browser does not support Web Push Notifications'))
+      if (!('serviceWorker' in navigator)) throw new Error(msg('Trình duyệt không hỗ trợ Service Worker', 'This browser does not support Service Workers'))
+      if (!(await isSupported())) throw new Error(msg('Trình duyệt không hỗ trợ Firebase Messaging', 'This browser does not support Firebase Messaging'))
 
       const app = initializeApp(firebaseConfig)
       return getMessaging(app)
@@ -58,11 +63,11 @@ async function getFirebaseMessaging() {
 
 export async function enableFcmNotifications() {
   const notificationApi = getNotificationApi()
-  if (!notificationApi) throw new Error('Trình duyệt không hỗ trợ Web Push Notification')
+  if (!notificationApi) throw new Error(msg('Trình duyệt không hỗ trợ Web Push Notification', 'This browser does not support Web Push Notifications'))
 
   if (notificationApi.permission !== 'granted') {
     const permission = await notificationApi.requestPermission()
-    if (permission !== 'granted') throw new Error('Bạn chưa cấp quyền nhận thông báo')
+    if (permission !== 'granted') throw new Error(msg('Bạn chưa cấp quyền nhận thông báo', 'Notification permission was not granted'))
   }
 
   const messaging = await getFirebaseMessaging()
@@ -72,7 +77,7 @@ export async function enableFcmNotifications() {
     serviceWorkerRegistration,
   })
 
-  if (!token) throw new Error('Không lấy được FCM token')
+  if (!token) throw new Error(msg('Không lấy được FCM token', 'Unable to obtain FCM token'))
   await saveFcmToken(token)
   window.localStorage.setItem(FCM_TOKEN_KEY, token)
   window.localStorage.setItem(FCM_ENABLED_KEY, 'true')
@@ -128,7 +133,7 @@ export function showFcmNotification(payload) {
   const notification = payload.notification || {}
   const data = payload.data || {}
   const title = notification.title || data.title || 'BG Score'
-  const body = notification.body || data.body || 'Bạn có thông báo mới'
+  const body = notification.body || data.body || msg('Bạn có thông báo mới', 'You have a new notification')
   const browserNotification = new notificationApi(title, {
     body,
     icon: '/apple-touch-icon.png',

@@ -1,6 +1,6 @@
+import { useRouter } from '../i18n/navigation'
 import React, { useEffect, useMemo, useState } from 'react'
-import { useRouter } from 'next/navigation'
-import Image from 'next/image'
+import { useTranslations } from 'next-intl'
 import { Header } from '../components/Header'
 import { ProtectedScreen } from '../components/auth/ProtectedScreen'
 import { GroupCatalogModal } from '../components/group/GroupCatalogModal'
@@ -14,7 +14,6 @@ import { getActiveGroupId } from '../api/backendService'
 import { useToast } from '../hooks/useToast'
 import { Toast } from '../components/Toast'
 import { PullToRefresh } from '../components/ui/PullToRefresh'
-import { Icon } from '../components/ui/Icon'
 
 function formatGameGenres(game) {
   const raw = game.genres || game.category_ids || game.categoryIds || []
@@ -27,8 +26,9 @@ function formatGameGenres(game) {
 
 export function GroupGamesShell() {
   const router = useRouter()
+  const t = useTranslations('group.gamesShell')
   const { message, visible, show: showToast } = useToast()
-  const { isAdmin, boardGame, activeGroup } = usePermissions()
+  const { boardGame, activeGroup } = usePermissions()
   const activeGroupId = useGroupStore((state) => state.activeGroupId)
   const canCreateBoardGame = boardGame?.canCreate
 
@@ -56,19 +56,12 @@ export function GroupGamesShell() {
     )
   }, [boardGames, searchTerm])
 
-  const roleLabel =
-    activeGroup?.my_role === 'OWNER'
-      ? 'Chủ nhóm'
-      : activeGroup?.my_role === 'ADMIN'
-        ? 'Quản trị'
-        : 'Thành viên'
-
   return (
     <ProtectedScreen>
       <div className="app-shell screen-account">
         <div className="account-screen has-ptr">
           <Header
-            title="Tủ Game Của Nhóm"
+            title={t('headerTitle')}
             onBack={() => router.push('/account')}
           />
 
@@ -76,16 +69,16 @@ export function GroupGamesShell() {
             onRefresh={async () => {
               try {
                 await fetchBoardGames({ force: true })
-                showToast('Đã làm mới tủ game')
+                showToast(t('refreshedToast'))
               } catch {
-                showToast('Không thể làm mới dữ liệu')
+                showToast(t('refreshErrorToast'))
               }
             }}
           >
             <div className="account-content" style={{ paddingBottom: '32px' }}>
               <GroupInfoCard
                 group={activeGroup}
-                subtitle={`${boardGames.length} trò chơi trong tủ`}
+                subtitle={t('subtitle', { count: boardGames.length })}
               />
 
               {canCreateBoardGame ? (
@@ -95,7 +88,7 @@ export function GroupGamesShell() {
                     onClick={() => setIsCatalogModalOpen(true)}
                     style={{ width: '100%' }}
                   >
-                    + Thêm game vào tủ (Thư viện / BGG)
+                    {t('addGameBtn')}
                   </Button>
                 </div>
               ) : null}
@@ -104,22 +97,22 @@ export function GroupGamesShell() {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 onClear={() => setSearchTerm('')}
-                placeholder="Tìm game trong tủ nhóm..."
+                placeholder={t('searchPlaceholder')}
               />
 
               {isLoadingGames && boardGames.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: '32px 0', color: 'var(--color-subtext)' }}>
-                  Đang tải danh sách game...
+                  {t('loading')}
                 </div>
               ) : filteredGames.length === 0 ? (
                 <div className="group-empty-cabinet">
                   <h3>
-                    {searchTerm ? 'Không tìm thấy game phù hợp' : 'Tủ game của nhóm đang trống'}
+                    {searchTerm ? t('emptySearchTitle') : t('emptyShelfTitle')}
                   </h3>
                   <p>
                     {searchTerm
-                      ? 'Thử tìm với từ khóa khác hoặc thêm tựa game mới từ Thư viện mẫu / BoardGameGeek.'
-                      : 'Hãy thêm các trò chơi từ Thư viện mẫu hoặc tìm trực tiếp trên BoardGameGeek để các thành viên bắt đầu chơi và ghi điểm.'}
+                      ? t('emptySearchDesc')
+                      : t('emptyShelfDesc')}
                   </p>
                   {canCreateBoardGame && !searchTerm ? (
                     <div className="group-empty-actions">
@@ -127,7 +120,7 @@ export function GroupGamesShell() {
                         variant="primary"
                         onClick={() => setIsCatalogModalOpen(true)}
                       >
-                        + Thêm game từ Thư viện / BGG
+                        {t('emptyAddBtn')}
                       </Button>
                     </div>
                   ) : null}
@@ -150,7 +143,10 @@ export function GroupGamesShell() {
                         <div className="group-catalog-meta">
                           <div className="group-catalog-title">{game.name}</div>
                           <div className="group-catalog-sub">
-                            {game.min_players || game.minPlayers || 2} - {game.max_players || game.maxPlayers || 6} người chơi
+                            {t('playersRange', {
+                              min: game.min_players || game.minPlayers || 2,
+                              max: game.max_players || game.maxPlayers || 6,
+                            })}
                             {formatGameGenres(game)}
                           </div>
                         </div>
@@ -170,7 +166,7 @@ export function GroupGamesShell() {
           onClose={() => setIsCatalogModalOpen(false)}
           onAdded={() => {
             fetchBoardGames({ force: true }).catch(() => {})
-            showToast('Đã thêm game vào tủ nhóm!')
+            showToast(t('addedToast'))
           }}
           toast={showToast}
         />

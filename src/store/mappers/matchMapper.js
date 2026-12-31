@@ -1,5 +1,6 @@
 import { normalizeScoreColumn } from './boardGameMapper'
 import { getEntityId } from './entityMapper'
+import { getDocumentLocale, getIntlLocale } from '../../utils/formatters'
 
 function isPlainObject(value) {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
@@ -28,19 +29,20 @@ function getScoreValue(scores, columnId, fallbackId) {
   return undefined
 }
 
-export function formatPlayedAt(value) {
+export function formatPlayedAt(value, locale = getDocumentLocale()) {
   if (!value) return ''
 
   const d = new Date(value)
   if (Number.isNaN(d.getTime())) return ''
 
-  const time = d.toLocaleTimeString('vi-VN', {
+  const intlLocale = getIntlLocale(locale)
+  const time = d.toLocaleTimeString(intlLocale, {
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
   })
 
-  const date = d.toLocaleDateString('vi-VN', {
+  const date = d.toLocaleDateString(intlLocale, {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',

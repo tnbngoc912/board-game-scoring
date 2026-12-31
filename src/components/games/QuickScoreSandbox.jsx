@@ -1,7 +1,8 @@
 'use client'
 
+import { Link } from '../../i18n/navigation'
 import React, { useMemo, useRef, useState } from 'react'
-import Link from 'next/link'
+import { useTranslations } from 'next-intl'
 import { Calculator, Download, Plus, RotateCcw, Trophy, X, ArrowRight } from 'lucide-react'
 import '../../styles/components/quick-score-sandbox.css'
 
@@ -9,6 +10,7 @@ const DEFAULT_PLAYERS = ['Minh', 'Lan', 'Huy']
 const MAX_PLAYERS = 8
 
 export function QuickScoreSandbox({ game }) {
+  const t = useTranslations('game.sandbox')
   const scoringType = game?.scoring_type || 'COLUMN_BASED'
   const numericColumns = useMemo(() => {
     const cols = Array.isArray(game?.score_columns) ? game.score_columns : []
@@ -31,7 +33,7 @@ export function QuickScoreSandbox({ game }) {
   const handleAddPlayer = () => {
     if (players.length >= MAX_PLAYERS) return
     const nextIdx = players.length + 1
-    setPlayers((prev) => [...prev, { id: `p-${Date.now()}-${nextIdx}`, name: `Người chơi ${nextIdx}` }])
+    setPlayers((prev) => [...prev, { id: `p-${Date.now()}-${nextIdx}`, name: t('playerDefaultName', { index: nextIdx }) }])
     requestAnimationFrame(() => {
       if (tableWrapRef.current) {
         tableWrapRef.current.scrollTo({
@@ -136,7 +138,7 @@ export function QuickScoreSandbox({ game }) {
         lineHeight: '1.25',
       })
       const subEl = document.createElement('div')
-      subEl.textContent = `Bảng điểm ${players.length} người chơi`
+      subEl.textContent = t('exportSub', { count: players.length })
       Object.assign(subEl.style, {
         fontSize: '12px',
         color: '#84766A',
@@ -173,10 +175,10 @@ export function QuickScoreSandbox({ game }) {
             textAlign: 'center',
           })
           const pName = document.createElement('div')
-          pName.textContent = player.name || 'Người chơi'
+          pName.textContent = player.name || t('playerFallbackName')
           Object.assign(pName.style, { fontSize: '14px', fontWeight: '600', color: '#241C16' })
           const pBadge = document.createElement('div')
-          pBadge.textContent = isWin ? '🏆 Chiến thắng' : 'Tham gia'
+          pBadge.textContent = isWin ? t('exportWinner') : t('exportParticipant')
           Object.assign(pBadge.style, {
             marginTop: '6px',
             fontSize: '12px',
@@ -202,7 +204,7 @@ export function QuickScoreSandbox({ game }) {
         const thead = document.createElement('thead')
         const headRow = document.createElement('tr')
         const firstTh = document.createElement('th')
-        firstTh.textContent = 'Hạng mục điểm'
+        firstTh.textContent = t('categoryHeader')
         Object.assign(firstTh.style, {
           padding: '10px 12px',
           textAlign: 'left',
@@ -216,7 +218,7 @@ export function QuickScoreSandbox({ game }) {
         for (const player of players) {
           const th = document.createElement('th')
           const isLeader = totals.hasAnyInput && (totals.map[player.id] ?? 0) === totals.maxScore
-          th.textContent = isLeader ? `🏆 ${player.name || 'Người chơi'}` : player.name || 'Người chơi'
+          th.textContent = isLeader ? `🏆 ${player.name || t('playerFallbackName')}` : player.name || t('playerFallbackName')
           Object.assign(th.style, {
             padding: '10px 10px',
             textAlign: 'center',
@@ -237,7 +239,7 @@ export function QuickScoreSandbox({ game }) {
               key: col.id || col._id || col.name || `col-${idx}`,
               label: col.name,
             }))
-          : [{ key: 'total', label: 'Tổng điểm cuối ván' }]
+          : [{ key: 'total', label: t('finalTotalRow') }]
 
         rowDefs.forEach((rowDef, rIdx) => {
           const tr = document.createElement('tr')
@@ -275,7 +277,7 @@ export function QuickScoreSandbox({ game }) {
         // Dòng tổng điểm
         const totalTr = document.createElement('tr')
         const totalLabelTd = document.createElement('td')
-        totalLabelTd.textContent = 'Tổng điểm'
+        totalLabelTd.textContent = t('totalRow')
         Object.assign(totalLabelTd.style, {
           padding: '11px 12px',
           background: '#F3EAE0',
@@ -385,10 +387,10 @@ export function QuickScoreSandbox({ game }) {
         <div className="qss-title-wrap">
           <h2 id="quick-score-sandbox-heading" className="qss-title">
             <Calculator size={18} strokeWidth={1.6} aria-hidden="true" />
-            <span>Tính điểm thử {game?.name} ngay</span>
+            <span>{t('heading', { name: game?.name || 'Board Game' })}</span>
           </h2>
           <p className="qss-subtitle">
-            Dùng thử trực tiếp không cần đăng nhập — nhập điểm để hệ thống tự cộng tổng và xếp hạng ngay trên trình duyệt.
+            {t('subtitle')}
           </p>
         </div>
 
@@ -400,11 +402,11 @@ export function QuickScoreSandbox({ game }) {
             disabled={players.length >= MAX_PLAYERS}
           >
             <Plus size={14} strokeWidth={1.75} aria-hidden="true" />
-            <span>Thêm người</span>
+            <span>{t('addPlayer')}</span>
           </button>
           <button type="button" className="qss-btn" onClick={handleReset}>
             <RotateCcw size={14} strokeWidth={1.75} aria-hidden="true" />
-            <span>Đặt lại</span>
+            <span>{t('reset')}</span>
           </button>
           <button
             type="button"
@@ -413,7 +415,7 @@ export function QuickScoreSandbox({ game }) {
             disabled={isExporting}
           >
             <Download size={14} strokeWidth={1.75} aria-hidden="true" />
-            <span>{isExporting ? 'Đang tạo ảnh...' : 'Tải ảnh bảng điểm'}</span>
+            <span>{isExporting ? t('exporting') : t('exportImage')}</span>
           </button>
         </div>
       </div>
@@ -438,7 +440,7 @@ export function QuickScoreSandbox({ game }) {
                     type="text"
                     value={player.name}
                     onChange={(e) => handleRenamePlayer(player.id, e.target.value)}
-                    aria-label="Tên người chơi"
+                    aria-label={t('playerNameAria')}
                     className="qss-player-input"
                   />
                   {players.length > 2 ? (
@@ -446,7 +448,7 @@ export function QuickScoreSandbox({ game }) {
                       type="button"
                       className="qss-remove-btn"
                       onClick={() => handleRemovePlayer(player.id)}
-                      aria-label={`Xóa ${player.name}`}
+                      aria-label={t('removePlayerAria', { name: player.name })}
                     >
                       <X size={14} />
                     </button>
@@ -458,7 +460,7 @@ export function QuickScoreSandbox({ game }) {
                   className={`qss-winner-toggle ${isSelected ? 'qss-winner-toggle--active' : ''}`}
                 >
                   <Trophy size={14} strokeWidth={1.75} aria-hidden="true" />
-                  <span>{isSelected ? 'Người chiến thắng' : 'Chọn thắng'}</span>
+                  <span>{isSelected ? t('winnerSelected') : t('chooseWinner')}</span>
                 </button>
               </div>
             )
@@ -469,7 +471,7 @@ export function QuickScoreSandbox({ game }) {
           <table className="qss-table">
             <thead>
               <tr>
-                <th className="qss-col-label">Hạng mục điểm</th>
+                <th className="qss-col-label">{t('categoryHeader')}</th>
                 {players.map((player) => (
                   <th key={player.id}>
                     <div className="qss-player-head">
@@ -477,7 +479,7 @@ export function QuickScoreSandbox({ game }) {
                         type="text"
                         value={player.name}
                         onChange={(e) => handleRenamePlayer(player.id, e.target.value)}
-                        aria-label="Tên người chơi"
+                        aria-label={t('playerNameAria')}
                         className="qss-player-input"
                       />
                       {players.length > 2 ? (
@@ -486,7 +488,7 @@ export function QuickScoreSandbox({ game }) {
                           className="qss-remove-btn"
                           data-export-ignore="true"
                           onClick={() => handleRemovePlayer(player.id)}
-                          aria-label={`Xóa ${player.name}`}
+                          aria-label={t('removePlayerAria', { name: player.name })}
                         >
                           <X size={14} />
                         </button>
@@ -511,7 +513,7 @@ export function QuickScoreSandbox({ game }) {
                             placeholder="0"
                             value={scores[player.id]?.[key] ?? ''}
                             onChange={(e) => handleScoreChange(player.id, key, e.target.value)}
-                            aria-label={`${col.name} của ${player.name}`}
+                            aria-label={t('scoreInputAria', { column: col.name, player: player.name })}
                             className="qss-score-input"
                           />
                         </td>
@@ -521,7 +523,7 @@ export function QuickScoreSandbox({ game }) {
                 })
               ) : (
                 <tr>
-                  <td className="qss-col-label">Tổng điểm cuối ván</td>
+                  <td className="qss-col-label">{t('finalTotalRow')}</td>
                   {players.map((player) => (
                     <td key={player.id}>
                       <input
@@ -530,7 +532,7 @@ export function QuickScoreSandbox({ game }) {
                         placeholder="0"
                         value={scores[player.id]?.total ?? ''}
                         onChange={(e) => handleScoreChange(player.id, 'total', e.target.value)}
-                        aria-label={`Tổng điểm của ${player.name}`}
+                        aria-label={t('totalInputAria', { player: player.name })}
                         className="qss-score-input"
                       />
                     </td>
@@ -538,7 +540,7 @@ export function QuickScoreSandbox({ game }) {
                 </tr>
               )}
               <tr className="qss-total-row">
-                <td className="qss-col-label">Tổng điểm</td>
+                <td className="qss-col-label">{t('totalRow')}</td>
                 {players.map((player) => {
                   const total = totals.map[player.id] ?? 0
                   const isLeader = totals.hasAnyInput && total === totals.maxScore
@@ -551,7 +553,7 @@ export function QuickScoreSandbox({ game }) {
                       {isLeader ? (
                         <span className="qss-leader-badge">
                           <Trophy size={11} aria-hidden="true" />
-                          Dẫn đầu
+                          {t('leaderBadge')}
                         </span>
                       ) : null}
                     </td>
@@ -565,9 +567,9 @@ export function QuickScoreSandbox({ game }) {
       </div>
 
       <div className="qss-footer">
-        <span>Dữ liệu nháp chỉ lưu tạm trên trình duyệt hiện tại.</span>
+        <span>{t('footerNote')}</span>
         <Link href="/login" className="qss-save-link">
-          <span>Đăng nhập để lưu lịch sử &amp; bảng xếp hạng nhóm</span>
+          <span>{t('footerCta')}</span>
           <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
         </Link>
       </div>

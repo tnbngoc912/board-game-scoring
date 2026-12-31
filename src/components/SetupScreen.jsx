@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useShallow } from 'zustand/react/shallow'
 import { useGameStore } from '../store/gameStore'
@@ -35,10 +36,6 @@ function getMaxPlayers(game) {
   return Number(game.max_players ?? game.maxPlayers ?? game.player_max ?? game.maxPlayer ?? 5)
 }
 
-function formatPlayerRange(game) {
-  return `${getMinPlayers(game)}-${getMaxPlayers(game)} người chơi`
-}
-
 function normalizeGenre(value) {
   return String(value || '').trim()
 }
@@ -71,6 +68,8 @@ function getCurrentLocalDateTimeValue() {
 }
 
 export function SetupScreen({ onStart, homeResetToken, toast, initialStep = 'games', onBackFromConfig, onChooseGame }) {
+  const t = useTranslations('home.setup')
+  const tCommon = useTranslations('common')
   const [setupStep, setSetupStep] = useState(initialStep)
   const isStandalone = useIsStandalone()
 
@@ -156,12 +155,12 @@ export function SetupScreen({ onStart, homeResetToken, toast, initialStep = 'gam
         }
         await Promise.all(tasks)
       } catch {
-        toast('Không tải được dữ liệu')
+        toast(t('loadDataError'))
       }
     }
 
     loadSetupData()
-  }, [fetchBoardGames, fetchUsers, toast, homeResetToken, activeGroupId, initialStep])
+  }, [fetchBoardGames, fetchUsers, toast, homeResetToken, activeGroupId, initialStep, t])
 
   useEffect(() => {
     setSetupStep(initialStep)
@@ -183,12 +182,12 @@ export function SetupScreen({ onStart, homeResetToken, toast, initialStep = 'gam
         search: gameSearchTerm.trim() || undefined,
         playerCount: playerCountFilter || undefined,
       }).catch(() => {
-        toast('Không tải được danh sách trò chơi')
+        toast(t('loadGamesError'))
       })
     }, 300)
 
     return () => clearTimeout(timer)
-  }, [gameSearchTerm, playerCountFilter, fetchBoardGames, toast])
+  }, [gameSearchTerm, playerCountFilter, fetchBoardGames, toast, t])
 
   const selectedGame = useMemo(() => {
     const matchedFromList =
@@ -330,11 +329,11 @@ export function SetupScreen({ onStart, homeResetToken, toast, initialStep = 'gam
 
   const handleStart = useCallback(() => {
     if (!canStart) {
-      toast('Cần ít nhất 2 người chơi')
+      toast(t('minPlayersRequired'))
       return
     }
     onStart()
-  }, [canStart, onStart, toast])
+  }, [canStart, onStart, toast, t])
 
   const toggleUserSelection = useCallback((user) => {
     const userId = user.id
@@ -354,7 +353,7 @@ export function SetupScreen({ onStart, homeResetToken, toast, initialStep = 'gam
 
   const handleAddSelectedPlayers = useCallback(() => {
     if (selectedUserIds.length === 0) {
-      toast('Vui lòng chọn người chơi')
+      toast(t('selectPlayerRequired'))
       return
     }
 
@@ -390,18 +389,18 @@ export function SetupScreen({ onStart, homeResetToken, toast, initialStep = 'gam
                 fetchUsers({ force: true })
               ])
             } catch (err) {
-              toast('Không thể làm mới dữ liệu')
+              toast(t('refreshError'))
             }
           }}>
             <div className="screen-inner home-content">
               <NotificationPrompt toast={toast} activeStep={setupStep} />
 
-              <section className="home-search-panel" aria-label="Tim va loc game">
+              <section className="home-search-panel" aria-label={t('searchAria')}>
                 <SearchBar
                   value={gameSearchTerm}
                   onChange={(event) => setGameSearchTerm(event.target.value)}
                   onClear={() => setGameSearchTerm('')}
-                  placeholder="Tìm trò chơi"
+                  placeholder={t('searchPlaceholder')}
                   isFilterOpen={isFilterOpen}
                   onFilterToggle={() => setIsFilterOpen((value) => !value)}
                   hasFilters={Boolean(playerCountFilter || selectedGenres.length > 0)}
@@ -416,7 +415,7 @@ export function SetupScreen({ onStart, homeResetToken, toast, initialStep = 'gam
 
               <section className="home-game-section">
                 {isLoadingGames ? (
-                  <div className="home-game-list" aria-busy="true" aria-label="Đang tải...">
+                  <div className="home-game-list" aria-busy="true" aria-label={tCommon('actions.loading')}>
                     {Array.from({ length: 6 }).map((_, index) => (
                       <div key={index} className="game-card game-card-skeleton">
                         <div className="game-card-thumb" aria-hidden="true" />
@@ -432,9 +431,9 @@ export function SetupScreen({ onStart, homeResetToken, toast, initialStep = 'gam
 
                 {!isLoadingGames && gameList.length === 0 ? (
                   <div className="group-empty-cabinet">
-                    <h3>Tủ game của nhóm đang trống</h3>
+                    <h3>{t('emptyCabinetTitle')}</h3>
                     <p>
-                      Hãy thêm các tựa game từ Thư viện mẫu của hệ thống hoặc tìm trực tiếp từ BoardGameGeek để cả nhóm bắt đầu ghi điểm ngay!
+                      {t('emptyCabinetDesc')}
                     </p>
                     {canCreateBoardGame ? (
                       <div className="group-empty-actions">
@@ -443,7 +442,7 @@ export function SetupScreen({ onStart, homeResetToken, toast, initialStep = 'gam
                           className="group-btn-primary"
                           onClick={() => setIsCatalogModalOpen(true)}
                         >
-                          + Thêm game từ Thư viện / BGG
+                          {t('addFromCatalogBtn')}
                         </button>
                       </div>
                     ) : null}
@@ -453,8 +452,8 @@ export function SetupScreen({ onStart, homeResetToken, toast, initialStep = 'gam
                 {!isLoadingGames && gameList.length > 0 && filteredGames.length === 0 ? (
                   <EmptyState
                     imageSrc="/not-found.png"
-                    title="Không tìm thấy kết quả nào!"
-                    actionText="Xóa bộ lọc"
+                    title={t('noResultsTitle')}
+                    actionText={t('clearFilter')}
                     onAction={resetFilters}
                   />
                 ) : null}
@@ -477,7 +476,7 @@ export function SetupScreen({ onStart, homeResetToken, toast, initialStep = 'gam
                           lazy={index >= 6}
                           onClick={() => handleChooseGame(game)}
                         >
-                          <p>{formatPlayerRange(game)}</p>
+                          <p>{t('playerRange', { min: getMinPlayers(game), max: getMaxPlayers(game) })}</p>
                           {genres.length > 0 ? <p>{genres.join(', ')}</p> : null}
                         </GameCard>
                       )
@@ -520,7 +519,7 @@ export function SetupScreen({ onStart, homeResetToken, toast, initialStep = 'gam
         </>
       ) : setupStep === 'player-picker' ? (
         <>
-          <Header title="Chọn Người Chơi" onClose={() => setSetupStep('config')} />
+          <Header title={t('playerPickerTitle')} onClose={() => setSetupStep('config')} />
 
           <div className="screen-inner player-picker-content">
             <section className="home-search-panel" >
@@ -534,15 +533,15 @@ export function SetupScreen({ onStart, homeResetToken, toast, initialStep = 'gam
                 <input
                   value={userSearchTerm}
                   onChange={(event) => setUserSearchTerm(event.target.value)}
-                  placeholder="Tìm người chơi"
-                  aria-label="Tìm người chơi"
+                  placeholder={t('playerSearchPlaceholder')}
+                  aria-label={t('playerSearchPlaceholder')}
                 />
                 {userSearchTerm ? (
                   <button
                     className="search-clear-button"
                     type="button"
                     onClick={() => setUserSearchTerm('')}
-                    aria-label="Xoa tu khoa tim nguoi choi"
+                    aria-label={t('playerSearchClearAria')}
                   >
                     ✕
                   </button>
@@ -572,21 +571,21 @@ export function SetupScreen({ onStart, homeResetToken, toast, initialStep = 'gam
                 )
               })}
               {!isLoadingUsers && filteredUsers.length === 0 ? (
-                <div className="paper-card empty-state">{userList.length === 0 ? 'Khong tim thay nguoi choi.' : 'Khong tim thay nguoi choi phu hop.'}</div>
+                <div className="paper-card empty-state">{userList.length === 0 ? t('noPlayersFound') : t('noMatchingPlayers')}</div>
               ) : null}
             </div>
           </div>
 
           <div className="player-picker-footer">
             <button className="player-picker-submit" onClick={handleAddSelectedPlayers}>
-              Thêm người chơi
+              {t('addPlayersBtn')}
             </button>
           </div>
         </>
       ) : (
         <>
           <Header
-            title={selectedGame?.name || gameName || 'Chưa chọn trò chơi'}
+            title={selectedGame?.name || gameName || t('noGameSelected')}
             onBack={() => {
               if (onBackFromConfig) {
                 onBackFromConfig()
@@ -598,7 +597,7 @@ export function SetupScreen({ onStart, homeResetToken, toast, initialStep = 'gam
 
           <div className="screen-inner setup-flow">
             <section className="setup-section">
-              <h2>Người chơi</h2>
+              <h2>{t('playersSectionTitle')}</h2>
               <div className="setup-row-list">
                 <AnimatePresence initial={false}>
                   {players.map((player) => (
@@ -612,7 +611,7 @@ export function SetupScreen({ onStart, homeResetToken, toast, initialStep = 'gam
 
                       </div>
 
-                      <button className="setup-circle-btn remove" onClick={() => removePlayer(player.id)} aria-label={`Xoa ${player.name}`}>
+                      <button className="setup-circle-btn remove" onClick={() => removePlayer(player.id)} aria-label={t('removePlayerAria', { name: player.name })}>
                         <Image src="/minus-icon.svg" alt="" width={24} height={24} />
                       </button>
                     </div>
@@ -620,17 +619,17 @@ export function SetupScreen({ onStart, homeResetToken, toast, initialStep = 'gam
                 </AnimatePresence>
 
                 <button className="setup-player-row add" onClick={openPlayerPicker} disabled={players.length >= maxPlayersAllowed}>
-                  <span>Thêm người chơi</span>
+                  <span>{t('addPlayersBtn')}</span>
                   <Image src="/plus-icon.svg" alt="" width={24} height={24} />
                 </button>
               </div>
             </section>
 
             <section className="setup-section">
-              <h2>Ngày giờ</h2>
+              <h2>{t('dateTimeSectionTitle')}</h2>
               <label className="setup-date-row">
                 <span>{formatPlayDateTime(playDateTime || getCurrentLocalDateTimeValue())}</span>
-                <div className="setup-date-button" aria-label="Chon ngay gio">
+                <div className="setup-date-button" aria-label={t('pickDateTimeAria')}>
                   <Image src="/datetime.svg" alt="" width={24} height={24} />
                   <input
                     type="datetime-local"
@@ -643,7 +642,7 @@ export function SetupScreen({ onStart, homeResetToken, toast, initialStep = 'gam
 
             {canCreate && (
               <button className="setup-start-btn" onClick={handleStart}>
-                Tạo bảng điểm
+                {t('createScoreSheetBtn')}
               </button>
             )}
           </div>

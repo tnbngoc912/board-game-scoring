@@ -1,16 +1,18 @@
 import React from 'react'
+import { useTranslations } from 'next-intl'
 import { Header } from '../Header'
 import { LoadingOverlay } from '../LoadingOverlay'
 
 export function MatchDetailSkeleton({ onBack }) {
+  const t = useTranslations('history')
   return (
     <div
       className="screen score-screen history-detail-screen history-detail-overlay loading-shell match-detail-skeleton"
       aria-busy="true"
     >
-      <LoadingOverlay label="Đang tải..." />
+      <LoadingOverlay label={t('loading')} />
       <Header
-        title="Bảng Điểm"
+        title={t('title')}
         onBack={onBack}
       />
 
@@ -63,7 +65,7 @@ export function MatchDetailSkeleton({ onBack }) {
               ))}
 
               {/* Total row */}
-              <div className="score-grid-total score-grid-sticky">Tổng</div>
+              <div className="score-grid-total score-grid-sticky">{t('skeleton.total')}</div>
               <div className="grid-spacer border" />
               {[1, 2, 3].map((playerIndex) => (
                 <div key={`total-${playerIndex}`} className="score-grid-winner">
@@ -78,9 +80,9 @@ export function MatchDetailSkeleton({ onBack }) {
         </section>
 
         {/* 3. Comments Section Skeleton */}
-        <section className="match-comments-section" aria-label="Đang tải bình luận">
+        <section className="match-comments-section" aria-label={t('comments.loadingAria')}>
           <div className="match-comments-heading">
-            <h2>Bình luận</h2>
+            <h2>{t('comments.title')}</h2>
             <div className="skeleton-box skeleton-comments-count" />
           </div>
 
