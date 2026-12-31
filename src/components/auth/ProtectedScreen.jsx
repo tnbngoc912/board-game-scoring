@@ -23,10 +23,9 @@ export function ProtectedScreen({ children }) {
     }))
   )
 
-  const { groups, isLoadingGroups, hasLoadedGroups, fetchMyGroups } = useGroupStore(
+  const { groups, hasLoadedGroups, fetchMyGroups } = useGroupStore(
     useShallow((state) => ({
       groups: state.groups,
-      isLoadingGroups: state.isLoadingGroups,
       hasLoadedGroups: state.hasLoadedGroups,
       fetchMyGroups: state.fetchMyGroups,
     }))
@@ -57,7 +56,7 @@ export function ProtectedScreen({ children }) {
 
   if (isAuthLoading) return <LoadingState label="Đang tải..." />
   if (!token || !user) return <LoadingState label="Đang chuyển hướng..." />
-  if (!hasLoadedGroups && isLoadingGroups && !hasStoredActiveGroup) {
+  if (!hasLoadedGroups && !hasStoredActiveGroup) {
     return <LoadingState label="Đang tải nhóm..." />
   }
 

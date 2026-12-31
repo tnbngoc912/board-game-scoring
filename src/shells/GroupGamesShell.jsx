@@ -10,6 +10,7 @@ import { SearchBar } from '../components/ui/SearchBar'
 import { usePermissions } from '../hooks/usePermissions'
 import { useGroupStore } from '../store/groupStore'
 import { useAppDataStore } from '../store/appDataStore'
+import { getActiveGroupId } from '../api/backendService'
 import { useToast } from '../hooks/useToast'
 import { Toast } from '../components/Toast'
 import { PullToRefresh } from '../components/ui/PullToRefresh'
@@ -41,6 +42,8 @@ export function GroupGamesShell() {
   const currentGroupId = activeGroup?.id || activeGroupId
 
   useEffect(() => {
+    const effectiveGroupId = currentGroupId || getActiveGroupId()
+    if (!effectiveGroupId) return
     fetchBoardGames({ force: true }).catch(() => {})
   }, [fetchBoardGames, currentGroupId])
 
