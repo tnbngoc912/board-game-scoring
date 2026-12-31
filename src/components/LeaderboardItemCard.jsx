@@ -1,7 +1,9 @@
 import React from 'react'
 import Image from 'next/image'
+import { useTranslations } from 'next-intl'
 
 export function LeaderboardItemCard({ rank, name, avatarUrl, wins = 0 }) {
+  const t = useTranslations('game')
   let rankClass = 'rank-other'
   if (rank === 1) rankClass = 'rank-1'
   else if (rank === 2) rankClass = 'rank-2'
@@ -25,7 +27,7 @@ export function LeaderboardItemCard({ rank, name, avatarUrl, wins = 0 }) {
         <h4 className="leaderboard-name">{name}</h4>
       </div>
       <div className="leaderboard-wins-box">
-        <span className="leaderboard-wins-label">Thắng</span>
+        <span className="leaderboard-wins-label">{t('overview.winsLabel')}</span>
         <strong className="leaderboard-wins-count">{wins}</strong>
       </div>
     </article>

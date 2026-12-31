@@ -1,10 +1,11 @@
 'use client'
 
+import { useRouter } from '../i18n/navigation'
 import React, { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
 import Image from 'next/image'
+import { useLocale, useTranslations } from 'next-intl'
 import { motion } from 'framer-motion'
-import { Gamepad2 } from 'lucide-react'
+import { Crown, Gamepad2 } from 'lucide-react'
 import { Icon } from '../components/ui/Icon'
 import { ProtectedScreen } from '../components/auth/ProtectedScreen'
 import { BottomNav } from '../components/navigation/BottomNav'
@@ -34,10 +35,13 @@ const cardItemVariants = {
   },
 }
 
-function formatDate(dateStr) {
+function formatDate(dateStr, locale = 'vi') {
   if (!dateStr) return '--/--/----'
   const d = new Date(dateStr)
   if (isNaN(d.getTime())) return '--/--/----'
+  if (locale === 'en') {
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  }
   const day = String(d.getDate()).padStart(2, '0')
   const month = String(d.getMonth() + 1).padStart(2, '0')
   const year = d.getFullYear()
@@ -70,7 +74,7 @@ function GameThumb({ src, alt, size = 48, radius = 6 }) {
   )
 }
 
-function UserProfileCard({ userName, avatarUrl, totalGamesPlayed }) {
+function UserProfileCard({ userName, avatarUrl, totalGamesPlayed, totalPlaysLabel }) {
   return (
     <motion.div variants={cardItemVariants} className="achievements-user-card">
       <div className="achievements-user-profile">
@@ -90,7 +94,7 @@ function UserProfileCard({ userName, avatarUrl, totalGamesPlayed }) {
       </div>
       <div className="achievements-divider-vert" aria-hidden="true" />
       <div className="achievements-user-total">
-        <span className="achievements-stat-label-sm">TỔNG VÁN CHƠI</span>
+        <span className="achievements-stat-label-sm">{totalPlaysLabel}</span>
         <span className="achievements-stat-val-md">{totalGamesPlayed}</span>
       </div>
     </motion.div>
@@ -111,18 +115,18 @@ function MetricCard({ label, value, iconSrc }) {
   )
 }
 
-function MetricGrid({ totalBoardGamesPlayed, winRate, totalWins, totalLastPlaces }) {
+function MetricGrid({ totalBoardGamesPlayed, winRate, totalWins, totalLastPlaces, t }) {
   return (
     <div className="achievements-metric-grid">
-      <MetricCard label="SỐ GAME ĐÃ CHƠI" value={totalBoardGamesPlayed} iconSrc="/layer.png" />
-      <MetricCard label="TỈ LỆ THẮNG" value={`${winRate}%`} iconSrc="/rate.png" />
-      <MetricCard label="SỐ VÁN THẮNG" value={totalWins} iconSrc="/cup.png" />
-      <MetricCard label="SỐ VÁN CHÓT" value={totalLastPlaces} iconSrc="/dislike.png" />
+      <MetricCard label={t('gamesPlayed')} value={totalBoardGamesPlayed} iconSrc="/layer.png" />
+      <MetricCard label={t('winRate')} value={`${winRate}%`} iconSrc="/rate.png" />
+      <MetricCard label={t('totalWins')} value={totalWins} iconSrc="/cup.png" />
+      <MetricCard label={t('lastPlaces')} value={totalLastPlaces} iconSrc="/dislike.png" />
     </div>
   )
 }
 
-function RecentPlayCard({ lastPlayedDate, lastPlayedGameName }) {
+function RecentPlayCard({ lastPlayedDate, lastPlayedGameName, locale, t }) {
   const isShortName = !lastPlayedGameName || lastPlayedGameName.length < 25
 
   return (
@@ -131,12 +135,12 @@ function RecentPlayCard({ lastPlayedDate, lastPlayedGameName }) {
       className={`achievements-recent-card${isShortName ? ' achievements-recent-card--equal' : ''}`}
     >
       <div className="achievements-recent-date-col">
-        <span className="achievements-stat-label-sm">LẦN CHƠI GẦN ĐÂY</span>
-        <span className="achievements-stat-val-md">{formatDate(lastPlayedDate)}</span>
+        <span className="achievements-stat-label-sm">{t('recentPlay')}</span>
+        <span className="achievements-stat-val-md">{formatDate(lastPlayedDate, locale)}</span>
       </div>
       <div className="achievements-divider-vert" aria-hidden="true" />
       <div className="achievements-recent-game-col">
-        <span className="achievements-stat-label-sm">GAME</span>
+        <span className="achievements-stat-label-sm">{t('gameLabel')}</span>
         <span className="achievements-recent-game-name" title={lastPlayedGameName}>
           {lastPlayedGameName}
         </span>
@@ -145,13 +149,13 @@ function RecentPlayCard({ lastPlayedDate, lastPlayedGameName }) {
   )
 }
 
-function HighlightGameCard({ label, game }) {
+function HighlightGameCard({ label, game, noneLabel }) {
   return (
     <motion.div variants={cardItemVariants} className="achievements-highlight-card">
       <div className="achievements-highlight-info">
         <span className="achievements-stat-label-sm">{label}</span>
-        <span className="achievements-highlight-name" title={game?.name || 'Chưa có'}>
-          {game?.name || 'Chưa có'}
+        <span className="achievements-highlight-name" title={game?.name || noneLabel}>
+          {game?.name || noneLabel}
         </span>
       </div>
       <GameThumb src={game?.thumbnail_url} alt={game?.name} size={48} />
@@ -159,13 +163,13 @@ function HighlightGameCard({ label, game }) {
   )
 }
 
-function LeastRecentGroupCard({ game }) {
+function LeastRecentGroupCard({ game, locale, t }) {
   const router = useRouter()
 
   return (
     <motion.div variants={cardItemVariants} className="achievements-group-card">
       <div className="achievements-group-header">
-        <span className="achievements-stat-label-sm">GAME LÂU RỒI CHƯA CHƠI</span>
+        <span className="achievements-stat-label-sm">{t('leastRecentTitle')}</span>
       </div>
       <div className="achievements-group-list">
         {game ? (
@@ -181,26 +185,26 @@ function LeastRecentGroupCard({ game }) {
                 {game.name}
               </span>
               <span className="achievements-list-item-sub">
-                Lần cuối chơi hồi {formatDate(game.last_played_at)}
+                {t('lastPlayedAt', { date: formatDate(game.last_played_at, locale) })}
               </span>
             </div>
             <Icon src="/arrow-right.png" size={24} color="#A3988F" />
           </div>
         ) : (
-          <span className="achievements-empty-inline">Chưa có dữ liệu</span>
+          <span className="achievements-empty-inline">{t('noData')}</span>
         )}
       </div>
     </motion.div>
   )
 }
 
-function TopRecordsGroupCard({ topRecordGames }) {
+function TopRecordsGroupCard({ topRecordGames, t }) {
   const router = useRouter()
 
   return (
     <motion.div variants={cardItemVariants} className="achievements-group-card">
       <div className="achievements-group-header">
-        <span className="achievements-stat-label-sm">NHỮNG GAME BẠN CÓ ĐIỂM CAO KỶ LỤC</span>
+        <span className="achievements-stat-label-sm">{t('topRecordsTitle')}</span>
       </div>
       <div className="achievements-group-list">
         {topRecordGames.length > 0 ? (
@@ -218,14 +222,14 @@ function TopRecordsGroupCard({ topRecordGames }) {
                   {game.name}
                 </span>
                 <span className="achievements-list-item-sub">
-                  {game.best_score} điểm
+                  {t('bestScore', { score: game.best_score })}
                 </span>
               </div>
               <Icon src="/arrow-right.png" size={24} color="#A3988F" />
             </div>
           ))
         ) : (
-          <span className="achievements-empty-inline">Chưa có dữ liệu điểm kỷ lục</span>
+          <span className="achievements-empty-inline">{t('noRecords')}</span>
         )}
       </div>
     </motion.div>
@@ -292,6 +296,8 @@ function AchievementsSkeleton() {
 let hasPlayedAchievementsAnimation = false
 
 export function AchievementsShell() {
+  const locale = useLocale()
+  const t = useTranslations('achievements')
   const { user, refreshProfile } = useAuthStore()
   const [isInitializing, setIsInitializing] = useState(!user?.stats)
   const isStandalone = useIsStandalone()
@@ -318,7 +324,7 @@ export function AchievementsShell() {
   }, [refreshProfile])
 
   // Trích xuất các chỉ số trực tiếp từ user.stats đã được Backend xử lý sẵn
-  const userName = user?.name || 'Người chơi'
+  const userName = user?.name || t('defaultPlayer')
   const avatarUrl = user?.avatar_url || user?.avatar || '/avatar-default.svg'
 
   const totalGamesPlayed = user?.stats?.total_games_played ?? 0
@@ -328,7 +334,7 @@ export function AchievementsShell() {
   const totalLastPlaces = user?.stats?.total_last_places ?? 0
 
   const lastPlayedDate = user?.stats?.last_played_game?.play_date || user?.stats?.last_played_at
-  const lastPlayedGameName = user?.stats?.last_played_game?.name || 'Chưa có'
+  const lastPlayedGameName = user?.stats?.last_played_game?.name || t('none')
 
   const mostPlayedGame = user?.stats?.most_played_game || null
   const mostWonGame = user?.stats?.most_won_game || null
@@ -351,18 +357,27 @@ export function AchievementsShell() {
             }
           }}>
             <div className="achievements-content">
-              {/* 1. Title Banner: 👑 THÀNH TÍCH CỦA BẠN */}
+              {/* 1. Title Banner */}
               <div className="achievements-title-banner">
-                <h1 className="visually-hidden">Thành tích của bạn</h1>
-                <Image
-                  src="/image-header-ach.png"
-                  alt="Thành tích của bạn"
-                  width={220}
-                  height={28}
-                  priority
-                  className="achievements-title-image"
-                  unoptimized
-                />
+                {locale === 'en' ? (
+                  <h1 className="achievements-title-text">
+                    <Crown size={20} strokeWidth={2.2} aria-hidden="true" />
+                    <span>{t('title')}</span>
+                  </h1>
+                ) : (
+                  <>
+                    <h1 className="visually-hidden">{t('title')}</h1>
+                    <Image
+                      src="/image-header-ach.png"
+                      alt={t('title')}
+                      width={220}
+                      height={28}
+                      priority
+                      className="achievements-title-image"
+                      unoptimized
+                    />
+                  </>
+                )}
               </div>
 
               {isInitializing ? (
@@ -379,6 +394,7 @@ export function AchievementsShell() {
                     userName={userName}
                     avatarUrl={avatarUrl}
                     totalGamesPlayed={totalGamesPlayed}
+                    totalPlaysLabel={t('totalPlays')}
                   />
 
                   {/* 3. 2x2 Metric Grid Cards */}
@@ -387,24 +403,27 @@ export function AchievementsShell() {
                     winRate={winRate}
                     totalWins={totalWins}
                     totalLastPlaces={totalLastPlaces}
+                    t={t}
                   />
 
                   {/* 4. Recent Play Card */}
                   <RecentPlayCard
                     lastPlayedDate={lastPlayedDate}
                     lastPlayedGameName={lastPlayedGameName}
+                    locale={locale}
+                    t={t}
                   />
 
                   {/* 5. Highlight Game Cards */}
-                  <HighlightGameCard label="GAME CHƠI NHIỀU NHẤT" game={mostPlayedGame} />
-                  <HighlightGameCard label="GAME CHƠI GIỎI NHẤT" game={mostWonGame} />
-                  <HighlightGameCard label="GAME CHƠI GÀ NHẤT" game={mostLostGame} />
+                  <HighlightGameCard label={t('mostPlayed')} game={mostPlayedGame} noneLabel={t('none')} />
+                  <HighlightGameCard label={t('mostWon')} game={mostWonGame} noneLabel={t('none')} />
+                  <HighlightGameCard label={t('mostLost')} game={mostLostGame} noneLabel={t('none')} />
 
                   {/* 6. Game lâu rồi chưa chơi */}
-                  <LeastRecentGroupCard game={leastRecentlyPlayedGame} />
+                  <LeastRecentGroupCard game={leastRecentlyPlayedGame} locale={locale} t={t} />
 
                   {/* 7. Danh sách game có điểm cao kỷ lục */}
-                  <TopRecordsGroupCard topRecordGames={topRecordGames} />
+                  <TopRecordsGroupCard topRecordGames={topRecordGames} t={t} />
                 </motion.div>
               )}
             </div>

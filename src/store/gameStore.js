@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
+import { getDocumentLocale } from '../utils/formatters'
 import { useAppDataStore } from './appDataStore'
 import { useGameSessionStore } from './gameSessionStore'
 import { useAuthStore } from './authStore'
@@ -286,7 +287,11 @@ export const useGameStore = create(
           // 1. Xác thực danh sách người chơi đã có apiUserId
           const syncedUsers = players.map((player) => {
             if (!player.apiUserId) {
-              throw new Error(`Người chơi "${player.name}" chưa có mã định danh hợp lệ. Vui lòng chọn lại người chơi từ danh sách.`)
+              throw new Error(
+                getDocumentLocale() === 'en'
+                  ? `Player "${player.name}" does not have a valid ID. Please re-select the player from the list.`
+                  : `Người chơi "${player.name}" chưa có mã định danh hợp lệ. Vui lòng chọn lại người chơi từ danh sách.`,
+              )
             }
             return { id: player.apiUserId, name: player.name }
           })

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { Shield, Trash2 } from 'lucide-react'
 import {
   approveGroupMember,
@@ -8,19 +9,8 @@ import {
   updateGroupMemberPermissions,
 } from '../../api/backendService'
 
-const PERMISSION_RESOURCES = [
-  { key: 'MATCH', label: 'Trận đấu & Điểm số' },
-  { key: 'BOARDGAME', label: 'Tủ Game Nhóm' },
-  { key: 'USER', label: 'Thành viên' },
-  { key: 'CATEGORY', label: 'Thể loại' },
-]
-
-const PERMISSION_ACTIONS = [
-  { key: 'READ', label: 'Xem' },
-  { key: 'CREATE', label: 'Tạo' },
-  { key: 'EDIT', label: 'Sửa' },
-  { key: 'DELETE', label: 'Xóa' },
-]
+const PERMISSION_RESOURCE_KEYS = ['MATCH', 'BOARDGAME', 'USER', 'CATEGORY']
+const PERMISSION_ACTION_KEYS = ['READ', 'CREATE', 'EDIT', 'DELETE']
 
 function getDefaultPerms(raw) {
   return {
@@ -39,6 +29,8 @@ export function GroupMembersModal({
   onUpdated,
   toast,
 }) {
+  const t = useTranslations('group.membersModal')
+  const tRoles = useTranslations('group.roles')
   const [members, setMembers] = useState([])
   const [isLoading, setIsLoading] = useState(false)
   const [editingMemberId, setEditingMemberId] = useState('')
@@ -55,11 +47,11 @@ export function GroupMembersModal({
       const list = await getGroupMembers(groupId)
       setMembers(list || [])
     } catch {
-      toast?.('Không thể tải danh sách thành viên nhóm')
+      toast?.(t('loadError'))
     } finally {
       setIsLoading(false)
     }
-  }, [groupId, toast])
+  }, [groupId, toast, t])
 
   useEffect(() => {
     if (isOpen && groupId) {
@@ -77,9 +69,9 @@ export function GroupMembersModal({
     if (!group.invite_code) return
     try {
       await navigator.clipboard.writeText(group.invite_code)
-      toast?.('Đã sao chép mã mời')
+      toast?.(t('copiedToast'))
     } catch {
-      toast?.(`Mã mời nhóm: ${group.invite_code}`)
+      toast?.(t('inviteCodeFallback', { code: group.invite_code }))
     }
   }
 
@@ -87,11 +79,11 @@ export function GroupMembersModal({
     const mid = member._id || member.id
     try {
       await approveGroupMember(groupId, mid)
-      toast?.(`Đã duyệt "${member.display_name}" vào nhóm (Mặc định quyền Xem)`)
+      toast?.(t('approvedToast', { name: member.display_name }))
       await loadMembers()
       onUpdated?.()
     } catch (error) {
-      toast?.(error?.message || 'Không thể phê duyệt thành viên')
+      toast?.(error?.message || t('approveError'))
     }
   }
 
@@ -99,11 +91,11 @@ export function GroupMembersModal({
     const mid = member._id || member.id
     try {
       await rejectGroupMember(groupId, mid)
-      toast?.(`Đã từ chối yêu cầu của "${member.display_name}"`)
+      toast?.(t('rejectedToast', { name: member.display_name }))
       await loadMembers()
       onUpdated?.()
     } catch (error) {
-      toast?.(error?.message || 'Không thể từ chối yêu cầu')
+      toast?.(error?.message || t('rejectError'))
     }
   }
 
@@ -138,12 +130,12 @@ export function GroupMembersModal({
     setIsSavingPerms(true)
     try {
       await updateGroupMemberPermissions(groupId, mid, draftPermissions)
-      toast?.(`Đã cập nhật quyền cho "${member.display_name}"`)
+      toast?.(t('permsUpdatedToast', { name: member.display_name }))
       setEditingMemberId('')
       await loadMembers()
       onUpdated?.()
     } catch (error) {
-      toast?.(error?.message || 'Không thể lưu phân quyền')
+      toast?.(error?.message || t('permsSaveError'))
     } finally {
       setIsSavingPerms(false)
     }
@@ -154,12 +146,12 @@ export function GroupMembersModal({
     const mid = confirmDeleteMember._id || confirmDeleteMember.id
     try {
       const res = await deleteGroupMember(groupId, mid)
-      toast?.(res?.message || `Đã xóa "${confirmDeleteMember.display_name}" khỏi nhóm`)
+      toast?.(res?.message || t('removedToast', { name: confirmDeleteMember.display_name }))
       setConfirmDeleteMember(null)
       await loadMembers()
       onUpdated?.()
     } catch (error) {
-      toast?.(error?.message || 'Không thể xóa thành viên')
+      toast?.(error?.message || t('removeError'))
     }
   }
 
@@ -167,8 +159,8 @@ export function GroupMembersModal({
     <div className="group-modal-backdrop" onClick={onClose}>
       <div className="group-modal-sheet" onClick={(e) => e.stopPropagation()}>
         <div className="group-modal-header">
-          <h2>Thành Viên Nhóm — {group.name}</h2>
-          <button type="button" className="group-modal-close" onClick={onClose} aria-label="Đóng">
+          <h2>{t('title', { name: group.name })}</h2>
+          <button type="button" className="group-modal-close" onClick={onClose} aria-label={t('closeAria')}>
             ✕
           </button>
         </div>
@@ -177,11 +169,11 @@ export function GroupMembersModal({
           {group.invite_code ? (
             <div className="group-invite-box">
               <div>
-                <div className="group-member-sub">MÃ MỜI THAM GIA NHÓM</div>
+                <div className="group-member-sub">{t('inviteCodeLabel')}</div>
                 <div className="group-invite-code">{group.invite_code}</div>
               </div>
               <button type="button" className="group-btn-secondary" onClick={handleCopyInviteCode}>
-                Sao chép mã
+                {t('copyCode')}
               </button>
             </div>
           ) : null}
@@ -189,7 +181,7 @@ export function GroupMembersModal({
           {canManage && pendingMembers.length > 0 ? (
             <section className="group-pending-banner">
               <div className="group-pending-banner-title">
-                Chờ phê duyệt ({pendingMembers.length})
+                {t('pendingTitle', { count: pendingMembers.length })}
               </div>
               <div className="group-member-list">
                 {pendingMembers.map((member) => {
@@ -208,14 +200,14 @@ export function GroupMembersModal({
                             className="group-action-chip primary"
                             onClick={() => handleApprove(member)}
                           >
-                            Duyệt
+                            {t('approve')}
                           </button>
                           <button
                             type="button"
                             className="group-btn-danger"
                             onClick={() => handleReject(member)}
                           >
-                            Từ chối
+                            {t('reject')}
                           </button>
                         </div>
                       </div>
@@ -229,32 +221,32 @@ export function GroupMembersModal({
           {confirmDeleteMember ? (
             <div className="group-pending-banner" role="alertdialog">
               <div className="group-pending-banner-title">
-                Xác nhận xóa "{confirmDeleteMember.display_name}"?
+                {t('confirmDeleteTitle', { name: confirmDeleteMember.display_name })}
               </div>
               <div className="group-pending-banner-desc">
-                Nếu thành viên đã từng chơi trận đấu trong nhóm, lịch sử các ván đấu cũ vẫn được giữ nguyên với trạng thái <strong>Đã rời nhóm</strong>.
+                {t('confirmDeleteDescPrefix')} <strong>{t('confirmDeleteStatus')}</strong>.
               </div>
               <div className="group-member-actions">
                 <button type="button" className="group-btn-danger" onClick={handleConfirmDelete}>
-                  Xác nhận xóa khỏi nhóm
+                  {t('confirmDeleteBtn')}
                 </button>
                 <button
                   type="button"
                   className="group-btn-secondary"
                   onClick={() => setConfirmDeleteMember(null)}
                 >
-                  Hủy
+                  {t('cancelBtn')}
                 </button>
               </div>
             </div>
           ) : null}
 
           <div className="group-member-sub">
-            THÀNH VIÊN ĐANG HOẠT ĐỘNG ({activeMembers.length})
+            {t('activeTitle', { count: activeMembers.length })}
           </div>
 
           {isLoading ? (
-            <div className="group-note-box">Đang tải danh sách thành viên...</div>
+            <div className="group-note-box">{t('loading')}</div>
           ) : (
             <div className="group-member-list">
               {activeMembers.map((member) => {
@@ -267,7 +259,7 @@ export function GroupMembersModal({
                       <div className="group-member-info">
                         <span className="group-member-name">{member.display_name}</span>
                         <span className="group-role-badge">
-                          {isOwner ? 'Chủ nhóm' : 'Thành viên'}
+                          {isOwner ? tRoles('OWNER') : tRoles('MEMBER')}
                         </span>
                       </div>
 
@@ -281,8 +273,8 @@ export function GroupMembersModal({
                                 ? setEditingMemberId(null)
                                 : openPermissionEditor(member)
                             }
-                            title="Phân quyền thành viên"
-                            aria-label="Phân quyền"
+                            title={t('permissionsTitle')}
+                            aria-label={t('permissionsAria')}
                           >
                             <Shield size={16} />
                           </button>
@@ -290,8 +282,8 @@ export function GroupMembersModal({
                             type="button"
                             className="group-member-icon-btn group-member-icon-btn--danger"
                             onClick={() => setConfirmDeleteMember(member)}
-                            title="Xóa thành viên khỏi nhóm"
-                            aria-label="Xóa"
+                            title={t('removeTitle')}
+                            aria-label={t('removeAria')}
                           >
                             <Trash2 size={16} />
                           </button>
@@ -301,21 +293,21 @@ export function GroupMembersModal({
 
                     {editingMemberId === mid ? (
                       <div className="group-perm-box">
-                        {PERMISSION_RESOURCES.map((resItem) => {
-                          const currentActions = draftPermissions[resItem.key] || ['READ']
+                        {PERMISSION_RESOURCE_KEYS.map((resKey) => {
+                          const currentActions = draftPermissions[resKey] || ['READ']
                           return (
-                            <div key={resItem.key} className="group-perm-row">
-                              <span className="group-perm-label">{resItem.label}</span>
+                            <div key={resKey} className="group-perm-row">
+                              <span className="group-perm-label">{t(`resources.${resKey}`)}</span>
                               <div className="group-perm-checks">
-                                {PERMISSION_ACTIONS.map((act) => (
-                                  <label key={act.key} className="group-perm-check">
+                                {PERMISSION_ACTION_KEYS.map((actKey) => (
+                                  <label key={actKey} className="group-perm-check">
                                     <input
                                       type="checkbox"
-                                      checked={currentActions.includes(act.key)}
-                                      disabled={act.key === 'READ'}
-                                      onChange={() => togglePermissionAction(resItem.key, act.key)}
+                                      checked={currentActions.includes(actKey)}
+                                      disabled={actKey === 'READ'}
+                                      onChange={() => togglePermissionAction(resKey, actKey)}
                                     />
-                                    {act.label}
+                                    {t(`actions.${actKey}`)}
                                   </label>
                                 ))}
                               </div>
@@ -329,14 +321,14 @@ export function GroupMembersModal({
                             disabled={isSavingPerms}
                             onClick={() => handleSavePermissions(member)}
                           >
-                            {isSavingPerms ? 'Đang lưu...' : 'Lưu quyền'}
+                            {isSavingPerms ? t('savingPerms') : t('savePerms')}
                           </button>
                           <button
                             type="button"
                             className="group-action-chip"
                             onClick={() => setEditingMemberId('')}
                           >
-                            Đóng
+                            {t('closePerms')}
                           </button>
                         </div>
                       </div>
@@ -350,7 +342,7 @@ export function GroupMembersModal({
           {removedMembers.length > 0 ? (
             <>
               <div className="group-member-sub">
-                ĐÃ RỜI NHÓM — BẢO TOÀN LỊCH SỬ ({removedMembers.length})
+                {t('removedSectionTitle', { count: removedMembers.length })}
               </div>
               <div className="group-member-list">
                 {removedMembers.map((member) => (
@@ -359,10 +351,10 @@ export function GroupMembersModal({
                       <div>
                         <div className="group-member-name">
                           {member.display_name}{' '}
-                          <span className="group-role-badge">Đã rời nhóm</span>
+                          <span className="group-role-badge">{t('removedBadge')}</span>
                         </div>
                         <div className="group-member-sub">
-                          Đã bảo toàn lịch sử {member.stats?.played_count || 0} trận đấu
+                          {t('preservedHistory', { count: member.stats?.played_count || 0 })}
                         </div>
                       </div>
                     </div>

@@ -1,9 +1,11 @@
 import withPWAInit from 'next-pwa'
+import createNextIntlPlugin from 'next-intl/plugin'
 import runtimeCaching from 'next-pwa/cache.js'
 import { fileURLToPath } from 'url'
 import path from 'path'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const withNextIntl = createNextIntlPlugin('./src/i18n/request.js')
 
 const withPWA = withPWAInit({
   dest: 'public',
@@ -96,5 +98,5 @@ const nextConfig = {
   },
 }
 
-export default withPWA(nextConfig)
+export default withPWA(withNextIntl(nextConfig))
 

@@ -1,5 +1,6 @@
+import { useRouter, usePathname } from '../../i18n/navigation'
 import React, { useEffect } from 'react'
-import { useRouter, usePathname } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 import { useShallow } from 'zustand/react/shallow'
 import { useAuthStore } from '../../store/authStore'
 import { useGroupStore } from '../../store/groupStore'
@@ -12,6 +13,7 @@ import { useToast } from '../../hooks/useToast'
 export function ProtectedScreen({ children }) {
   const router = useRouter()
   const pathname = usePathname()
+  const t = useTranslations('auth')
   const { message, visible, show: showToast } = useToast()
 
   const { token, user, isAuthLoading, bootstrap } = useAuthStore(
@@ -54,10 +56,10 @@ export function ProtectedScreen({ children }) {
 
   const hasStoredActiveGroup = Boolean(getActiveGroupId())
 
-  if (isAuthLoading) return <LoadingState label="Đang tải..." />
-  if (!token || !user) return <LoadingState label="Đang chuyển hướng..." />
+  if (isAuthLoading) return <LoadingState label={t('loading')} />
+  if (!token || !user) return <LoadingState label={t('redirecting')} />
   if (!hasLoadedGroups && !hasStoredActiveGroup) {
-    return <LoadingState label="Đang tải nhóm..." />
+    return <LoadingState label={t('loadingGroups')} />
   }
 
   const activeGroups = (groups || []).filter((g) => (g.my_status || 'ACTIVE') === 'ACTIVE')

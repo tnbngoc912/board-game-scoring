@@ -1,6 +1,7 @@
+import { useRouter } from '../i18n/navigation'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { useRouter } from 'next/navigation'
 import Image from 'next/image'
+import { useTranslations } from 'next-intl'
 import { useAuthStore } from '../store/authStore'
 import { usePermissions } from '../hooks/usePermissions'
 import { useGroupStore } from '../store/groupStore'
@@ -16,6 +17,7 @@ import { Toast } from '../components/Toast'
 import { Header } from '../components/Header'
 import { PullToRefresh } from '../components/ui/PullToRefresh'
 import { Icon } from '../components/ui/Icon'
+import { LanguageSwitcher } from '../components/ui/LanguageSwitcher'
 import { useIsStandalone } from '../hooks/useIsStandalone'
 import { useSeasonalEffects } from '../hooks/useChristmasTheme'
 
@@ -23,7 +25,10 @@ const FCM_ENABLED_KEY = 'scorekeeper_fcm_enabled'
 
 export function AccountShell() {
   const router = useRouter()
-  const { user, logout, changePassword, refreshProfile } = useAuthStore()
+  const t = useTranslations('account')
+  const tCommon = useTranslations('common')
+  const tRoles = useTranslations('group.roles')
+  const { user, logout, refreshProfile } = useAuthStore()
   const { message, visible, show: showToast } = useToast()
   const [isPushEnabled, setIsPushEnabled] = useState(false)
   const [isUpdatingPush, setIsUpdatingPush] = useState(false)
@@ -46,10 +51,10 @@ export function AccountShell() {
 
   const roleLabel =
     activeGroup?.my_role === 'OWNER'
-      ? 'Chủ nhóm'
+      ? tRoles('OWNER')
       : activeGroup?.my_role === 'ADMIN'
-        ? 'Quản trị'
-        : 'Thành viên'
+        ? tRoles('ADMIN')
+        : tRoles('MEMBER')
 
   const refreshMemberData = useCallback(async () => {
     if (!activeGroup?.id) {
@@ -102,15 +107,15 @@ export function AccountShell() {
         const { disableFcmNotifications } = await import('../api/firebaseNotifications')
         await disableFcmNotifications()
         setIsPushEnabled(false)
-        showToast('Đã tắt thông báo')
+        showToast(t('notificationsDisabledToast'))
       } else {
         const { enableFcmNotifications } = await import('../api/firebaseNotifications')
         await enableFcmNotifications()
         setIsPushEnabled(true)
-        showToast('Đã bật thông báo')
+        showToast(t('notificationsEnabledToast'))
       }
     } catch (error) {
-      showToast(error?.message || 'Không cập nhật được thông báo')
+      showToast(error?.message || t('notificationsErrorToast'))
     } finally {
       setIsUpdatingPush(false)
     }
@@ -125,9 +130,9 @@ export function AccountShell() {
           <PullToRefresh onRefresh={async () => {
             try {
               await Promise.all([refreshProfile(), refreshMemberData()])
-              showToast('Đã làm mới thông tin tài khoản')
+              showToast(t('refreshedToast'))
             } catch (err) {
-              showToast('Không thể làm mới dữ liệu')
+              showToast(t('refreshErrorToast'))
             }
           }}>
             <div className="account-content">
@@ -151,13 +156,13 @@ export function AccountShell() {
                     )}
                   </div>
                   <div className="account-user-info">
-                    <div className="account-user-name">{user?.name || 'Người dùng ScoreKeeper'}</div>
-                    <div className="account-user-badge">{user?.role || 'Thành viên'}</div>
+                    <div className="account-user-name">{user?.name || t('defaultUserName')}</div>
+                    <div className="account-user-badge">{user?.role || t('defaultRole')}</div>
                   </div>
                 </div>
 
                 <div className="account-email-section">
-                  <div className="account-email-label">EMAIL</div>
+                  <div className="account-email-label">{t('emailLabel')}</div>
                   <div className="account-email-box">
                     <Icon src="/email.png" size={24} color="#38322E" />
                     <span>{user?.email}</span>
@@ -165,15 +170,15 @@ export function AccountShell() {
                 </div>
 
                 <div className="account-email-section">
-                  <div className="account-email-label">CÂU LẠC BỘ / NHÓM CHƠI</div>
+                  <div className="account-email-label">{t('groupLabel')}</div>
                   <GroupInfoCard
                     group={activeGroup}
                     activeGroups={activeGroups}
                     roleLabel={roleLabel}
-                    subtitle={memberCount !== null ? `${memberCount} thành viên` : undefined}
+                    subtitle={memberCount !== null ? t('memberCount', { count: memberCount }) : undefined}
                     onSelectGroup={(nextId) => {
                       selectGroup(nextId)
-                      showToast('Đã chuyển nhóm chơi')
+                      showToast(t('groupSwitchedToast'))
                     }}
                   />
                 </div>
@@ -189,9 +194,9 @@ export function AccountShell() {
                 >
                   <Icon src="/plus-icon.svg" size={24} color="#38322E" />
                   <span style={{ flex: 1, minWidth: 0 }}>
-                    <strong>Thêm & Quản lý Tủ Game Nhóm</strong>
+                    <strong>{t('manageShelfTitle')}</strong>
                     <small>
-                      Thêm từ thư viện mẫu hoặc tạo game mới
+                      {t('manageShelfDesc')}
                     </small>
                   </span>
                   <Icon src="/arrow-right.png" size={16} color="#70655c" style={{ alignSelf: 'center', marginLeft: 'auto', flexShrink: 0 }} />
@@ -207,13 +212,13 @@ export function AccountShell() {
                   <Icon src="/person-user.png" size={24} color="#38322E" />
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <strong style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                      <span>Quản lý Nhóm & Thành viên</span>
+                      <span>{t('manageMembersTitle')}</span>
                       {isAdmin && pendingMemberCount > 0 ? (
                         <span className="group-badge-count">{pendingMemberCount}</span>
                       ) : null}
                     </strong>
                     <small>
-                      Mã mời: {activeGroup.invite_code || 'Đang tải'} • Duyệt & phân quyền
+                      {t('manageMembersDesc', { code: activeGroup.invite_code || t('inviteLoading') })}
                     </small>
                   </span>
                 </button>
@@ -227,8 +232,8 @@ export function AccountShell() {
                 >
                   <Icon src="/home.png" size={24} color="#38322E" />
                   <div className="account-quick-action-text">
-                    <strong>Gia nhập nhóm</strong>
-                    <small>Nhập mã mời</small>
+                    <strong>{t('joinGroupTitle')}</strong>
+                    <small>{t('joinGroupDesc')}</small>
                   </div>
                 </button>
 
@@ -244,13 +249,20 @@ export function AccountShell() {
                     color={isPushEnabled ? "var(--color-brand)" : "#70655C"}
                   />
                   <div className="account-quick-action-text">
-                    <strong>Thông báo</strong>
+                    <strong>{t('notificationsTitle')}</strong>
                     <small>
-                      {isUpdatingPush ? 'Đang cập nhật...' : isPushEnabled ? 'Đang bật' : 'Đang tắt'}
+                      {isUpdatingPush ? t('notificationsUpdating') : isPushEnabled ? t('notificationsOn') : t('notificationsOff')}
                     </small>
                   </div>
                 </button>
               </div>
+
+              <LanguageSwitcher
+                variant="row"
+                onChanged={(nextLocale) =>
+                  showToast(nextLocale === 'en' ? tCommon('language.switchedToEn') : tCommon('language.switchedToVi'))
+                }
+              />
 
               <button
                 className="btn-account-action btn-account-action-with-meta"
@@ -260,13 +272,13 @@ export function AccountShell() {
                 onClick={() => {
                   const next = !isSeasonalEnabled
                   toggleSeasonalEffects()
-                  showToast(next ? 'Đã bật hiệu ứng theo mùa' : 'Đã tắt hiệu ứng theo mùa')
+                  showToast(next ? t('seasonalOnToast') : t('seasonalOffToast'))
                 }}
               >
                 <span style={{ flex: 1, minWidth: 0 }}>
-                  <strong>Hiệu ứng theo mùa</strong>
+                  <strong>{t('seasonalTitle')}</strong>
                   <small>
-                    Trang trí dịp lễ (Giáng Sinh, Tết...)
+                    {t('seasonalDesc')}
                   </small>
                 </span>
                 <span
@@ -283,7 +295,7 @@ export function AccountShell() {
                 onClick={() => router.push('/change-password')}
               >
                 <Icon src="/change-pass.png" size={24} color="#38322E" />
-                Đổi mật khẩu
+                {t('changePassword')}
               </button>
 
               <button 
@@ -292,13 +304,13 @@ export function AccountShell() {
                 onClick={handleLogout}
               >
                 <Icon src="/logout.png" size={24} color="#38322E" />
-                Đăng xuất
+                {t('logout')}
               </button>
             </div>
 
             <div className="account-footer">
               <div className="account-footer-brand">BGSCORE</div>
-              <div className="account-footer-version">Version 1.0.0 (Build 100)</div>
+              <div className="account-footer-version">{t('version')}</div>
             </div>
           </div>
           </PullToRefresh>

@@ -1,0 +1,106 @@
+{
+  "brand": {
+    "name": "HomeBoard",
+    "appName": "BGScore",
+    "tagline": "Free mobile-friendly board game scorekeeper and play log for your playgroup."
+  },
+  "language": {
+    "label": "Language",
+    "description": "Switch display language (Tiếng Việt / English)",
+    "ariaLabel": "Select display language",
+    "switchedToVi": "Đã chuyển sang Tiếng Việt",
+    "switchedToEn": "Switched to English"
+  },
+  "nav": {
+    "ariaLabel": "Main navigation",
+    "home": "Home",
+    "history": "Plays",
+    "achievements": "Awards",
+    "account": "Account"
+  },
+  "header": {
+    "back": "Back",
+    "close": "Close"
+  },
+  "actions": {
+    "cancel": "Cancel",
+    "save": "Save",
+    "confirm": "Confirm",
+    "close": "Close",
+    "delete": "Delete",
+    "retry": "Try again",
+    "reload": "Reload",
+    "reloadPage": "Reload page",
+    "search": "Search",
+    "filter": "Filter",
+    "reset": "Reset",
+    "apply": "Apply",
+    "viewAll": "View all",
+    "copy": "Copy",
+    "copied": "Copied",
+    "add": "Add",
+    "edit": "Edit",
+    "create": "Create",
+    "back": "Back",
+    "continue": "Continue",
+    "done": "Done",
+    "loading": "Loading..."
+  },
+  "states": {
+    "loading": "Loading data...",
+    "emptyTitle": "No data yet",
+    "errorTitle": "Something went wrong",
+    "offline": "No internet connection",
+    "chunkLoadTitle": "Unable to load page resources",
+    "chunkLoadMessage": "Your network connection is unstable or the app was just updated. Please reload the page.",
+    "genericErrorTitle": "Something went wrong",
+    "genericErrorMessage": "The error has been logged. Please try reloading the page.",
+    "globalChunkTitle": "Unable to load app resources",
+    "globalErrorTitle": "Application error",
+    "globalErrorMessage": "An automatic error report has been sent. Please try again."
+  },
+  "units": {
+    "players": "{count} players",
+    "playersRange": "{min}–{max} players",
+    "playersPlus": "{min}+ players",
+    "minutes": "{count} min",
+    "minutesRange": "{min}–{max} min",
+    "pointsShort": "pts",
+    "wins": "{count} wins",
+    "matches": "{count} plays",
+    "members": "{count} members",
+    "flexible": "Flexible"
+  },
+  "scoringTypes": {
+    "COLUMN_BASED": "Category Scoring",
+    "TOTAL_SCORE_ONLY": "Total Score",
+    "WINNER_ONLY": "Win / Loss Only"
+  },
+  "roles": {
+    "OWNER": "Owner",
+    "ADMIN": "Admin",
+    "MEMBER": "Member",
+    "USER": "Member"
+  },
+  "pwa": {
+    "iosInstallTitle": "Add to Home Screen",
+    "iosInstallIntroPrefix": "Install",
+    "iosInstallIntroSuffix": "on your phone for a smooth native-like experience:",
+    "iosInstallStep1Prefix": "Tap the",
+    "iosInstallStep1Strong": "Share",
+    "iosInstallStep1Suffix": "button in Safari's bottom toolbar.",
+    "iosInstallStep2Prefix": "Scroll down and select",
+    "iosInstallStep2Strong": "Add to Home Screen",
+    "dismiss": "Got it"
+  },
+  "notifications": {
+    "bannerAria": "Enable notifications",
+    "promptTitle": "Get notified when someone comments?",
+    "later": "Later",
+    "enableNow": "Enable now",
+    "enabling": "Enabling...",
+    "enabledToast": "Notifications enabled",
+    "enableErrorToast": "Unable to enable notifications",
+    "newComment": "New comment"
+  }
+}

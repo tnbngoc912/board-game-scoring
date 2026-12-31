@@ -19,6 +19,20 @@ const AUTH_TOKEN_KEY = 'scorekeeper_auth_token'
 const ACTIVE_GROUP_KEY = 'active_group_id'
 let authToken = null
 let activeGroupId = null
+let currentLocale = null
+
+export function setCurrentLocale(locale) {
+  currentLocale = locale === 'en' ? 'en' : 'vi'
+}
+
+export function getCurrentLocale() {
+  if (currentLocale) return currentLocale
+  if (typeof document !== 'undefined') {
+    const htmlLang = document.documentElement?.lang || ''
+    if (htmlLang.toLowerCase().startsWith('en')) return 'en'
+  }
+  return 'vi'
+}
 
 function readStoredToken() {
   if (typeof window === 'undefined') return null
@@ -99,6 +113,7 @@ function triggerTokenExpired() {
 async function request(path, options = {}) {
   const token = getAuthToken()
   const groupId = getActiveGroupId()
+  const locale = getCurrentLocale()
   const method = (options.method || 'GET').toUpperCase()
   let response
   try {
@@ -106,6 +121,7 @@ async function request(path, options = {}) {
       ...options,
       headers: {
         'Content-Type': 'application/json',
+        'Accept-Language': locale,
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(groupId ? { 'X-Group-Id': groupId } : {}),
         ...options.headers,
@@ -153,6 +169,7 @@ async function request(path, options = {}) {
 async function requestFormData(path, formData, options = {}, retries = 2) {
   const token = getAuthToken()
   const groupId = getActiveGroupId()
+  const locale = getCurrentLocale()
   const timeoutMs = options.timeout || 25000
 
   for (let attempt = 0; attempt <= retries; attempt++) {
@@ -165,6 +182,7 @@ async function requestFormData(path, formData, options = {}, retries = 2) {
         signal: controller.signal,
         method: options.method || 'POST',
         headers: {
+          'Accept-Language': locale,
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
           ...(groupId ? { 'X-Group-Id': groupId } : {}),
           ...options.headers,
@@ -671,7 +689,11 @@ export async function uploadMatchImages(files = [], onProgress = null) {
       )
 
       if (!presigned?.uploadUrl) {
-        throw new Error('Máy chủ không cung cấp URL tải lên R2')
+        throw new Error(
+          getCurrentLocale() === 'en'
+            ? 'Server did not provide an R2 upload URL'
+            : 'Máy chủ không cung cấp URL tải lên R2',
+        )
       }
 
       if (onProgress) onProgress(25)
@@ -687,7 +709,11 @@ export async function uploadMatchImages(files = [], onProgress = null) {
       results.push(uploadedItem)
     } catch (r2Error) {
       console.error('Lỗi upload Cloudflare R2:', r2Error)
-      throw new Error(`Tải ảnh ${file.name} lên Cloudflare R2 thất bại. Vui lòng thử lại.`)
+      throw new Error(
+        getCurrentLocale() === 'en'
+          ? `Failed to upload ${file.name} to Cloudflare R2. Please try again.`
+          : `Tải ảnh ${file.name} lên Cloudflare R2 thất bại. Vui lòng thử lại.`,
+      )
     }
   }
 
@@ -697,6 +723,13 @@ export async function uploadMatchImages(files = [], onProgress = null) {
 export async function deleteMatch(matchId) {
   return request(`/matches/${matchId}`, {
     method: 'DELETE',
+  })
+}
+
+export async function updateUserPreferences({ preferred_locale }) {
+  return request('/users/me/preferences', {
+    method: 'PATCH',
+    body: JSON.stringify({ preferred_locale }),
   })
 }
 

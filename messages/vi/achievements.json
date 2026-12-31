@@ -1,0 +1,21 @@
+{
+  "title": "Thành tích của bạn",
+  "defaultPlayer": "Người chơi",
+  "none": "Chưa có",
+  "totalPlays": "TỔNG VÁN CHƠI",
+  "gamesPlayed": "SỐ GAME ĐÃ CHƠI",
+  "winRate": "TỈ LỆ THẮNG",
+  "totalWins": "SỐ VÁN THẮNG",
+  "lastPlaces": "SỐ VÁN CHÓT",
+  "recentPlay": "LẦN CHƠI GẦN ĐÂY",
+  "gameLabel": "GAME",
+  "mostPlayed": "GAME CHƠI NHIỀU NHẤT",
+  "mostWon": "GAME CHƠI GIỎI NHẤT",
+  "mostLost": "GAME CHƠI GÀ NHẤT",
+  "leastRecentTitle": "GAME LÂU RỒI CHƯA CHƠI",
+  "lastPlayedAt": "Lần cuối chơi hồi {date}",
+  "noData": "Chưa có dữ liệu",
+  "topRecordsTitle": "NHỮNG GAME BẠN CÓ ĐIỂM CAO KỶ LỤC",
+  "bestScore": "{score} điểm",
+  "noRecords": "Chưa có dữ liệu điểm kỷ lục"
+}

@@ -1,24 +1,16 @@
 import React from 'react'
+import { useLocale } from 'next-intl'
 import clsx from 'clsx'
 
-/**
- * Component SwitchTabs tái sử dụng (Segmented Control).
- * Có hiệu ứng sliding pill indicator chạy trơn tru qua lại bằng CSS Transform.
- * Không bị lỗi layout shift khi form bên dưới thay đổi kích thước.
- *
- * @param {Array<{ value: string, label: React.ReactNode, icon?: React.ReactNode }>} options Danh sách các tab
- * @param {string} value Giá trị tab đang chọn
- * @param {(val: string) => void} onChange Callback khi đổi tab
- * @param {string} className Class tùy biến thêm
- * @param {string} ariaLabel Nhãn accessibility cho tablist
- */
 export function SwitchTabs({
   options = [],
   value,
   onChange,
   className,
-  ariaLabel = 'Chuyển đổi chế độ',
+  ariaLabel,
 }) {
+  const locale = useLocale()
+  const resolvedAriaLabel = ariaLabel ?? (locale === 'en' ? 'Switch mode' : 'Chuyển đổi chế độ')
   const activeIndex = Math.max(0, options.findIndex((opt) => opt.value === value))
   const count = Math.max(1, options.length)
 
@@ -26,7 +18,7 @@ export function SwitchTabs({
     <div
       className={clsx('switch-tabs-container', className)}
       role="tablist"
-      aria-label={ariaLabel}
+      aria-label={resolvedAriaLabel}
     >
       <span
         className="switch-tab-pill-track"

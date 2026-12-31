@@ -1,7 +1,7 @@
 import React from 'react'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, fireEvent, cleanup } from '@testing-library/react'
-import ErrorPage from '../../../src/app/error'
+import ErrorPage from '../../../src/app/[locale]/error'
 import GlobalError from '../../../src/app/global-error'
 import { reportClientError } from '../../../src/lib/errorReporter'
 import {

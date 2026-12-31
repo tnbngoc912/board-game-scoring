@@ -1,7 +1,9 @@
 import React, { useMemo } from 'react'
+import { useTranslations } from 'next-intl'
 import '../../styles/components/match-factions-list.css'
 
 export function MatchFactionsList({ players = [], factions = [] }) {
+  const t = useTranslations('game.factions')
   const factionsMap = useMemo(() => {
     const map = new Map()
     ;(factions || []).forEach((f) => {
@@ -19,9 +21,9 @@ export function MatchFactionsList({ players = [], factions = [] }) {
   }
 
   return (
-    <section className="match-factions-card" aria-label="Phe hoặc nhân vật">
+    <section className="match-factions-card" aria-label={t('listAria')}>
       <div className="match-factions-header">
-        <h3 className="match-factions-title">Phe / Nhân vật</h3>
+        <h3 className="match-factions-title">{t('listTitle')}</h3>
       </div>
       <div className="match-factions-grid">
         {playersWithFaction.map((player) => {

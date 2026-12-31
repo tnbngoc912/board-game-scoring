@@ -1,7 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react'
+import { useTranslations } from 'next-intl'
 import { Icon } from './Icon'
 
-export function Select({ value, onChange, options, placeholder = 'Chọn...', searchable = false, searchPlaceholder = 'Tìm kiếm...' }) {
+export function Select({ value, onChange, options, placeholder, searchable = false, searchPlaceholder }) {
+  const t = useTranslations('seo.select')
+  const resolvedPlaceholder = placeholder ?? t('placeholder')
+  const resolvedSearchPlaceholder = searchPlaceholder ?? t('searchPlaceholder')
   const [isOpen, setIsOpen] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
   const dropdownRef = useRef(null)
@@ -54,7 +58,7 @@ export function Select({ value, onChange, options, placeholder = 'Chọn...', se
         aria-haspopup="listbox"
         aria-expanded={isOpen}
       >
-        <span>{selectedOption ? selectedOption.label : placeholder}</span>
+        <span>{selectedOption ? selectedOption.label : resolvedPlaceholder}</span>
         <Icon
           src="/down.png"
           color="#70655C"
@@ -71,7 +75,7 @@ export function Select({ value, onChange, options, placeholder = 'Chọn...', se
                 ref={searchInputRef}
                 type="text"
                 className="custom-select-search-input"
-                placeholder={searchPlaceholder}
+                placeholder={resolvedSearchPlaceholder}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -94,7 +98,7 @@ export function Select({ value, onChange, options, placeholder = 'Chọn...', se
               </li>
             ))
           ) : (
-            <li className="custom-select-no-results">Không tìm thấy kết quả</li>
+            <li className="custom-select-no-results">{t('noResults')}</li>
           )}
         </ul>
       ) : null}

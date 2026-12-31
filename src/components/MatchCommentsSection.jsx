@@ -1,29 +1,30 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import Image from 'next/image'
+import { useLocale, useTranslations } from 'next-intl'
 import { getMatchComments, createMatchComment, deleteMatchComment } from '../api/backendService'
 import { connectMatchComments } from '../api/matchRealtime'
+import { getIntlLocale } from '../utils/formatters'
 import { Icon } from './ui/Icon'
-import { Button } from './ui/Button'
 import { NotificationPrompt } from './notifications/NotificationPrompt'
 
-function normalizeComment(comment) {
+function normalizeComment(comment, defaultUserName = 'Người chơi') {
   return {
     id: String(comment.id || comment._id || ''),
     content: comment.content || '',
     createdAt: comment.created_at || comment.createdAt || '',
     user: {
       id: comment.user?.id || comment.user?._id || comment.user_id || '',
-      name: comment.user?.name || comment.user_name || 'Người chơi',
+      name: comment.user?.name || comment.user_name || defaultUserName,
       avatarUrl: comment.user?.avatar_url || comment.user?.avatarUrl || '',
     },
   }
 }
 
-function formatCommentTime(value) {
+function formatCommentTime(value, locale = 'vi') {
   const date = value ? new Date(value) : null
   if (!date || Number.isNaN(date.getTime())) return ''
 
-  return date.toLocaleString('vi-VN', {
+  return date.toLocaleString(getIntlLocale(locale), {
     hour: '2-digit',
     minute: '2-digit',
     day: '2-digit',
@@ -32,21 +33,24 @@ function formatCommentTime(value) {
   }).replace(',', ' -')
 }
 
-function appendUniqueComment(comments, nextComment) {
-  const normalized = normalizeComment(nextComment)
+function appendUniqueComment(comments, nextComment, defaultUserName) {
+  const normalized = normalizeComment(nextComment, defaultUserName)
   if (!normalized.id) return comments
   if (comments.some((comment) => comment.id === normalized.id)) return comments
   return [...comments, normalized]
 }
 
-function mergeUniqueComments(primaryComments, secondaryComments) {
+function mergeUniqueComments(primaryComments, secondaryComments, defaultUserName) {
   return secondaryComments.reduce(
-    (mergedComments, comment) => appendUniqueComment(mergedComments, comment),
-    primaryComments.map(normalizeComment)
+    (mergedComments, comment) => appendUniqueComment(mergedComments, comment, defaultUserName),
+    primaryComments.map((comment) => normalizeComment(comment, defaultUserName))
   )
 }
 
 export function MatchCommentsSection({ matchId, currentUser, toast }) {
+  const locale = useLocale()
+  const t = useTranslations('history.comments')
+  const defaultUserName = t('defaultUser')
   const [comments, setComments] = useState([])
   const [draft, setDraft] = useState('')
   const [isLoading, setIsLoading] = useState(false)
@@ -65,10 +69,10 @@ export function MatchCommentsSection({ matchId, currentUser, toast }) {
     getMatchComments(matchId)
       .then((items) => {
         if (!isMounted) return
-        setComments((current) => mergeUniqueComments(items, current))
+        setComments((current) => mergeUniqueComments(items, current, defaultUserName))
       })
       .catch(() => {
-        if (isMounted) toast('Không tải được bình luận')
+        if (isMounted) toast(t('loadError'))
       })
       .finally(() => {
         if (isMounted) setIsLoading(false)
@@ -78,7 +82,7 @@ export function MatchCommentsSection({ matchId, currentUser, toast }) {
       matchId,
       (comment) => {
         if (isMounted) {
-          setComments((current) => appendUniqueComment(current, comment))
+          setComments((current) => appendUniqueComment(current, comment, defaultUserName))
         }
       },
       (deletedCommentId) => {
@@ -96,7 +100,7 @@ export function MatchCommentsSection({ matchId, currentUser, toast }) {
       socket?.emit('match:leave', matchId)
       socket?.disconnect()
     }
-  }, [matchId, toast])
+  }, [matchId, toast, t, defaultUserName])
 
   // Submit comment
   const handleSubmit = useCallback(async (event) => {
@@ -107,14 +111,14 @@ export function MatchCommentsSection({ matchId, currentUser, toast }) {
     setIsSending(true)
     try {
       const comment = await createMatchComment(matchId, content)
-      setComments((current) => appendUniqueComment(current, comment))
+      setComments((current) => appendUniqueComment(current, comment, defaultUserName))
       setDraft('')
     } catch (error) {
-      toast(error?.message || 'Không gửi được bình luận')
+      toast(error?.message || t('sendError'))
     } finally {
       setIsSending(false)
     }
-  }, [draft, isSending, matchId, toast])
+  }, [draft, isSending, matchId, toast, t, defaultUserName])
 
   const handleDraftKeyDown = useCallback((event) => {
     if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent?.isComposing) return
@@ -136,9 +140,9 @@ export function MatchCommentsSection({ matchId, currentUser, toast }) {
     try {
       await deleteMatchComment(matchId, commentId)
       setComments((current) => current.filter((c) => c.id !== commentId))
-      toast('Đã xóa bình luận')
+      toast(t('deleteSuccess'))
     } catch (error) {
-      toast(error?.message || 'Không thể xóa bình luận')
+      toast(error?.message || t('deleteError'))
     } finally {
       setDeletingIds((prev) => {
         const next = new Set(prev)
@@ -146,20 +150,20 @@ export function MatchCommentsSection({ matchId, currentUser, toast }) {
         return next
       })
     }
-  }, [matchId, deletingIds, toast])
+  }, [matchId, deletingIds, toast, t])
 
   return (
-    <section className="match-comments-section" aria-label="Bình luận trận đấu">
+    <section className="match-comments-section" aria-label={t('sectionAria')}>
       <NotificationPrompt toast={toast} activeStep="history-detail" />
       <div className="match-comments-heading">
-        <h2>Bình luận</h2>
-        <span>({comments.length} bình luận)</span>
+        <h2>{t('title')}</h2>
+        <span>{t('count', { count: comments.length })}</span>
       </div>
 
       <div className="match-comments-list" aria-busy={isLoading}>
-        {isLoading ? <p className="match-comments-empty">Đang tải bình luận...</p> : null}
+        {isLoading ? <p className="match-comments-empty">{t('loading')}</p> : null}
         {!isLoading && comments.length === 0 ? (
-          <p className="match-comments-empty">Chưa có bình luận nào. Mở màn trước đi.</p>
+          <p className="match-comments-empty">{t('empty')}</p>
         ) : null}
         {comments.map((comment) => {
           const isOwner = currentUser && String(comment.user.id) === String(currentUser.id)
@@ -183,7 +187,7 @@ export function MatchCommentsSection({ matchId, currentUser, toast }) {
                 <div className="match-comment-details">
                   <div className="match-comment-meta">
                     <strong className="match-comment-user">{comment.user.name}</strong>
-                    <span className="match-comment-time">{formatCommentTime(comment.createdAt)}</span>
+                    <span className="match-comment-time">{formatCommentTime(comment.createdAt, locale)}</span>
                   </div>
                   <p className="match-comment-text">{comment.content}</p>
                 </div>
@@ -192,7 +196,7 @@ export function MatchCommentsSection({ matchId, currentUser, toast }) {
                   <div className="match-comment-actions">
                     {showWarning ? (
                       <span className="match-comment-delete-warning">
-                        Chỉ có thể xóa trong vòng 7 ngày.
+                        {t('deleteWindowHint')}
                       </span>
                     ) : (
                       <span className="match-comment-delete-warning" />
@@ -202,10 +206,10 @@ export function MatchCommentsSection({ matchId, currentUser, toast }) {
                       className="match-comment-delete-btn"
                       onClick={() => handleDelete(comment.id)}
                       disabled={deletingIds.has(comment.id)}
-                      aria-label="Xóa bình luận"
+                      aria-label={t('deleteAria')}
                     >
                       <Icon src="/trash.png" color="#FFFFFF" size={16} />
-                      <span>Xóa</span>
+                      <span>{t('delete')}</span>
                     </button>
                   </div>
                 ) : null}
@@ -222,7 +226,7 @@ export function MatchCommentsSection({ matchId, currentUser, toast }) {
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               onKeyDown={handleDraftKeyDown}
-              placeholder="Để lại bình luận về ván chơi này..."
+              placeholder={t('placeholder')}
               maxLength={1000}
               rows={1}
             />
@@ -231,13 +235,13 @@ export function MatchCommentsSection({ matchId, currentUser, toast }) {
             type="submit"
             className="match-comment-send-btn"
             disabled={!draft.trim() || isSending}
-            aria-label="Gửi bình luận"
+            aria-label={t('sendAria')}
           >
             <Icon src="/send.png" color="#FFFFFF" size={24} />
           </button>
         </form>
       ) : (
-        <p className="match-comments-empty">Đăng nhập để bình luận.</p>
+        <p className="match-comments-empty">{t('loginRequired')}</p>
       )}
     </section>
   )

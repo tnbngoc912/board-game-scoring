@@ -1,4 +1,5 @@
 import React from 'react'
+import { useTranslations } from 'next-intl'
 
 export function GroupHeaderBar({
   activeGroups = [],
@@ -12,21 +13,22 @@ export function GroupHeaderBar({
   onOpenCatalogModal,
   onOpenQuickCreateModal,
 }) {
+  const t = useTranslations('group')
   if (!activeGroup) return null
 
   const roleLabel =
     activeGroup.my_role === 'OWNER'
-      ? 'Chủ nhóm'
+      ? t('roles.OWNER')
       : activeGroup.my_role === 'ADMIN'
-        ? 'Quản trị'
-        : 'Thành viên'
+        ? t('roles.ADMIN')
+        : t('roles.MEMBER')
 
   return (
-    <section className="group-header-bar" aria-label="Không gian nhóm hiện tại">
+    <section className="group-header-bar" aria-label={t('headerBar.ariaLabel')}>
       <div className="group-switcher-left">
         <select
           className="group-switcher-select"
-          aria-label="Chuyển đổi nhóm"
+          aria-label={t('headerBar.switchAria')}
           value={activeGroup.id}
           onChange={(e) => {
             if (e.target.value === '__ADD_GROUP__') {
@@ -41,7 +43,7 @@ export function GroupHeaderBar({
               🎲 {g.name}
             </option>
           ))}
-          <option value="__ADD_GROUP__">+ Nhập mã / Tạo nhóm mới...</option>
+          <option value="__ADD_GROUP__">{t('headerBar.addGroupOption')}</option>
         </select>
 
         <span className="group-role-badge">{roleLabel}</span>
@@ -53,7 +55,7 @@ export function GroupHeaderBar({
           className="group-action-chip"
           onClick={onOpenMembersModal}
         >
-          👥 Thành viên
+          👥 {t('headerBar.membersBtn')}
           {canManageGroup && pendingMemberCount > 0 ? (
             <span className="group-badge-count">{pendingMemberCount}</span>
           ) : null}
@@ -66,14 +68,14 @@ export function GroupHeaderBar({
               className="group-action-chip"
               onClick={onOpenCatalogModal}
             >
-              + Thư viện mẫu
+              {t('headerBar.catalogBtn')}
             </button>
             <button
               type="button"
               className="group-action-chip primary"
               onClick={onOpenQuickCreateModal}
             >
-              + Tạo game nhanh
+              {t('headerBar.quickCreateBtn')}
             </button>
           </>
         ) : null}

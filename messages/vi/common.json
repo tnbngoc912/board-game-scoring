@@ -1,0 +1,106 @@
+{
+  "brand": {
+    "name": "HomeBoard",
+    "appName": "BGScore",
+    "tagline": "Ứng dụng web tính điểm, ghi điểm và lưu lịch sử chơi board game miễn phí trên điện thoại."
+  },
+  "language": {
+    "label": "Ngôn ngữ",
+    "description": "Chuyển ngôn ngữ hiển thị (Tiếng Việt / English)",
+    "ariaLabel": "Chọn ngôn ngữ hiển thị",
+    "switchedToVi": "Đã chuyển sang Tiếng Việt",
+    "switchedToEn": "Switched to English"
+  },
+  "nav": {
+    "ariaLabel": "Dieu huong chinh",
+    "home": "Trang chủ",
+    "history": "Lịch sử",
+    "achievements": "Thành tựu",
+    "account": "Tài khoản"
+  },
+  "header": {
+    "back": "Quay lại",
+    "close": "Đóng"
+  },
+  "actions": {
+    "cancel": "Hủy",
+    "save": "Lưu",
+    "confirm": "Xác nhận",
+    "close": "Đóng",
+    "delete": "Xóa",
+    "retry": "Thử lại",
+    "reload": "Tải lại",
+    "reloadPage": "Tải lại trang",
+    "search": "Tìm kiếm",
+    "filter": "Bộ lọc",
+    "reset": "Đặt lại",
+    "apply": "Áp dụng",
+    "viewAll": "Xem tất cả",
+    "copy": "Sao chép",
+    "copied": "Đã sao chép",
+    "add": "Thêm",
+    "edit": "Chỉnh sửa",
+    "create": "Tạo mới",
+    "back": "Quay lại",
+    "continue": "Tiếp tục",
+    "done": "Hoàn tất",
+    "loading": "Đang tải..."
+  },
+  "states": {
+    "loading": "Đang tải dữ liệu...",
+    "emptyTitle": "Chưa có dữ liệu",
+    "errorTitle": "Đã có lỗi xảy ra",
+    "offline": "Không có kết nối mạng",
+    "chunkLoadTitle": "Không thể tải tài nguyên trang",
+    "chunkLoadMessage": "Kết nối mạng không ổn định hoặc ứng dụng vừa được cập nhật. Vui lòng tải lại trang.",
+    "genericErrorTitle": "Đã có lỗi xảy ra",
+    "genericErrorMessage": "Hệ thống đã ghi nhận sự cố. Vui lòng thử tải lại trang.",
+    "globalChunkTitle": "Không thể tải tài nguyên ứng dụng",
+    "globalErrorTitle": "Ứng dụng gặp sự cố",
+    "globalErrorMessage": "Hệ thống đã tự động gửi báo cáo lỗi. Vui lòng thử lại."
+  },
+  "units": {
+    "players": "{count} người",
+    "playersRange": "{min}–{max} người",
+    "playersPlus": "{min}+ người",
+    "minutes": "{count} phút",
+    "minutesRange": "{min}–{max} phút",
+    "pointsShort": "đ",
+    "wins": "{count} thắng",
+    "matches": "{count} ván",
+    "members": "{count} thành viên",
+    "flexible": "Linh hoạt"
+  },
+  "scoringTypes": {
+    "COLUMN_BASED": "Tính theo từng hạng mục",
+    "TOTAL_SCORE_ONLY": "Nhập tổng điểm",
+    "WINNER_ONLY": "Chỉ chọn người thắng"
+  },
+  "roles": {
+    "OWNER": "Chủ nhóm",
+    "ADMIN": "Quản trị",
+    "MEMBER": "Thành viên",
+    "USER": "Thành viên"
+  },
+  "pwa": {
+    "iosInstallTitle": "Thêm vào màn hình chính",
+    "iosInstallIntroPrefix": "Cài đặt",
+    "iosInstallIntroSuffix": "vào điện thoại để trải nghiệm mượt mà như ứng dụng gốc:",
+    "iosInstallStep1Prefix": "Nhấn vào nút",
+    "iosInstallStep1Strong": "Chia sẻ",
+    "iosInstallStep1Suffix": "ở thanh công cụ phía dưới Safari.",
+    "iosInstallStep2Prefix": "Cuộn xuống dưới và chọn",
+    "iosInstallStep2Strong": "Thêm vào MH chính (Add to Home Screen)",
+    "dismiss": "Tôi đã hiểu"
+  },
+  "notifications": {
+    "bannerAria": "Bật thông báo",
+    "promptTitle": "Bật thông báo khi có bình luận mới?",
+    "later": "Để sau",
+    "enableNow": "Bật luôn khỏi quên",
+    "enabling": "Đang bật...",
+    "enabledToast": "Đã bật thông báo",
+    "enableErrorToast": "Không bật được thông báo",
+    "newComment": "Bình luận mới"
+  }
+}

@@ -1,7 +1,7 @@
 'use client'
 
+import { usePathname } from '../../i18n/navigation'
 import { useLayoutEffect } from 'react'
-import { usePathname } from 'next/navigation'
 
 export function ScrollRestorer() {
   const pathname = usePathname()

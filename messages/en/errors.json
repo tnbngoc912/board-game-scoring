@@ -1,0 +1,8 @@
+{
+  "UNAUTHORIZED": "Please sign in to continue",
+  "FORBIDDEN": "You do not have permission to perform this action",
+  "NOT_FOUND": "Resource not found",
+  "VALIDATION_ERROR": "Invalid input data",
+  "NETWORK_ERROR": "Unable to reach the server. Please check your connection.",
+  "INTERNAL_ERROR": "Something went wrong. Please try again later."
+}

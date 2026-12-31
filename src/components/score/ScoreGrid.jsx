@@ -1,4 +1,5 @@
 import React from 'react'
+import { useTranslations } from 'next-intl'
 import {
   ScoreGridCheckboxCell,
   ScoreGridWinnerSelectCell,
@@ -29,12 +30,13 @@ export function ScoreGrid({
   onCellFocus,
   onCellBlur,
 }) {
+  const t = useTranslations('game.grid')
   const isTotalScoreOnly = mode === 'TOTAL_SCORE_ONLY'
   const isWinnerOnly = mode === 'WINNER_ONLY'
   const displayRows = isTotalScoreOnly
     ? (rows || []).slice(0, 1)
     : isWinnerOnly
-    ? [{ id: 'winner', name: 'Winner' }]
+    ? [{ id: 'winner', name: t('winner') }]
     : (rows || [])
 
   return (
@@ -58,7 +60,7 @@ export function ScoreGrid({
         {isWinnerOnly ? (
           <React.Fragment key="winner">
             <ScoreGridLabelCell sticky={stickyHeader} winnerOnly={true}>
-              Winner
+              {t('winner')}
             </ScoreGridLabelCell>
             <ScoreGridSpacer bordered />
             {players.map((player) => {
@@ -72,11 +74,11 @@ export function ScoreGrid({
                   key={player.id}
                   checked={isWin}
                   onChange={() => onWinnerChange?.(player.id)}
-                  ariaLabel={`Chọn ${player.name} là người thắng`}
+                  ariaLabel={t('selectWinnerAria', { name: player.name })}
                 />
               ) : (
                 <ScoreGridWinnerCell key={player.id} winning={isWin} winnerOnly={true}>
-                  {isWin ? '' : <Icon src="/face-frown-slight.png" color="#A3988F" size={24} ariaLabel="Người thua" />}
+                  {isWin ? '' : <Icon src="/face-frown-slight.png" color="#A3988F" size={24} ariaLabel={t('loserAria')} />}
                 </ScoreGridWinnerCell>
               )
             })}
@@ -123,7 +125,7 @@ export function ScoreGrid({
 
         {!isTotalScoreOnly && !isWinnerOnly && showTotal ? (
           <>
-            <ScoreGridTotalLabelCell sticky={stickyHeader}>Tổng</ScoreGridTotalLabelCell>
+            <ScoreGridTotalLabelCell sticky={stickyHeader}>{t('total')}</ScoreGridTotalLabelCell>
             <ScoreGridSpacer bordered />
             {players.map((player) => (
               <ScoreGridWinnerCell

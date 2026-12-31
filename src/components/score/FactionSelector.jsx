@@ -1,4 +1,5 @@
 import React from 'react'
+import { useTranslations } from 'next-intl'
 import { Select } from '../ui/Select'
 import '../../styles/components/faction-selector.css'
 
@@ -8,27 +9,28 @@ export function FactionSelector({
   playerFactions = {},
   onFactionChange,
 }) {
+  const t = useTranslations('game.factions')
+
   if (!factions || factions.length === 0 || !players || players.length === 0) {
     return null
   }
 
   return (
-    <section className="faction-selector-card" aria-label="Chọn phe hoặc nhân vật">
+    <section className="faction-selector-card" aria-label={t('selectorAria')}>
       <div className="faction-selector-header">
         <div className="faction-selector-title-wrap">
-          <h3 className="faction-selector-title">Chọn phe / Nhân vật</h3>
-          <span className="faction-selector-badge">Bắt buộc</span>
+          <h3 className="faction-selector-title">{t('selectorTitle')}</h3>
+          <span className="faction-selector-badge">{t('requiredBadge')}</span>
         </div>
       </div>
       <p className="faction-selector-desc">
-        Mỗi người chơi chọn 1 phe hoặc nhân vật riêng biệt cho ván đấu.
+        {t('selectorDesc')}
       </p>
 
       <div className="faction-selector-list">
         {players.map((player) => {
           const currentFactionId = playerFactions[player.id] || ''
 
-          // Danh sách các phe đã được người khác chọn
           const takenFactionIds = new Set(
             players
               .filter((other) => other.id !== player.id && playerFactions[other.id])
@@ -36,12 +38,12 @@ export function FactionSelector({
           )
 
           const options = [
-            { value: '', label: 'Chọn phe...' },
+            { value: '', label: t('placeholder') },
             ...factions.map((f) => {
               const isTaken = takenFactionIds.has(f.id)
               return {
                 value: f.id,
-                label: isTaken ? `${f.name} (Đã chọn)` : f.name,
+                label: isTaken ? t('takenSuffix', { name: f.name }) : f.name,
                 disabled: isTaken,
               }
             }),
@@ -57,9 +59,9 @@ export function FactionSelector({
                 <Select
                   value={currentFactionId}
                   options={options}
-                  placeholder="Chọn phe..."
+                  placeholder={t('placeholder')}
                   searchable={factions.length > 5}
-                  searchPlaceholder="Tìm phe/nhân vật..."
+                  searchPlaceholder={t('searchPlaceholder')}
                   onChange={(val) => onFactionChange && onFactionChange(player.id, val)}
                 />
               </div>

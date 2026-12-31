@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { useLocale } from 'next-intl'
 
 export function AdBanner({
   slot,
@@ -9,6 +10,7 @@ export function AdBanner({
   className = '',
   style,
 }) {
+  const locale = useLocale()
   const clientId = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID
   const pushedRef = useRef(false)
 
@@ -35,7 +37,7 @@ export function AdBanner({
         overflow: 'hidden',
         ...style,
       }}
-      aria-label="Quảng cáo"
+      aria-label={locale === 'en' ? 'Advertisement' : 'Quảng cáo'}
     >
       <ins
         className="adsbygoogle"

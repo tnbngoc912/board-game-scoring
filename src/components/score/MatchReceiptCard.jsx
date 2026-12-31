@@ -1,4 +1,5 @@
 import React, { forwardRef } from 'react'
+import { useTranslations } from 'next-intl'
 import { ScoreGrid } from './ScoreGrid'
 import { MatchFactionsList } from './MatchFactionsList'
 
@@ -35,6 +36,7 @@ export const MatchReceiptCard = forwardRef(function MatchReceiptCard(
   { match, memoryDataUrls = [] },
   ref
 ) {
+  const t = useTranslations('game.receipt')
   if (!match) return null
 
   const winner = getWinner(match)
@@ -111,7 +113,7 @@ export const MatchReceiptCard = forwardRef(function MatchReceiptCard(
 
         <div className="match-receipt-brand-badge">
           <div className="brand-name">BGSCORE</div>
-          <div className="receipt-tag">BẢNG ĐIỂM</div>
+          <div className="receipt-tag">{t('tag')}</div>
         </div>
       </section>
 
@@ -139,18 +141,18 @@ export const MatchReceiptCard = forwardRef(function MatchReceiptCard(
 
       {/* 5. Hình Ảnh Kỷ Niệm */}
       {memoryImages.length ? (
-        <section className="history-memory-section" aria-label="Hình ảnh kỉ niệm">
-          <h2>HÌNH ẢNH KỶ NIỆM</h2>
+        <section className="history-memory-section" aria-label={t('memoriesAria')}>
+          <h2>{t('memoriesHeading')}</h2>
           <div className="history-memory-grid">
             {memoryImages.map((url, index) => (
               <div
                 key={index}
                 className="history-memory-card"
-                aria-label={`Hình ảnh kỉ niệm ${index + 1}`}
+                aria-label={t('memoryItemAlt', { index: index + 1 })}
               >
                 <img
                   src={url}
-                  alt={`Hình ảnh kỉ niệm ${index + 1}`}
+                  alt={t('memoryItemAlt', { index: index + 1 })}
                   loading="eager"
                   decoding="sync"
                   crossOrigin="anonymous"

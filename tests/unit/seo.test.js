@@ -132,6 +132,7 @@ describe('src/lib/seo', () => {
         description: 'Danh sách hơn 100 tựa boardgame Việt Nam',
         type: 'website',
         locale: 'vi_VN',
+        alternateLocale: ['en_US'],
         siteName: 'HomeBoard',
         url: `${SITE_URL}/games`,
         images: [
@@ -193,6 +194,7 @@ describe('src/lib/seo', () => {
         description: 'Ghi điểm Catan tự động trên điện thoại cực nhanh.',
         url: `${SITE_URL}/games/catan`,
         type: 'article',
+        locale: 'vi_VN',
         images: [{ url: 'https://cdn.homeboard.fun/catan.jpg', alt: 'Board game Catan' }],
       })
       expect(meta.twitter).toEqual({

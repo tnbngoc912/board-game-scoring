@@ -1,0 +1,15 @@
+{
+  "privacy": {
+    "title": "Privacy Policy | HomeBoard",
+    "description": "BGScore / HomeBoard privacy policy covering minimal data collection, Google AdSense cookies, and your privacy rights."
+  },
+  "terms": {
+    "title": "Terms of Service | HomeBoard",
+    "description": "Terms of Service for BGScore / HomeBoard online board game scorekeeper and public board game catalog."
+  },
+  "select": {
+    "placeholder": "Select...",
+    "searchPlaceholder": "Search...",
+    "noResults": "No results found"
+  }
+}

@@ -1,6 +1,5 @@
+import { Link, usePathname, useRouter } from './i18n/navigation'
 import React, { useEffect, useState } from 'react'
-import { usePathname, useRouter } from 'next/navigation'
-import Link from 'next/link'
 import { useGameStore } from './store/gameStore'
 import { useAuthStore } from './store/authStore'
 import { SetupScreen } from './components/SetupScreen'
