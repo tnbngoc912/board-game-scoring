@@ -110,7 +110,7 @@ export const MatchReceiptCard = forwardRef(function MatchReceiptCard(
         </div>
 
         <div className="match-receipt-brand-badge">
-          <div className="brand-name">BGSCORE</div>
+          <div className="brand-name">HOMEBOARD</div>
           <div className="receipt-tag">BẢNG ĐIỂM</div>
         </div>
       </section>
@@ -160,6 +160,12 @@ export const MatchReceiptCard = forwardRef(function MatchReceiptCard(
           </div>
         </section>
       ) : null}
+
+      {/* 6. Footer Branding */}
+      <footer className="match-receipt-footer-brand">
+        <span>Ghi điểm board game miễn phí tại</span>
+        <strong>homeboard.fun</strong>
+      </footer>
     </div>
   )
 })

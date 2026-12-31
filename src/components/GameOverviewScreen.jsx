@@ -263,6 +263,7 @@ export function GameOverviewScreen({ boardGameId, onBack, onCreateScore, toast }
                   name={item.name}
                   avatarUrl={item.avatar_url || item.avatarUrl}
                   wins={item.wins}
+                  isSupporter={Boolean(item.is_supporter)}
                 />
               ))}
             </div>
@@ -278,6 +279,7 @@ export function GameOverviewScreen({ boardGameId, onBack, onCreateScore, toast }
                 name={currentUser?.name || userLeaderboardItem?.name || 'Bạn'}
                 avatarUrl={currentUser?.avatar_url || currentUser?.avatarUrl || userLeaderboardItem?.avatar_url || userLeaderboardItem?.avatarUrl}
                 wins={userWins}
+                isSupporter={Boolean(currentUser?.is_supporter || userLeaderboardItem?.is_supporter)}
               />
             </div>
           </section>

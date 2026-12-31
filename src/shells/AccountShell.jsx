@@ -16,6 +16,9 @@ import { Toast } from '../components/Toast'
 import { Header } from '../components/Header'
 import { PullToRefresh } from '../components/ui/PullToRefresh'
 import { Icon } from '../components/ui/Icon'
+import { SupporterBadge } from '../components/ui/SupporterBadge'
+import { SupportVietQrModal } from '../components/account/SupportVietQrModal'
+import { Coffee } from 'lucide-react'
 import { useIsStandalone } from '../hooks/useIsStandalone'
 import { useSeasonalEffects } from '../hooks/useChristmasTheme'
 
@@ -29,6 +32,7 @@ export function AccountShell() {
   const [isUpdatingPush, setIsUpdatingPush] = useState(false)
   const [isMembersModalOpen, setIsMembersModalOpen] = useState(false)
   const [isAddGroupModalOpen, setIsAddGroupModalOpen] = useState(false)
+  const [isSupportModalOpen, setIsSupportModalOpen] = useState(false)
   const { enabled: isSeasonalEnabled, toggle: toggleSeasonalEffects } = useSeasonalEffects()
   const [memberCount, setMemberCount] = useState(null)
   const [pendingMemberCount, setPendingMemberCount] = useState(0)
@@ -152,7 +156,10 @@ export function AccountShell() {
                   </div>
                   <div className="account-user-info">
                     <div className="account-user-name">{user?.name || 'Người dùng ScoreKeeper'}</div>
-                    <div className="account-user-badge">{user?.role || 'Thành viên'}</div>
+                    <div className="account-user-badges">
+                      <div className="account-user-badge">{user?.role || 'Thành viên'}</div>
+                      {user?.is_supporter ? <SupporterBadge /> : null}
+                    </div>
                   </div>
                 </div>
 
@@ -277,6 +284,25 @@ export function AccountShell() {
                 </span>
               </button>
 
+              <button
+                className="btn-account-action btn-account-action-with-meta btn-account-support"
+                type="button"
+                onClick={() => setIsSupportModalOpen(true)}
+              >
+                <span className="account-support-icon" aria-hidden="true">
+                  <Coffee size={20} strokeWidth={2.2} />
+                </span>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <strong>{user?.is_supporter ? 'Cảm ơn Supporter! Ủng hộ thêm' : 'Ủng hộ dự án (Mời dev ly cà phê)'}</strong>
+                  <small>
+                    {user?.is_supporter
+                      ? 'Bạn đang sở hữu huy hiệu Supporter trên BXH'
+                      : 'Quét VietQR để nhận huy hiệu Supporter trên BXH'}
+                  </small>
+                </span>
+                <Icon src="/arrow-right.png" size={16} color="#70655c" style={{ alignSelf: 'center', marginLeft: 'auto', flexShrink: 0 }} />
+              </button>
+
               <button 
                 className="btn-account-action" 
                 type="button"
@@ -329,6 +355,13 @@ export function AccountShell() {
             }}
           />
         ) : null}
+
+        <SupportVietQrModal
+          isOpen={isSupportModalOpen}
+          onClose={() => setIsSupportModalOpen(false)}
+          user={user}
+          toast={showToast}
+        />
 
         <BottomNav />
         <Toast message={message} visible={visible} />
