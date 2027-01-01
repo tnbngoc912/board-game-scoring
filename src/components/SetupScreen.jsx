@@ -477,7 +477,7 @@ export function SetupScreen({ onStart, homeResetToken, toast, initialStep = 'gam
                           onClick={() => handleChooseGame(game)}
                         >
                           <p>{t('playerRange', { min: getMinPlayers(game), max: getMaxPlayers(game) })}</p>
-                          {genres.length > 0 ? <p>{genres.join(', ')}</p> : null}
+                          {genres.length > 0 ? <p className="game-card-genres">{genres.join(', ')}</p> : null}
                         </GameCard>
                       )
                     })}
