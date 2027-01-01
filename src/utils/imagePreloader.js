@@ -1,4 +1,6 @@
 const preloadedUrls = new Set()
+const loadedRawUrls = new Set()
+const preloadingRawUrls = new Set()
 
 /**
  * Tối ưu hóa URL ảnh từ các CDN phổ biến (Cloudflare R2, Google Usercontent, Cloudinary, v.v.)
@@ -47,5 +49,44 @@ export function preloadImages(urls = [], size = 160) {
     const img = new window.Image()
     img.decoding = 'async'
     img.src = optimized
+  })
+}
+
+export function isRawImageLoaded(url) {
+  return Boolean(url && loadedRawUrls.has(url))
+}
+
+export function markRawImageLoaded(url) {
+  if (url) {
+    loadedRawUrls.add(url)
+  }
+}
+
+/**
+ * Nạp trước ảnh gốc độ phân giải đầy đủ (ví dụ ảnh kỉ niệm trận đấu trên R2)
+ * trực tiếp vào bộ nhớ trình duyệt, bỏ qua proxy /_next/image để mở lightbox tức thì.
+ */
+export function preloadRawImages(urls = []) {
+  if (typeof window === 'undefined') return
+
+  const list = Array.isArray(urls) ? urls : [urls]
+  list.filter(Boolean).forEach((url) => {
+    if (typeof url !== 'string' || loadedRawUrls.has(url) || preloadingRawUrls.has(url)) return
+
+    preloadingRawUrls.add(url)
+    const img = new window.Image()
+    img.decoding = 'async'
+    img.onload = () => {
+      loadedRawUrls.add(url)
+      preloadingRawUrls.delete(url)
+    }
+    img.onerror = () => {
+      preloadingRawUrls.delete(url)
+    }
+    img.src = url
+    if (img.complete && img.naturalWidth > 0) {
+      loadedRawUrls.add(url)
+      preloadingRawUrls.delete(url)
+    }
   })
 }
