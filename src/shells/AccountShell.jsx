@@ -257,37 +257,39 @@ export function AccountShell() {
                 </button>
               </div>
 
-              <LanguageSwitcher
-                variant="row"
-                onChanged={(nextLocale) =>
-                  showToast(nextLocale === 'en' ? tCommon('language.switchedToEn') : tCommon('language.switchedToVi'))
-                }
-              />
+              <div className="account-quick-actions-grid">
+                <LanguageSwitcher
+                  variant="tile"
+                  onChanged={(nextLocale) =>
+                    showToast(nextLocale === 'en' ? tCommon('language.switchedToEn') : tCommon('language.switchedToVi'))
+                  }
+                />
 
-              <button
-                className="btn-account-action btn-account-action-with-meta"
-                type="button"
-                role="switch"
-                aria-checked={isSeasonalEnabled}
-                onClick={() => {
-                  const next = !isSeasonalEnabled
-                  toggleSeasonalEffects()
-                  showToast(next ? t('seasonalOnToast') : t('seasonalOffToast'))
-                }}
-              >
-                <span style={{ flex: 1, minWidth: 0 }}>
-                  <strong>{t('seasonalTitle')}</strong>
-                  <small>
-                    {t('seasonalDesc')}
-                  </small>
-                </span>
-                <span
-                  className={`seasonal-toggle-switch${isSeasonalEnabled ? ' seasonal-toggle-switch--active' : ''}`}
-                  aria-hidden="true"
+                <button
+                  className="btn-account-quick-toggle"
+                  type="button"
+                  role="switch"
+                  aria-checked={isSeasonalEnabled}
+                  onClick={() => {
+                    const next = !isSeasonalEnabled
+                    toggleSeasonalEffects()
+                    showToast(next ? t('seasonalOnToast') : t('seasonalOffToast'))
+                  }}
                 >
-                  <span className="seasonal-toggle-thumb" />
-                </span>
-              </button>
+                  <strong className="account-quick-toggle-title">{t('seasonalTitle')}</strong>
+                  <div className="account-quick-toggle-footer">
+                    <small className="account-quick-toggle-status">
+                      {isSeasonalEnabled ? t('notificationsOn') : t('notificationsOff')}
+                    </small>
+                    <span
+                      className={`seasonal-toggle-switch${isSeasonalEnabled ? ' seasonal-toggle-switch--active' : ''}`}
+                      aria-hidden="true"
+                    >
+                      <span className="seasonal-toggle-thumb" />
+                    </span>
+                  </div>
+                </button>
+              </div>
 
               <button 
                 className="btn-account-action" 

@@ -201,22 +201,35 @@ test.describe('Localization (VI / EN) & Language Switcher E2E', () => {
     await expect(page.getByText('CÂU LẠC BỘ / NHÓM CHƠI')).toBeVisible()
     expect(savedLocalePreference).toEqual({ preferred_locale: 'vi' })
 
-    const accountRowMetrics = await page.evaluate(() => {
-      const langRow = document.querySelector('.lang-switcher-row')
+    const accountTileMetrics = await page.evaluate(() => {
+      const langTile = document.querySelector('.lang-switcher-tile')
+      const seasonalTile = document.querySelector('.btn-account-quick-toggle')
       const actionBtn = document.querySelector('.btn-account-action')
-      const title = document.querySelector('.lang-switcher-row-title')
-      const desc = document.querySelector('.lang-switcher-row-desc')
+      const title = document.querySelector('.lang-switcher-tile-title')
+      const current = document.querySelector('.lang-switcher-tile-current')
+      const langRect = langTile?.getBoundingClientRect()
+      const seasonalRect = seasonalTile?.getBoundingClientRect()
       return {
-        langBg: langRow ? window.getComputedStyle(langRow).backgroundColor : null,
+        langBg: langTile ? window.getComputedStyle(langTile).backgroundColor : null,
+        seasonalBg: seasonalTile ? window.getComputedStyle(seasonalTile).backgroundColor : null,
         actionBg: actionBtn ? window.getComputedStyle(actionBtn).backgroundColor : null,
+        sameRow: langRect && seasonalRect ? Math.abs(langRect.top - seasonalRect.top) <= 2 : false,
+        sameWidth: langRect && seasonalRect ? Math.abs(langRect.width - seasonalRect.width) <= 2 : false,
+        sameHeight: langRect && seasonalRect ? Math.abs(langRect.height - seasonalRect.height) <= 2 : false,
+        sideBySide: langRect && seasonalRect ? seasonalRect.left > langRect.right : false,
         titleHeight: title ? title.getBoundingClientRect().height : 999,
-        descHeight: desc ? desc.getBoundingClientRect().height : 999,
-        descOverflow: desc ? desc.scrollWidth > desc.clientWidth : true,
+        currentHeight: current ? current.getBoundingClientRect().height : 999,
+        currentOverflow: current ? current.scrollWidth > current.clientWidth : true,
       }
     })
-    expect(accountRowMetrics.langBg).toBe(accountRowMetrics.actionBg)
-    expect(accountRowMetrics.titleHeight).toBeLessThanOrEqual(26)
-    expect(accountRowMetrics.descHeight).toBeLessThanOrEqual(22)
-    expect(accountRowMetrics.descOverflow).toBe(false)
+    expect(accountTileMetrics.langBg).toBe(accountTileMetrics.actionBg)
+    expect(accountTileMetrics.seasonalBg).toBe(accountTileMetrics.actionBg)
+    expect(accountTileMetrics.sameRow).toBe(true)
+    expect(accountTileMetrics.sameWidth).toBe(true)
+    expect(accountTileMetrics.sameHeight).toBe(true)
+    expect(accountTileMetrics.sideBySide).toBe(true)
+    expect(accountTileMetrics.titleHeight).toBeLessThanOrEqual(22)
+    expect(accountTileMetrics.currentHeight).toBeLessThanOrEqual(20)
+    expect(accountTileMetrics.currentOverflow).toBe(false)
   })
 })
