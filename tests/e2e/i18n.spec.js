@@ -205,10 +205,16 @@ test.describe('Localization (VI / EN) & Language Switcher E2E', () => {
       const langTile = document.querySelector('.lang-switcher-tile')
       const seasonalTile = document.querySelector('.btn-account-quick-toggle')
       const actionBtn = document.querySelector('.btn-account-action')
-      const title = document.querySelector('.lang-switcher-tile-title')
-      const current = document.querySelector('.lang-switcher-tile-current')
+      const langTitle = document.querySelector('.lang-switcher-tile-title')
+      const langSwitch = langTile?.querySelector('.lang-switcher-compact')
+      const seasonalTitle = document.querySelector('.account-quick-toggle-title')
+      const seasonalSwitch = seasonalTile?.querySelector('.seasonal-toggle-switch')
       const langRect = langTile?.getBoundingClientRect()
       const seasonalRect = seasonalTile?.getBoundingClientRect()
+      const centerY = (el) => {
+        const r = el?.getBoundingClientRect()
+        return r ? r.top + r.height / 2 : -1
+      }
       return {
         langBg: langTile ? window.getComputedStyle(langTile).backgroundColor : null,
         seasonalBg: seasonalTile ? window.getComputedStyle(seasonalTile).backgroundColor : null,
@@ -217,9 +223,11 @@ test.describe('Localization (VI / EN) & Language Switcher E2E', () => {
         sameWidth: langRect && seasonalRect ? Math.abs(langRect.width - seasonalRect.width) <= 2 : false,
         sameHeight: langRect && seasonalRect ? Math.abs(langRect.height - seasonalRect.height) <= 2 : false,
         sideBySide: langRect && seasonalRect ? seasonalRect.left > langRect.right : false,
-        titleHeight: title ? title.getBoundingClientRect().height : 999,
-        currentHeight: current ? current.getBoundingClientRect().height : 999,
-        currentOverflow: current ? current.scrollWidth > current.clientWidth : true,
+        tileHeight: langRect ? langRect.height : 999,
+        langInline: Math.abs(centerY(langTitle) - centerY(langSwitch)) <= 2,
+        seasonalInline: Math.abs(centerY(seasonalTitle) - centerY(seasonalSwitch)) <= 2,
+        langTitleOverflow: langTitle ? langTitle.scrollWidth > langTitle.clientWidth : true,
+        seasonalTitleOverflow: seasonalTitle ? seasonalTitle.scrollWidth > seasonalTitle.clientWidth : true,
       }
     })
     expect(accountTileMetrics.langBg).toBe(accountTileMetrics.actionBg)
@@ -228,8 +236,10 @@ test.describe('Localization (VI / EN) & Language Switcher E2E', () => {
     expect(accountTileMetrics.sameWidth).toBe(true)
     expect(accountTileMetrics.sameHeight).toBe(true)
     expect(accountTileMetrics.sideBySide).toBe(true)
-    expect(accountTileMetrics.titleHeight).toBeLessThanOrEqual(22)
-    expect(accountTileMetrics.currentHeight).toBeLessThanOrEqual(20)
-    expect(accountTileMetrics.currentOverflow).toBe(false)
+    expect(accountTileMetrics.tileHeight).toBeLessThanOrEqual(52)
+    expect(accountTileMetrics.langInline).toBe(true)
+    expect(accountTileMetrics.seasonalInline).toBe(true)
+    expect(accountTileMetrics.langTitleOverflow).toBe(false)
+    expect(accountTileMetrics.seasonalTitleOverflow).toBe(false)
   })
 })

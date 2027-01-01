@@ -125,11 +125,12 @@
 
 .lang-switcher-tile {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: 6px;
   width: 100%;
   min-width: 0;
+  min-height: 48px;
   padding: var(--space-3);
   border-radius: var(--radius-md);
   background: var(--color-white);
@@ -137,46 +138,10 @@
   box-shadow: 0 1px 3px rgba(56, 50, 46, 0.04);
 }
 
-.lang-switcher-tile-header {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-
-.lang-switcher-tile-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  color: var(--color-text);
-  flex-shrink: 0;
-}
-
 .lang-switcher-tile-title {
   font-size: 14px;
   font-weight: 700;
   color: var(--color-text);
-  line-height: 1.25;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.lang-switcher-tile-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-1);
-  min-height: 26px;
-  min-width: 0;
-}
-
-.lang-switcher-tile-current {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--color-subtext);
   line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;

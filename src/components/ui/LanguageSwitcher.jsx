@@ -48,37 +48,26 @@ export function LanguageSwitcher({ variant = 'compact', onChanged }) {
   }
 
   if (variant === 'tile') {
-    const activeOption = LOCALE_OPTIONS.find((opt) => opt.code === locale) || LOCALE_OPTIONS[0]
-
     return (
       <div className="lang-switcher-tile">
-        <div className="lang-switcher-tile-header">
-          <span className="lang-switcher-tile-icon" aria-hidden="true">
-            <Globe size={16} strokeWidth={2} />
-          </span>
-          <strong className="lang-switcher-tile-title">{t('language.label')}</strong>
-        </div>
-
-        <div className="lang-switcher-tile-footer">
-          <small className="lang-switcher-tile-current">{activeOption.fullLabel}</small>
-          <div className="lang-switcher-compact" role="group" aria-label={t('language.ariaLabel')}>
-            {LOCALE_OPTIONS.map((opt) => {
-              const isActive = locale === opt.code
-              return (
-                <button
-                  key={opt.code}
-                  type="button"
-                  className={`lang-switcher-pill${isActive ? ' lang-switcher-pill--active' : ''}`}
-                  aria-pressed={isActive}
-                  aria-label={opt.fullLabel}
-                  disabled={isPending}
-                  onClick={() => handleSelectLocale(opt.code)}
-                >
-                  {opt.shortLabel}
-                </button>
-              )
-            })}
-          </div>
+        <strong className="lang-switcher-tile-title">{t('language.label')}</strong>
+        <div className="lang-switcher-compact" role="group" aria-label={t('language.ariaLabel')}>
+          {LOCALE_OPTIONS.map((opt) => {
+            const isActive = locale === opt.code
+            return (
+              <button
+                key={opt.code}
+                type="button"
+                className={`lang-switcher-pill${isActive ? ' lang-switcher-pill--active' : ''}`}
+                aria-pressed={isActive}
+                aria-label={opt.fullLabel}
+                disabled={isPending}
+                onClick={() => handleSelectLocale(opt.code)}
+              >
+                {opt.shortLabel}
+              </button>
+            )
+          })}
         </div>
       </div>
     )
