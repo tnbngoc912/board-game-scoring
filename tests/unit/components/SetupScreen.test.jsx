@@ -143,4 +143,34 @@ describe('SetupScreen - giới hạn số người chơi cho game ngoài trang 1
     expect(checkboxes[3]).toBeDisabled()
     expect(checkboxes[4]).toBeDisabled()
   })
+
+  it('gắn class game-card-genres cho dòng thể loại ở màn Home để cắt 1 hàng với dấu ba chấm', () => {
+    useAppDataStore.setState({
+      boardGames: [
+        {
+          id: 'many-genres-game',
+          name: 'Terraforming Mars',
+          min_players: 1,
+          max_players: 5,
+          category_ids: [
+            { _id: 'c1', name: 'Chiến thuật' },
+            { _id: 'c2', name: 'Quản lý tài nguyên' },
+            { _id: 'c3', name: 'Khoa học viễn tưởng' },
+            { _id: 'c4', name: 'Xây dựng động cơ' },
+          ],
+        },
+      ],
+    })
+
+    render(
+      <SetupScreen
+        initialStep="games"
+        onStart={vi.fn()}
+        toast={vi.fn()}
+      />
+    )
+
+    const genreText = screen.getByText('Chiến thuật, Quản lý tài nguyên, Khoa học viễn tưởng, Xây dựng động cơ')
+    expect(genreText).toHaveClass('game-card-genres')
+  })
 })
