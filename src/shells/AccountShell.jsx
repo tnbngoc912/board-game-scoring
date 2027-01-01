@@ -277,17 +277,12 @@ export function AccountShell() {
                   }}
                 >
                   <strong className="account-quick-toggle-title">{t('seasonalTitle')}</strong>
-                  <div className="account-quick-toggle-footer">
-                    <small className="account-quick-toggle-status">
-                      {isSeasonalEnabled ? t('notificationsOn') : t('notificationsOff')}
-                    </small>
-                    <span
-                      className={`seasonal-toggle-switch${isSeasonalEnabled ? ' seasonal-toggle-switch--active' : ''}`}
-                      aria-hidden="true"
-                    >
-                      <span className="seasonal-toggle-thumb" />
-                    </span>
-                  </div>
+                  <span
+                    className={`seasonal-toggle-switch${isSeasonalEnabled ? ' seasonal-toggle-switch--active' : ''}`}
+                    aria-hidden="true"
+                  >
+                    <span className="seasonal-toggle-thumb" />
+                  </span>
                 </button>
               </div>
 
