@@ -95,6 +95,12 @@ export const useAuthStore = create(
         return user
       },
 
+      setPreferredLocale(preferredLocale) {
+        const currentUser = get().user
+        if (!currentUser || !preferredLocale) return
+        set({ user: { ...currentUser, preferred_locale: preferredLocale } })
+      },
+
       async changePassword(oldPassword, newPassword) {
         return changePassword({ oldPassword, newPassword })
       },

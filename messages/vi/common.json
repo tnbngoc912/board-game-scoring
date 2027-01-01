@@ -6,7 +6,7 @@
   },
   "language": {
     "label": "Ngôn ngữ",
-    "description": "Chuyển ngôn ngữ hiển thị (Tiếng Việt / English)",
+    "description": "Tiếng Việt / English",
     "ariaLabel": "Chọn ngôn ngữ hiển thị",
     "switchedToVi": "Đã chuyển sang Tiếng Việt",
     "switchedToEn": "Switched to English"
