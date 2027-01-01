@@ -25,7 +25,9 @@ import { GameScreen } from './GameScreen'
 import { MatchCommentsSection } from './MatchCommentsSection'
 import { MatchReceiptCard } from './score/MatchReceiptCard'
 import { MatchFactionsList } from './score/MatchFactionsList'
+import { MemoryImageLightbox } from './ui/MemoryImageLightbox'
 import { useIsStandalone } from '../hooks/useIsStandalone'
+import { preloadRawImages } from '../utils/imagePreloader'
 
 const GAME_IMAGE_THEMES = [
   ['#b9d8d4', '#7fb0c8'],
@@ -184,6 +186,7 @@ export function HistoryScreen({ onNewGame, onShowSetup, toast }) {
     }
     const rawImages = (selectedMatch.imageAttachments || []).filter((img) => img?.url).map((img) => img.url)
     if (rawImages.length > 0) {
+      preloadRawImages(rawImages)
       Promise.all(rawImages.map((u) => urlToDataUrl(u))).then(setReceiptDataUrls)
     } else {
       setReceiptDataUrls([])
@@ -872,6 +875,7 @@ export function HistoryScreen({ onNewGame, onShowSetup, toast }) {
                     className="history-memory-card"
                     type="button"
                     onClick={() => setLightboxImageIndex(index)}
+                    onPointerEnter={() => preloadRawImages(image.url)}
                     aria-label={t('openMemoryAria', { index: index + 1 })}
                   >
                     <Image
@@ -879,6 +883,7 @@ export function HistoryScreen({ onNewGame, onShowSetup, toast }) {
                       alt={image.fileName || t('memoriesTitle')}
                       width={320}
                       height={320}
+                      sizes="(max-width: 600px) 33vw, 190px"
                       loading="lazy"
                     />
                   </button>
@@ -897,6 +902,7 @@ export function HistoryScreen({ onNewGame, onShowSetup, toast }) {
         <MemoryImageLightbox
           images={memoryImages}
           activeIndex={lightboxImageIndex}
+          cachedUrls={receiptDataUrls}
           onClose={() => setLightboxImageIndex(null)}
           onChange={setLightboxImageIndex}
           toast={toast}
@@ -1062,232 +1068,6 @@ export function HistoryScreen({ onNewGame, onShowSetup, toast }) {
   )
 }
 
-
-function MemoryImageLightbox({ images, activeIndex, onClose, onChange, toast }) {
-  const t = useTranslations('history')
-  const tCommon = useTranslations('common')
-  const [mounted, setMounted] = useState(false)
-  useEffect(() => {
-    setMounted(true)
-  }, [])
-
-  const hasImages = images.length > 0
-  const isOpen = activeIndex !== null && hasImages
-  const activeImage = isOpen ? images[activeIndex] : null
-  const [imageTransform, setImageTransform] = useState({ scale: 1, x: 0, y: 0 })
-  const imageTransformRef = useRef(imageTransform)
-  const activePointersRef = useRef(new Map())
-  const pinchStartRef = useRef(null)
-  const dragStartRef = useRef(null)
-  const swipeStartXRef = useRef(null)
-  const swipeStartYRef = useRef(null)
-  const swipeHandledRef = useRef(false)
-
-  const applyImageTransform = useCallback((nextTransform) => {
-    imageTransformRef.current = nextTransform
-    setImageTransform(nextTransform)
-  }, [])
-
-  const showPrevious = useCallback(() => {
-    onChange((activeIndex - 1 + images.length) % images.length)
-  }, [activeIndex, images.length, onChange])
-
-  const showNext = useCallback(() => {
-    onChange((activeIndex + 1) % images.length)
-  }, [activeIndex, images.length, onChange])
-
-  useEffect(() => {
-    if (!isOpen) return undefined
-
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-
-    function handleKeyDown(event) {
-      if (event.key === 'Escape') onClose()
-      if (event.key === 'ArrowLeft') showPrevious()
-      if (event.key === 'ArrowRight') showNext()
-    }
-
-    document.addEventListener('keydown', handleKeyDown)
-    return () => {
-      document.body.style.overflow = prevOverflow
-      document.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [isOpen, onClose, showNext, showPrevious])
-
-  useEffect(() => {
-    activePointersRef.current.clear()
-    pinchStartRef.current = null
-    dragStartRef.current = null
-    swipeStartXRef.current = null
-    swipeStartYRef.current = null
-    swipeHandledRef.current = false
-    applyImageTransform({ scale: 1, x: 0, y: 0 })
-  }, [activeIndex, applyImageTransform])
-
-  const handlePointerDown = useCallback((event) => {
-    activePointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
-    event.currentTarget.setPointerCapture?.(event.pointerId)
-
-    if (activePointersRef.current.size >= 2) {
-      const [firstPointer, secondPointer] = [...activePointersRef.current.values()]
-      const distance = Math.hypot(secondPointer.x - firstPointer.x, secondPointer.y - firstPointer.y)
-
-      pinchStartRef.current = {
-        distance,
-        scale: imageTransformRef.current.scale,
-      }
-      dragStartRef.current = null
-      swipeStartXRef.current = null
-      swipeStartYRef.current = null
-      swipeHandledRef.current = true
-      return
-    }
-
-    swipeStartXRef.current = event.clientX
-    swipeStartYRef.current = event.clientY
-    swipeHandledRef.current = false
-    dragStartRef.current = {
-      x: event.clientX,
-      y: event.clientY,
-      transform: imageTransformRef.current,
-    }
-  }, [])
-
-  const handlePointerMove = useCallback((event) => {
-    if (!activePointersRef.current.has(event.pointerId)) return
-
-    activePointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
-
-    if (activePointersRef.current.size >= 2 && pinchStartRef.current) {
-      const [firstPointer, secondPointer] = [...activePointersRef.current.values()]
-      const distance = Math.hypot(secondPointer.x - firstPointer.x, secondPointer.y - firstPointer.y)
-      const nextScale = Math.min(4, Math.max(1, (distance / pinchStartRef.current.distance) * pinchStartRef.current.scale))
-
-      applyImageTransform({
-        ...imageTransformRef.current,
-        scale: nextScale,
-        x: nextScale === 1 ? 0 : imageTransformRef.current.x,
-        y: nextScale === 1 ? 0 : imageTransformRef.current.y,
-      })
-      swipeHandledRef.current = true
-      return
-    }
-
-    if (imageTransformRef.current.scale > 1 && dragStartRef.current) {
-      const deltaX = event.clientX - dragStartRef.current.x
-      const deltaY = event.clientY - dragStartRef.current.y
-
-      applyImageTransform({
-        scale: imageTransformRef.current.scale,
-        x: dragStartRef.current.transform.x + deltaX,
-        y: dragStartRef.current.transform.y + deltaY,
-      })
-      return
-    }
-
-    if (images.length <= 1 || swipeStartXRef.current === null || swipeStartYRef.current === null || swipeHandledRef.current) return
-
-    const deltaX = event.clientX - swipeStartXRef.current
-    const deltaY = event.clientY - swipeStartYRef.current
-
-    if (Math.abs(deltaX) < 50 || Math.abs(deltaX) < Math.abs(deltaY) * 1.2) return
-
-    swipeHandledRef.current = true
-    if (deltaX < 0) {
-      showNext()
-    } else {
-      showPrevious()
-    }
-  }, [applyImageTransform, images.length, showNext, showPrevious])
-
-  const handlePointerEnd = useCallback((event) => {
-    activePointersRef.current.delete(event.pointerId)
-    pinchStartRef.current = null
-    dragStartRef.current = null
-
-    if (activePointersRef.current.size === 0) {
-      swipeStartXRef.current = null
-      swipeStartYRef.current = null
-      swipeHandledRef.current = false
-    }
-
-    event.currentTarget.releasePointerCapture?.(event.pointerId)
-  }, [])
-
-  const handleDownload = useCallback(async (event) => {
-    event?.stopPropagation?.()
-    if (!activeImage?.url) return
-
-    try {
-      const response = await fetch(activeImage.url, { mode: 'cors' })
-      if (!response.ok) throw new Error('Fetch failed')
-      const blob = await response.blob()
-      const mimeType = blob.type && blob.type.startsWith('image/') ? blob.type : 'image/jpeg'
-      const ext = mimeType.includes('png') ? 'png' : 'jpg'
-      const file = new File([blob], `IMG_${activeIndex + 1}.${ext}`, { type: mimeType })
-
-      if (typeof navigator !== 'undefined' && navigator.share) {
-        await navigator.share({
-          files: [file],
-        })
-        toast?.(t('photoSaved'))
-      }
-    } catch (err) {
-      if (err?.name === 'AbortError') return
-      console.warn('Lỗi chia sẻ ảnh:', err)
-    }
-  }, [activeImage, activeIndex, toast, t])
-
-  if (!isOpen || !mounted) return null
-
-  return createPortal(
-    <div className="memory-lightbox" role="dialog" aria-modal="true" aria-label={t('lightboxAria')}>
-      <button className="memory-lightbox-backdrop" type="button" onClick={onClose} aria-label={t('closeImageAria')} />
-      <div className="memory-lightbox-content">
-        <button
-          className="memory-lightbox-download"
-          type="button"
-          onClick={handleDownload}
-          aria-label={t('downloadPhotoAria')}
-          title={t('downloadPhotoTitle')}
-        >
-          <Icon src="/download.png" size={20} color="#ffffff" />
-          <span>{t('downloadPhotoLabel')}</span>
-        </button>
-
-        <button className="memory-lightbox-close" type="button" onClick={onClose} aria-label={tCommon('actions.close')}>
-          <Image src="/close-icon.svg" alt="" width={32} height={32} />
-        </button>
-
-        <div
-          className="memory-lightbox-image-wrap"
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerEnd}
-          onPointerCancel={handlePointerEnd}
-          onPointerLeave={handlePointerEnd}
-        >
-          <Image
-            src={activeImage.url}
-            alt={activeImage.fileName || t('memoriesTitle')}
-            width={1200}
-            height={900}
-            priority
-            style={{
-              transform: `translate3d(${imageTransform.x}px, ${imageTransform.y}px, 0) scale(${imageTransform.scale})`,
-            }}
-          />
-        </div>
-
-        {images.length > 1 ? (
-          <div className="memory-lightbox-count">{activeIndex + 1}/{images.length}</div>
-        ) : null}
-      </div>
-    </div>,
-    document.body
-  )
-}
 
 function DetailActionMenu({ isOpen, onClose, onEdit, onDelete, onShare, onDownloadImage, canEdit, canDelete }) {
   const t = useTranslations('history')
