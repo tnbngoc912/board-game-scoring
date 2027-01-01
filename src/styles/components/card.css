@@ -90,6 +90,14 @@
   font-weight: 400;
 }
 
+.game-card-info .game-card-genres {
+  max-width: 100%;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .game-card--history .game-card-info {
   gap: 4px;
 }
