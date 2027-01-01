@@ -2,7 +2,27 @@ import { expect, test } from '@playwright/test'
 import { setupAuthenticatedSession, setupPublicApiMocks } from './helpers/mockApi.js'
 
 test.describe('Localization (VI / EN) & Language Switcher E2E', () => {
-  test('Truy cập / với Accept-Language: en-US vẫn giữ nguyên tiếng Việt (không redirect SEO)', async ({ browser }) => {
+  test.describe.configure({ mode: 'serial' })
+
+  test('Googlebot truy cập / với Accept-Language: en-US vẫn nhận 200 OK tiếng Việt (bảo vệ SEO)', async ({ browser }) => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      locale: 'en-US',
+      userAgent: 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+      extraHTTPHeaders: { 'Accept-Language': 'en-US,en;q=0.9' },
+    })
+    const page = await context.newPage()
+    await setupPublicApiMocks(page)
+
+    const response = await page.goto('/')
+    expect(response?.status()).toBe(200)
+    expect(new URL(page.url()).pathname).toBe('/')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'vi')
+    await expect(page.getByRole('link', { name: 'Đăng nhập' }).first()).toBeVisible()
+    await context.close()
+  })
+
+  test('Người dùng thật trình duyệt en-US tự nhận /en, đổi sang VI được nhớ bằng cookie và /guides luôn giữ VI', async ({ browser }) => {
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
       locale: 'en-US',
@@ -11,10 +31,46 @@ test.describe('Localization (VI / EN) & Language Switcher E2E', () => {
     const page = await context.newPage()
     await setupPublicApiMocks(page)
 
+    // 1. Lần đầu truy cập / với trình duyệt en-US -> tự chuyển sang /en
+    await page.goto('/')
+    await expect(page).toHaveURL(/\/en$/)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    await expect(page.getByRole('link', { name: 'Sign In' }).first()).toBeVisible()
+
+    // 2. Truy cập /guides vẫn giữ nguyên tiếng Việt (không bị redirect sang /en/guides)
+    await page.goto('/guides')
+    expect(new URL(page.url()).pathname).toBe('/guides')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'vi')
+
+    // 3. Chủ động bấm switch sang Tiếng Việt trên /en -> lưu cookie NEXT_LOCALE=vi
+    await page.goto('/en')
+    await page.getByRole('button', { name: 'Tiếng Việt' }).click()
+    await expect(page).toHaveURL(/\/$/)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'vi')
+
+    // 4. Mở lại / lần sau (dù trình duyệt vẫn en-US) -> tôn trọng cookie NEXT_LOCALE=vi
     await page.goto('/')
     expect(new URL(page.url()).pathname).toBe('/')
     await expect(page.locator('html')).toHaveAttribute('lang', 'vi')
-    await expect(page.getByRole('link', { name: 'Đăng nhập' }).first()).toBeVisible()
+    await context.close()
+  })
+
+  test('Nhớ lựa chọn EN qua cookie NEXT_LOCALE khi mở lại / (PWA) dù trình duyệt cài vi-VN', async ({ browser }) => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      locale: 'vi-VN',
+      extraHTTPHeaders: { 'Accept-Language': 'vi-VN,vi;q=0.9' },
+    })
+    await context.addCookies([
+      { name: 'NEXT_LOCALE', value: 'en', url: 'http://127.0.0.1:3100' },
+    ])
+    const page = await context.newPage()
+    await setupPublicApiMocks(page)
+
+    await page.goto('/')
+    await expect(page).toHaveURL(/\/en$/)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    await expect(page.getByRole('link', { name: 'Sign In' }).first()).toBeVisible()
     await context.close()
   })
 
@@ -46,6 +102,17 @@ test.describe('Localization (VI / EN) & Language Switcher E2E', () => {
     await expect(page).toHaveURL(/\/login$/)
     await expect(page.locator('html')).toHaveAttribute('lang', 'vi')
     await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible()
+
+    // Giữ trạng thái hover lên nút active VI để chắc chắn chữ không bị trùng màu nền trắng
+    const activeViBtn = page.getByRole('button', { name: 'Tiếng Việt' })
+    await activeViBtn.hover()
+    const pillColors = await activeViBtn.evaluate((el) => {
+      const style = window.getComputedStyle(el)
+      return { color: style.color, backgroundColor: style.backgroundColor }
+    })
+    expect(pillColors.backgroundColor).toBe('rgb(255, 255, 255)')
+    expect(pillColors.color).not.toBe(pillColors.backgroundColor)
+    expect(pillColors.color).toBe('rgb(127, 86, 53)')
   })
 
   test('Các trang công khai tiếng Anh (/en/games, /en/games/[slug], /en/random, /en/about, /en/privacy-policy, /en/terms)', async ({ page }) => {
@@ -126,12 +193,30 @@ test.describe('Localization (VI / EN) & Language Switcher E2E', () => {
     await expect(page.getByText('Score Sheet', { exact: true })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Comments', exact: true })).toBeVisible()
 
-    // 5. Đổi ngôn ngữ từ EN -> VI ở trang Account và kiểm tra PATCH preference
+    // 5. Đổi ngôn ngữ từ EN -> VI ở trang Account và kiểm tra PATCH preference + UI khớp box khác
     await page.goto('/en/account')
     await page.getByRole('button', { name: 'Tiếng Việt' }).click()
     await expect(page).toHaveURL(/\/account$/)
     await expect(page.locator('html')).toHaveAttribute('lang', 'vi')
     await expect(page.getByText('CÂU LẠC BỘ / NHÓM CHƠI')).toBeVisible()
     expect(savedLocalePreference).toEqual({ preferred_locale: 'vi' })
+
+    const accountRowMetrics = await page.evaluate(() => {
+      const langRow = document.querySelector('.lang-switcher-row')
+      const actionBtn = document.querySelector('.btn-account-action')
+      const title = document.querySelector('.lang-switcher-row-title')
+      const desc = document.querySelector('.lang-switcher-row-desc')
+      return {
+        langBg: langRow ? window.getComputedStyle(langRow).backgroundColor : null,
+        actionBg: actionBtn ? window.getComputedStyle(actionBtn).backgroundColor : null,
+        titleHeight: title ? title.getBoundingClientRect().height : 999,
+        descHeight: desc ? desc.getBoundingClientRect().height : 999,
+        descOverflow: desc ? desc.scrollWidth > desc.clientWidth : true,
+      }
+    })
+    expect(accountRowMetrics.langBg).toBe(accountRowMetrics.actionBg)
+    expect(accountRowMetrics.titleHeight).toBeLessThanOrEqual(26)
+    expect(accountRowMetrics.descHeight).toBeLessThanOrEqual(22)
+    expect(accountRowMetrics.descOverflow).toBe(false)
   })
 })

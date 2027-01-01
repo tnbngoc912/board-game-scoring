@@ -6,6 +6,7 @@ import { Globe } from 'lucide-react'
 import { usePathname, useRouter } from '../../i18n/navigation'
 import { setCurrentLocale, updateUserPreferences, getCurrentAuthToken } from '../../api/backendService'
 import { useAppDataStore } from '../../store/appDataStore'
+import { useAuthStore } from '../../store/authStore'
 
 const LOCALE_OPTIONS = [
   { code: 'vi', shortLabel: 'VI', fullLabel: 'Tiếng Việt' },
@@ -33,6 +34,7 @@ export function LanguageSwitcher({ variant = 'compact', onChanged }) {
     }
 
     if (getCurrentAuthToken()) {
+      useAuthStore.getState().setPreferredLocale(nextLocale)
       updateUserPreferences({ preferred_locale: nextLocale }).catch(() => {})
     }
 

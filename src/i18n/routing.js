@@ -7,7 +7,8 @@ export const routing = defineRouting({
   locales: SUPPORTED_LOCALES,
   defaultLocale: DEFAULT_LOCALE,
   localePrefix: 'as-needed',
-  // Tắt auto-detect redirect ở middleware để Googlebot (Accept-Language: en-US)
-  // luôn nhận 200 OK tiếng Việt tại "/" mà không bị redirect sang "/en"
+  // Tắt auto-detect mặc định của next-intl để src/middleware.js kiểm soát chặt:
+  // miễn trừ crawler SEO (Googlebot luôn nhận 200 OK VI tại "/"), giữ /guides chỉ VI,
+  // ưu tiên cookie NEXT_LOCALE rồi mới auto-detect Accept-Language cho người dùng thật.
   localeDetection: false,
 })
