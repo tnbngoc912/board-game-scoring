@@ -1,11 +1,7 @@
 import React, { forwardRef } from 'react'
+import { useLocale } from 'next-intl'
 import clsx from 'clsx'
 
-/**
- * Component Input tái sử dụng cho hệ thống ScoreKeeper.
- * Hỗ trợ leftIcon, rightIcon và nút clear (X) xóa dữ liệu nhanh.
- * Hỗ trợ forwardRef để tương thích tốt với Next.js và React Forms.
- */
 export const Input = forwardRef(({
   className,
   wrapperClassName,
@@ -17,6 +13,7 @@ export const Input = forwardRef(({
   type = 'text',
   ...props
 }, ref) => {
+  const locale = useLocale()
   const hasValue = Boolean(value !== undefined && value !== null && String(value).trim() !== '')
   const showClear = onClear && !disabled && hasValue
 
@@ -42,7 +39,7 @@ export const Input = forwardRef(({
           type="button"
           onClick={onClear}
           className="custom-input-clear-btn"
-          aria-label="Xóa nội dung"
+          aria-label={locale === 'en' ? 'Clear input' : 'Xóa nội dung'}
         >
           ✕
         </button>

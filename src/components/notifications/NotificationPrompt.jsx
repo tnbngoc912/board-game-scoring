@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, useCallback } from 'react'
+import { useTranslations } from 'next-intl'
 import { Icon } from '../ui/Icon'
 import { Button } from '../ui/Button'
 
@@ -25,6 +26,7 @@ function shouldShowNotificationPrompt(activeStep) {
 }
 
 export function NotificationPrompt({ toast, activeStep }) {
+  const t = useTranslations('common')
   const [isVisible, setIsVisible] = useState(() => shouldShowNotificationPrompt(activeStep))
   const [isEnabling, setIsEnabling] = useState(false)
 
@@ -40,30 +42,28 @@ export function NotificationPrompt({ toast, activeStep }) {
       const { enableFcmNotifications } = await import('../../api/firebaseNotifications')
       await enableFcmNotifications()
       setIsVisible(false)
-      if (toast) toast('Đã bật thông báo')
+      if (toast) toast(t('notifications.enabledToast'))
     } catch (error) {
-      if (toast) toast(error?.message || 'Không bật được thông báo')
+      if (toast) toast(error?.message || t('notifications.enableErrorToast'))
     } finally {
       setIsEnabling(false)
     }
-  }, [isEnabling, toast])
+  }, [isEnabling, toast, t])
 
   const handleDismiss = useCallback(() => {
     if (activeStep === 'games') {
-      // Ở trang chủ (home): Lưu snooze 7 ngày vào localStorage
       window.localStorage.setItem(NOTIFICATION_PROMPT_DISMISSED_KEY, String(Date.now() + NOTIFICATION_PROMPT_SNOOZE_MS))
     }
-    // Ở cả hai trang: Ẩn tạm thời trên giao diện hiện tại
     setIsVisible(false)
   }, [activeStep])
 
   if (!isVisible) return null
 
   return (
-    <section className="home-notification-banner" aria-label="Bật thông báo">
+    <section className="home-notification-banner" aria-label={t('notifications.bannerAria')}>
       <div className="home-notification-header">
         <Icon src="/notification.png" size={24} color="var(--color-text)" className="home-notification-icon" />
-        <h2 className="home-notification-title">Bật thông báo khi có bình luận mới?</h2>
+        <h2 className="home-notification-title">{t('notifications.promptTitle')}</h2>
       </div>
       <div className="home-notification-actions">
         <Button 
@@ -71,7 +71,7 @@ export function NotificationPrompt({ toast, activeStep }) {
           className="home-notification-btn-dismiss" 
           onClick={handleDismiss}
         >
-          Để sau
+          {t('notifications.later')}
         </Button>
         <Button 
           variant="primary" 
@@ -79,7 +79,7 @@ export function NotificationPrompt({ toast, activeStep }) {
           onClick={handleEnable} 
           disabled={isEnabling}
         >
-          {isEnabling ? 'Đang bật...' : 'Bật luôn khỏi quên'}
+          {isEnabling ? t('notifications.enabling') : t('notifications.enableNow')}
         </Button>
       </div>
     </section>

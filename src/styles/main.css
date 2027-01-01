@@ -28,6 +28,7 @@
 @import './components/navigation.css';
 @import './components/search.css';
 @import './components/toast.css';
+@import './components/language-switcher.css';
 @import './components/splash-screen.css';
 @import './components/christmas-theme.css';
 @import './components/tet-theme.css';

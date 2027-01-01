@@ -9,8 +9,17 @@ import {
   recoverFromChunkLoadError,
 } from '../lib/chunkLoadRecovery'
 
+function detectGlobalLocale() {
+  if (typeof window !== 'undefined') {
+    if (window.location?.pathname?.startsWith('/en')) return 'en'
+    if (document.documentElement?.lang?.toLowerCase().startsWith('en')) return 'en'
+  }
+  return 'vi'
+}
+
 export default function GlobalError({ error, reset }) {
   const chunkError = isChunkLoadError(error)
+  const isEn = detectGlobalLocale() === 'en'
 
   useEffect(() => {
     if (chunkError) {
@@ -45,20 +54,38 @@ export default function GlobalError({ error, reset }) {
   }
 
   return (
-    <html lang="vi">
+    <html lang={isEn ? 'en' : 'vi'}>
       <body style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24, textAlign: 'center' }}>
-        <h2>{chunkError ? 'Không thể tải tài nguyên ứng dụng' : 'Ứng dụng gặp sự cố'}</h2>
+        <h2>
+          {chunkError
+            ? isEn
+              ? 'Unable to load app resources'
+              : 'Không thể tải tài nguyên ứng dụng'
+            : isEn
+              ? 'Application error'
+              : 'Ứng dụng gặp sự cố'}
+        </h2>
         <p style={{ opacity: 0.75, maxWidth: 420 }}>
           {chunkError
-            ? 'Kết nối mạng không ổn định hoặc ứng dụng vừa được cập nhật. Vui lòng tải lại trang.'
-            : 'Hệ thống đã tự động gửi báo cáo lỗi. Vui lòng thử lại.'}
+            ? isEn
+              ? 'Your network connection is unstable or the app was just updated. Please reload the page.'
+              : 'Kết nối mạng không ổn định hoặc ứng dụng vừa được cập nhật. Vui lòng tải lại trang.'
+            : isEn
+              ? 'An automatic error report has been sent. Please try again.'
+              : 'Hệ thống đã tự động gửi báo cáo lỗi. Vui lòng thử lại.'}
         </p>
         <button
           type="button"
           onClick={handleRetry}
           style={{ padding: '8px 16px', borderRadius: 8, border: 'none', cursor: 'pointer' }}
         >
-          {chunkError ? 'Tải lại trang' : 'Tải lại'}
+          {chunkError
+            ? isEn
+              ? 'Reload page'
+              : 'Tải lại trang'
+            : isEn
+              ? 'Reload'
+              : 'Tải lại'}
         </button>
       </body>
     </html>

@@ -4,6 +4,109 @@ const DEFAULT_OG_IMAGE = '/og-image.png?v=2'
 const SEO_FETCH_TIMEOUT_MS = 3000
 const SEO_REVALIDATE_SECONDS = 300
 
+export const LOCALIZED_PUBLIC_ROUTES = ['/', '/random', '/games', '/about', '/privacy-policy', '/terms']
+
+export function normalizeSeoLocale(locale) {
+  return locale === 'en' ? 'en' : 'vi'
+}
+
+export function buildLocalizedUrl(pathname = '/', locale = 'vi') {
+  const cleanPath = pathname.startsWith('/') ? pathname : `/${pathname}`
+  if (normalizeSeoLocale(locale) === 'en') {
+    return cleanPath === '/' ? `${SITE_URL}/en` : `${SITE_URL}/en${cleanPath}`
+  }
+  return cleanPath === '/' ? `${SITE_URL}/` : `${SITE_URL}${cleanPath}`
+}
+
+export function buildLocaleAlternates(pathname = '/', locale = 'vi', includeEnglish = true) {
+  const cleanPath = pathname.startsWith('/') ? pathname : `/${pathname}`
+  const viUrl = buildLocalizedUrl(cleanPath, 'vi')
+  const enUrl = buildLocalizedUrl(cleanPath, 'en')
+  const canonical = normalizeSeoLocale(locale) === 'en' && includeEnglish ? enUrl : viUrl
+
+  if (!includeEnglish) {
+    return { canonical }
+  }
+
+  return {
+    canonical,
+    languages: {
+      vi: viUrl,
+      en: enUrl,
+      'x-default': viUrl,
+    },
+  }
+}
+
+export const DEFAULT_SEO_PAGES_EN = {
+  home: {
+    title: 'HomeBoard — Free Online Board Game Scorekeeper (BGScore)',
+    description:
+      'Free mobile-friendly board game scorekeeper and play log. Track scores with ready-made score sheets, view playgroup leaderboards, and spin the random game picker wheel.',
+    keywords: [
+      'HomeBoard',
+      'HomeBoardFun',
+      'homeboard.fun',
+      'board game scorekeeper',
+      'board game score sheet',
+      'board game play log',
+      'random board game picker',
+      'BGScore',
+    ],
+    ogImage: DEFAULT_OG_IMAGE,
+  },
+  games: {
+    title: 'Board Game Catalog & Score Sheets | HomeBoard',
+    description:
+      'Browse popular board games with player counts, play times, scoring categories, and factions. Pick a game and start tracking scores for free on HomeBoard.',
+    keywords: [
+      'board game list',
+      'board game score sheets',
+      'board game scoring',
+      'HomeBoard',
+      'BGScore',
+    ],
+    ogImage: DEFAULT_OG_IMAGE,
+  },
+  guides: {
+    title: 'Board Game Guides, Scoring Tips & Picks | HomeBoard',
+    description:
+      'Board game guides, scoring rules, tie-breaker references, and game night recommendations on HomeBoard.',
+    keywords: [
+      'board game guides',
+      'how to score board games',
+      'board game tips',
+      'HomeBoard',
+    ],
+    ogImage: '/images/guides/group-night.jpg',
+  },
+  random: {
+    title: 'Random Board Game Picker Wheel | HomeBoard',
+    description:
+      'Can\'t decide what board game to play tonight? Spin the free random board game picker wheel filtered by player count or your group\'s shelf on HomeBoard.',
+    keywords: [
+      'random board game picker',
+      'board game wheel',
+      'what board game to play',
+      'HomeBoard',
+      'BGScore',
+    ],
+    ogImage: DEFAULT_OG_IMAGE,
+  },
+  about: {
+    title: 'About & Contact | HomeBoard',
+    description:
+      'Learn about HomeBoard & BGScore — a free board game scorekeeper, play history tracker, and group leaderboard platform.',
+    keywords: [
+      'HomeBoard',
+      'BGScore',
+      'about HomeBoard',
+      'board game scorekeeper',
+    ],
+    ogImage: DEFAULT_OG_IMAGE,
+  },
+}
+
 export const DEFAULT_SEO_PAGES = {
   home: {
     title: 'HomeBoard — Tính điểm Board Game online miễn phí (BGScore)',
@@ -105,9 +208,14 @@ function normalizeKeywords(value, fallbackKeywords = []) {
   return cleaned.length > 0 ? cleaned : [...fallbackKeywords]
 }
 
-function cloneDefaultSeoPages() {
+function getDefaultSeoPagesMap(locale = 'vi') {
+  return normalizeSeoLocale(locale) === 'en' ? DEFAULT_SEO_PAGES_EN : DEFAULT_SEO_PAGES
+}
+
+function cloneDefaultSeoPages(locale = 'vi') {
+  const source = getDefaultSeoPagesMap(locale)
   return Object.fromEntries(
-    Object.entries(DEFAULT_SEO_PAGES).map(([key, config]) => [
+    Object.entries(source).map(([key, config]) => [
       key,
       {
         ...config,
@@ -145,8 +253,8 @@ function mergePageConfig(defaultConfig, dynamicConfig) {
   }
 }
 
-export function normalizeSeoPagesConfig(rawPages) {
-  const defaults = cloneDefaultSeoPages()
+export function normalizeSeoPagesConfig(rawPages, locale = 'vi') {
+  const defaults = cloneDefaultSeoPages(locale)
   if (!rawPages || typeof rawPages !== 'object') {
     return defaults
   }
@@ -163,30 +271,33 @@ export async function fetchSeoPagesConfig(options = {}) {
     timeoutMs = SEO_FETCH_TIMEOUT_MS,
     backendUrl = getBackendUrl(),
     fetchImpl = fetch,
+    locale = 'vi',
   } = options
 
+  const safeLocale = normalizeSeoLocale(locale)
   const controller = new AbortController()
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs)
 
   try {
-    const res = await fetchImpl(`${backendUrl}/api/v1/public/seo/pages`, {
+    const querySuffix = safeLocale === 'en' ? '?lang=en' : ''
+    const res = await fetchImpl(`${backendUrl}/api/v1/public/seo/pages${querySuffix}`, {
       signal: controller.signal,
       next: { revalidate: SEO_REVALIDATE_SECONDS },
     })
 
     if (!res?.ok) {
-      return cloneDefaultSeoPages()
+      return cloneDefaultSeoPages(safeLocale)
     }
 
     const payload = await res.json()
     const data = payload?.data
     if (!data || typeof data !== 'object') {
-      return cloneDefaultSeoPages()
+      return cloneDefaultSeoPages(safeLocale)
     }
 
-    return normalizeSeoPagesConfig(data)
+    return normalizeSeoPagesConfig(data, safeLocale)
   } catch {
-    return cloneDefaultSeoPages()
+    return cloneDefaultSeoPages(safeLocale)
   } finally {
     clearTimeout(timeoutId)
   }
@@ -217,8 +328,10 @@ export function buildDynamicPageOgUrl(pageKey, rightImageUrl) {
   return base
 }
 
-export function buildPageMetadata(pageKey, dynamicPages, overrides = {}) {
-  const defaultConfig = DEFAULT_SEO_PAGES[pageKey] || DEFAULT_SEO_PAGES.home
+export function buildPageMetadata(pageKey, dynamicPages, overrides = {}, locale = 'vi') {
+  const safeLocale = normalizeSeoLocale(locale)
+  const defaultsMap = getDefaultSeoPagesMap(safeLocale)
+  const defaultConfig = defaultsMap[pageKey] || defaultsMap.home
   const resolved = mergePageConfig(defaultConfig, dynamicPages?.[pageKey])
 
   const {
@@ -247,7 +360,8 @@ export function buildPageMetadata(pageKey, dynamicPages, overrides = {}) {
     title,
     description,
     type: 'website',
-    locale: 'vi_VN',
+    locale: safeLocale === 'en' ? 'en_US' : 'vi_VN',
+    alternateLocale: safeLocale === 'en' ? ['vi_VN'] : ['en_US'],
     siteName: 'HomeBoard',
     images: defaultOgImages,
     ...openGraphOverrides,
@@ -271,25 +385,33 @@ export function buildPageMetadata(pageKey, dynamicPages, overrides = {}) {
   }
 }
 
-export function buildGameSeoMetadata(game, fallback = {}) {
+export function buildGameSeoMetadata(game, fallback = {}, locale = 'vi') {
+  const safeLocale = normalizeSeoLocale(locale)
+  const isEn = safeLocale === 'en'
   const displayName =
     toNonEmptyString(game?.name) ||
     toNonEmptyString(fallback.displayName) ||
     'Board Game'
 
   const fallbackTitle =
-    toNonEmptyString(fallback.title) || `Tính điểm ${displayName} — Board Game | HomeBoard`
+    toNonEmptyString(fallback.title) ||
+    (isEn
+      ? `${displayName} Score Sheet & Scoring Guide | HomeBoard`
+      : `Tính điểm ${displayName} — Board Game | HomeBoard`)
   const fallbackDescription =
     toNonEmptyString(fallback.description) ||
     toNonEmptyString(game?.description) ||
-    `Tính điểm ${displayName} nhanh trên điện thoại. Xem số người chơi, thời lượng, các mục chấm điểm và phe phái của board game ${displayName} trên HomeBoard.`
+    (isEn
+      ? `Track ${displayName} scores quickly on your phone. View player count, play time, scoring categories, and factions for ${displayName} on HomeBoard.`
+      : `Tính điểm ${displayName} nhanh trên điện thoại. Xem số người chơi, thời lượng, các mục chấm điểm và phe phái của board game ${displayName} trên HomeBoard.`)
 
   const title = toNonEmptyString(game?.seo_title) || fallbackTitle
   const description = toNonEmptyString(game?.seo_description) || fallbackDescription
 
+  const encodedSlug = fallback.slug ? encodeURIComponent(fallback.slug) : ''
+  const path = encodedSlug ? `/games/${encodedSlug}` : '/games'
   const canonicalUrl =
-    toNonEmptyString(fallback.canonicalUrl) ||
-    (fallback.slug ? `${SITE_URL}/games/${encodeURIComponent(fallback.slug)}` : `${SITE_URL}/games`)
+    toNonEmptyString(fallback.canonicalUrl) || buildLocalizedUrl(path, safeLocale)
 
   const ogImages =
     Array.isArray(fallback.ogImages) && fallback.ogImages.length > 0
@@ -301,30 +423,43 @@ export function buildGameSeoMetadata(game, fallback = {}) {
   const keywords =
     Array.isArray(fallback.keywords) && fallback.keywords.length > 0
       ? fallback.keywords
-      : [
-          `tính điểm ${displayName}`,
-          `cách tính điểm ${displayName}`,
-          `bảng điểm ${displayName}`,
-          `${displayName} board game`,
-          `chấm điểm ${displayName}`,
-          'tính điểm board game',
-          'HomeBoard',
-          'HomeBoardFun',
-          'BGScore',
-        ]
+      : isEn
+        ? [
+            `${displayName} score sheet`,
+            `${displayName} scoring`,
+            `${displayName} board game`,
+            `${displayName} scorekeeper`,
+            'board game scorekeeper',
+            'HomeBoard',
+            'BGScore',
+          ]
+        : [
+            `tính điểm ${displayName}`,
+            `cách tính điểm ${displayName}`,
+            `bảng điểm ${displayName}`,
+            `${displayName} board game`,
+            `chấm điểm ${displayName}`,
+            'tính điểm board game',
+            'HomeBoard',
+            'HomeBoardFun',
+            'BGScore',
+          ]
+
+  const alternates = fallback.canonicalUrl
+    ? { canonical: canonicalUrl }
+    : buildLocaleAlternates(path, safeLocale, true)
 
   return {
     title,
     description,
     keywords,
-    alternates: {
-      canonical: canonicalUrl,
-    },
+    alternates,
     openGraph: {
       title,
       description,
       url: canonicalUrl,
       type: 'article',
+      locale: isEn ? 'en_US' : 'vi_VN',
       images: ogImages,
     },
     twitter: {

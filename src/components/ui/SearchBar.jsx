@@ -1,5 +1,6 @@
 import React from 'react'
 import clsx from 'clsx'
+import { useTranslations } from 'next-intl'
 import { Icon } from './Icon'
 
 /**
@@ -10,12 +11,15 @@ export function SearchBar({
   value = '',
   onChange,
   onClear,
-  placeholder = 'Tìm kiếm...',
+  placeholder,
   isFilterOpen = false,
   onFilterToggle,
   hasFilters = false,
   className,
 }) {
+  const t = useTranslations('home')
+  const tCommon = useTranslations('common')
+  const resolvedPlaceholder = placeholder ?? `${tCommon('actions.search')}...`
   const hasValue = Boolean(value !== undefined && value !== null && String(value).trim() !== '')
 
   return (
@@ -30,9 +34,9 @@ export function SearchBar({
         type="text"
         value={value}
         onChange={onChange}
-        placeholder={placeholder}
+        placeholder={resolvedPlaceholder}
         className="custom-search-input"
-        aria-label={placeholder}
+        aria-label={resolvedPlaceholder}
       />
 
       {/* Nút Xóa nhanh dữ liệu (Clear Button) */}
@@ -41,7 +45,7 @@ export function SearchBar({
           type="button"
           onClick={onClear}
           className="custom-search-clear-btn"
-          aria-label="Xóa nội dung tìm kiếm"
+          aria-label={t('setup.clearSearch')}
         >
           <Icon src="/cancel.png" color="var(--color-gray-40)" size={24} />
         </button>
@@ -59,7 +63,7 @@ export function SearchBar({
           (isFilterOpen || hasFilters) && 'active'
         )}
         onClick={onFilterToggle}
-        aria-label="Bộ lọc"
+        aria-label={t('setup.filterAria')}
       >
         <Icon
           src={isFilterOpen ? "/filter-filled.png" : "/filter-icon.svg"}

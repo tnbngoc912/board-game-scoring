@@ -1,0 +1,21 @@
+{
+  "title": "Your Achievements",
+  "defaultPlayer": "Player",
+  "none": "None yet",
+  "totalPlays": "TOTAL PLAYS",
+  "gamesPlayed": "UNIQUE GAMES",
+  "winRate": "WIN RATE",
+  "totalWins": "TOTAL WINS",
+  "lastPlaces": "LAST PLACES",
+  "recentPlay": "LAST PLAYED",
+  "gameLabel": "GAME",
+  "mostPlayed": "MOST PLAYED GAME",
+  "mostWon": "BEST GAME",
+  "mostLost": "TOUGHEST GAME",
+  "leastRecentTitle": "LONGEST UNPLAYED GAME",
+  "lastPlayedAt": "Last played on {date}",
+  "noData": "No data yet",
+  "topRecordsTitle": "YOUR PERSONAL BEST RECORDS",
+  "bestScore": "{score} pts",
+  "noRecords": "No personal best records yet"
+}

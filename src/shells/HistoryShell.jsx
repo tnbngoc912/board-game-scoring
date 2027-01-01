@@ -1,7 +1,7 @@
 'use client'
 
+import { useRouter } from '../i18n/navigation'
 import React from 'react'
-import { useRouter } from 'next/navigation'
 import { ProtectedScreen } from '../components/auth/ProtectedScreen'
 import { HistoryScreen } from '../components/HistoryScreen'
 import { Toast } from '../components/Toast'

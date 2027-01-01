@@ -1,11 +1,12 @@
+import { Link, usePathname } from '../../i18n/navigation'
 import React, { useMemo } from 'react'
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 import { motion } from 'framer-motion'
 import { Icon } from '../ui/Icon'
 
 export function BottomNav({ onHomeReselect }) {
   const pathname = usePathname()
+  const t = useTranslations('common')
 
   const activeKey = useMemo(() => {
     if (pathname.startsWith('/history')) return 'history'
@@ -18,7 +19,7 @@ export function BottomNav({ onHomeReselect }) {
     {
       key: 'home',
       href: '/',
-      label: 'Trang chủ',
+      label: t('nav.home'),
       iconSrc: '/home.png',
       activeIconSrc: '/home-filled.png',
       onClick: () => {
@@ -28,28 +29,28 @@ export function BottomNav({ onHomeReselect }) {
     {
       key: 'history',
       href: '/history',
-      label: 'Lịch sử',
+      label: t('nav.history'),
       iconSrc: '/history.png',
       activeIconSrc: '/history-filled.png',
     },
     {
       key: 'achievements',
       href: '/achievements',
-      label: 'Thành tựu',
+      label: t('nav.achievements'),
       iconSrc: '/trophy-cup.png',
       activeIconSrc: '/trophy-cup-filled.png',
     },
     {
       key: 'account',
       href: '/account',
-      label: 'Tài khoản',
+      label: t('nav.account'),
       iconSrc: '/person-user.png',
       activeIconSrc: '/person-user-filled.png',
     }
   ]
 
   return (
-    <nav className="bottom-nav" aria-label="Dieu huong chinh">
+    <nav className="bottom-nav" aria-label={t('nav.ariaLabel')}>
       {navItems.map((item) => {
         const isActive = activeKey === item.key
         const currentIconSrc = isActive ? item.activeIconSrc : item.iconSrc

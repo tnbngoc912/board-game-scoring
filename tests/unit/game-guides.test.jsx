@@ -2,8 +2,8 @@ import React from 'react'
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, cleanup } from '@testing-library/react'
 import { getGameGuideBySlug, hasGameGuide, listGameGuideSlugs } from '../../src/data/gameGuides'
-import { resolveGameFaqs } from '../../src/app/games/[slug]/page'
-import { GameDetailClient } from '../../src/app/games/[slug]/GameDetailClient'
+import { resolveGameFaqs } from '../../src/app/[locale]/games/[slug]/page'
+import { GameDetailClient } from '../../src/app/[locale]/games/[slug]/GameDetailClient'
 
 vi.mock('next/image', () => ({
   default: ({ unoptimized: _u, priority: _p, ...props }) => <img {...props} alt={props.alt || ''} />,

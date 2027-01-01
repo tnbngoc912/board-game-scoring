@@ -12,6 +12,11 @@ import {
 } from '../api/backendService'
 import { useGroupStore } from './groupStore'
 import { useAppDataStore } from './appDataStore'
+import { getDocumentLocale } from '../utils/formatters'
+
+function authMsg(vi, en) {
+  return getDocumentLocale() === 'en' ? en : vi
+}
 
 export const useAuthStore = create(
   persist(
@@ -50,7 +55,9 @@ export const useAuthStore = create(
 
       async login(email, password) {
         const { token } = await loginApi({ email, password })
-        if (!token) throw new Error('Khong nhan duoc token')
+        if (!token) throw new Error(authMsg('Khong nhan duoc token', 'Authentication token missing'))
+        useGroupStore.getState().clearGroups()
+        useAppDataStore.getState().resetAllGroupData()
         setAuthToken(token)
         try {
           const user = await getMyProfile()
@@ -58,13 +65,15 @@ export const useAuthStore = create(
           return user
         } catch (error) {
           clearAuthToken()
-          throw new Error(error?.message || 'Không thể tải thông tin tài khoản')
+          throw new Error(error?.message || authMsg('Không thể tải thông tin tài khoản', 'Unable to load account profile'))
         }
       },
 
       async register({ name, email, password }) {
         const { token, user: registeredUser } = await registerApi({ name, email, password })
-        if (!token) throw new Error('Không nhận được token sau khi đăng ký')
+        if (!token) throw new Error(authMsg('Không nhận được token sau khi đăng ký', 'Registration token missing'))
+        useGroupStore.getState().clearGroups()
+        useAppDataStore.getState().resetAllGroupData()
         setAuthToken(token)
         try {
           const user = (await getMyProfile()) || registeredUser
@@ -84,6 +93,12 @@ export const useAuthStore = create(
         const user = await getMyProfile()
         set({ user })
         return user
+      },
+
+      setPreferredLocale(preferredLocale) {
+        const currentUser = get().user
+        if (!currentUser || !preferredLocale) return
+        set({ user: { ...currentUser, preferred_locale: preferredLocale } })
       },
 
       async changePassword(oldPassword, newPassword) {

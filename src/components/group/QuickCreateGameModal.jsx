@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { Button } from '../ui/Button'
 import { Input } from '../ui/Input'
 import { quickCreateGroupBoardGame, uploadMatchImages } from '../../api/backendService'
@@ -10,6 +11,7 @@ export function QuickCreateGameModal({
   onCreated,
   toast,
 }) {
+  const t = useTranslations('group.quickCreate')
   const [name, setName] = useState('')
   const [thumbnailUrl, setThumbnailUrl] = useState('')
   const [minPlayers, setMinPlayers] = useState(2)
@@ -31,10 +33,10 @@ export function QuickCreateGameModal({
       const uploaded = await uploadMatchImages([file])
       if (uploaded?.[0]?.url) {
         setThumbnailUrl(uploaded[0].url)
-        toast?.('Đã tải ảnh bìa lên thành công')
+        toast?.(t('uploadSuccess'))
       }
     } catch (error) {
-      toast?.(error?.message || 'Không thể tải ảnh bìa lên')
+      toast?.(error?.message || t('uploadError'))
     } finally {
       setIsUploadingImage(false)
       if (event.target) {
@@ -47,11 +49,11 @@ export function QuickCreateGameModal({
     event.preventDefault()
     const cleanName = name.trim()
     if (!cleanName) {
-      toast?.('Vui lòng nhập tên board game')
+      toast?.(t('nameRequired'))
       return
     }
     if (!groupId) {
-      toast?.('Chưa xác định nhóm hiện tại')
+      toast?.(t('groupRequired'))
       return
     }
 
@@ -70,11 +72,11 @@ export function QuickCreateGameModal({
       setName('')
       setThumbnailUrl('')
       setDescription('')
-      toast?.(`Đã tạo "${created.name}" và thêm vào Tủ game nhóm!`)
+      toast?.(t('createdToast', { name: created.name }))
       onCreated?.(created)
       onClose?.()
     } catch (error) {
-      toast?.(error?.message || 'Không thể tạo game nhanh')
+      toast?.(error?.message || t('createError'))
     } finally {
       setIsSubmitting(false)
     }
@@ -84,45 +86,44 @@ export function QuickCreateGameModal({
     <div className="group-modal-backdrop" onClick={onClose}>
       <div className="group-modal-sheet" onClick={(e) => e.stopPropagation()}>
         <div className="group-modal-header">
-          <h2>Tạo Game Nhanh Cho Nhóm</h2>
-          <button type="button" className="group-modal-close" onClick={onClose} aria-label="Đóng">
+          <h2>{t('title')}</h2>
+          <button type="button" className="group-modal-close" onClick={onClose} aria-label={t('closeAria')}>
             ✕
           </button>
         </div>
 
         <div className="group-modal-body">
           <div className="group-note-box">
-            Game tạo nhanh sẽ mặc định tính theo <strong>Điểm tổng</strong> để nhóm chơi và ghi điểm ngay lập tức, đồng thời gửi yêu cầu duyệt lên Thư viện chung.
+            {t('notePrefix')} <strong>{t('noteStrong')}</strong> {t('noteSuffix')}
           </div>
 
           <form className="group-form" onSubmit={handleSubmit}>
             <div className="group-field">
-              <label htmlFor="quick-game-name">Tên Board Game *</label>
+              <label htmlFor="quick-game-name">{t('nameLabel')}</label>
               <Input
                 id="quick-game-name"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Ví dụ: Uno Flip, Mèo Nổ..."
+                placeholder={t('namePlaceholder')}
               />
             </div>
 
             <div className="group-field">
-              <label htmlFor="quick-game-file">Ảnh bìa</label>
+              <label htmlFor="quick-game-file">{t('coverLabel')}</label>
               {thumbnailUrl ? (
                 <div className="quick-game-image-box">
                   <div className="quick-game-image-card">
                     <img
                       src={thumbnailUrl}
-                      alt="Ảnh bìa xem trước"
+                      alt={t('coverPreviewAlt')}
                       className="quick-game-image-preview"
                     />
 
-                    {/* Dải đổi ảnh ở dưới đáy card */}
                     <label
                       className="quick-game-image-change-overlay"
-                      title="Chạm để đổi ảnh khác"
-                      aria-label="Đổi ảnh khác"
+                      title={t('changeImageTitle')}
+                      aria-label={t('changeImageAria')}
                     >
                       <input
                         type="file"
@@ -145,15 +146,14 @@ export function QuickCreateGameModal({
                         <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
                         <circle cx="12" cy="13" r="4" />
                       </svg>
-                      <span>{isUploadingImage ? 'Đang đổi...' : 'Đổi ảnh'}</span>
+                      <span>{isUploadingImage ? t('changingImage') : t('changeImage')}</span>
                     </label>
 
-                    {/* Nút gỡ ảnh ở góc trên phải */}
                     <button
                       type="button"
                       className="quick-game-image-remove-badge"
-                      title="Gỡ ảnh"
-                      aria-label="Gỡ ảnh"
+                      title={t('removeImage')}
+                      aria-label={t('removeImage')}
                       onClick={(e) => {
                         e.stopPropagation()
                         setThumbnailUrl('')
@@ -179,14 +179,14 @@ export function QuickCreateGameModal({
                     <circle cx="8.5" cy="8.5" r="1.5"/>
                     <polyline points="21 15 16 10 5 21"/>
                   </svg>
-                  <span>{isUploadingImage ? 'Đang tải ảnh lên...' : 'Chọn ảnh bìa từ máy'}</span>
+                  <span>{isUploadingImage ? t('uploadingImage') : t('chooseCover')}</span>
                 </label>
               )}
             </div>
 
             <div className="group-field-row">
               <div className="group-field">
-                <label htmlFor="quick-min-players">Số người tối thiểu</label>
+                <label htmlFor="quick-min-players">{t('minPlayers')}</label>
                 <input
                   id="quick-min-players"
                   type="number"
@@ -197,7 +197,7 @@ export function QuickCreateGameModal({
                 />
               </div>
               <div className="group-field">
-                <label htmlFor="quick-max-players">Số người tối đa</label>
+                <label htmlFor="quick-max-players">{t('maxPlayers')}</label>
                 <input
                   id="quick-max-players"
                   type="number"
@@ -211,7 +211,7 @@ export function QuickCreateGameModal({
 
             <div className="group-field-row">
               <div className="group-field">
-                <label htmlFor="quick-min-time">Thời gian tối thiểu (phút)</label>
+                <label htmlFor="quick-min-time">{t('minTime')}</label>
                 <input
                   id="quick-min-time"
                   type="number"
@@ -222,7 +222,7 @@ export function QuickCreateGameModal({
                 />
               </div>
               <div className="group-field">
-                <label htmlFor="quick-max-time">Thời gian tối đa (phút)</label>
+                <label htmlFor="quick-max-time">{t('maxTime')}</label>
                 <input
                   id="quick-max-time"
                   type="number"
@@ -235,12 +235,12 @@ export function QuickCreateGameModal({
             </div>
 
             <div className="group-field">
-              <label htmlFor="quick-game-desc">Mô tả ngắn (Tùy chọn)</label>
+              <label htmlFor="quick-game-desc">{t('descLabel')}</label>
               <textarea
                 id="quick-game-desc"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Ghi chú ngắn về cách chơi hoặc tính điểm..."
+                placeholder={t('descPlaceholder')}
               />
             </div>
 
@@ -250,7 +250,7 @@ export function QuickCreateGameModal({
               disabled={isSubmitting || isUploadingImage}
               style={{ width: '100%', marginTop: 'var(--space-3)' }}
             >
-              {isSubmitting ? 'Đang tạo game...' : 'Tạo game & Thêm vào Tủ nhóm'}
+              {isSubmitting ? t('submitting') : t('submitBtn')}
             </Button>
           </form>
         </div>

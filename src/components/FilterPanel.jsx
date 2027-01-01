@@ -1,29 +1,28 @@
 import React from 'react'
+import { useTranslations } from 'next-intl'
 import { Select } from './ui/Select'
 import { Button } from './ui/Button'
 
 export function FilterPanel({ playerCountFilter, setPlayerCountFilter, isOpen }) {
+  const t = useTranslations('home.setup')
+
   const handleClear = () => {
     setPlayerCountFilter('')
   }
 
   const options = [
-    { value: '', label: 'Tất cả' },
-    { value: '1', label: '1 người' },
-    { value: '2', label: '2 người' },
-    { value: '3', label: '3 người' },
-    { value: '4', label: '4 người' },
-    { value: '5', label: '5 người' },
-    { value: '6', label: '6 người' },
-    { value: '7', label: '7 người' },
-    { value: '8', label: '8 người' },
+    { value: '', label: t('filterAll') },
+    ...[1, 2, 3, 4, 5, 6, 7, 8].map((count) => ({
+      value: String(count),
+      label: t('filterNPlayers', { count }),
+    })),
   ]
 
   return (
     <div className={`filter-panel ${isOpen ? 'open' : ''}`}>
       <div className="filter-panel-inner">
         <div className="filter-field">
-          <span>SỐ LƯỢNG NGƯỜI CHƠI</span>
+          <span>{t('filterPlayerCountLabel')}</span>
           <Select
             value={playerCountFilter}
             onChange={setPlayerCountFilter}
@@ -35,7 +34,7 @@ export function FilterPanel({ playerCountFilter, setPlayerCountFilter, isOpen })
           onClick={handleClear}
           disabled={!playerCountFilter}
         >
-          Xóa bộ lọc
+          {t('clearFilter')}
         </Button>
       </div>
     </div>

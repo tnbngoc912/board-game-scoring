@@ -1,5 +1,6 @@
+import { usePathname, useRouter } from '../i18n/navigation'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { usePathname, useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 import { useShallow } from 'zustand/react/shallow'
 import { useGameStore } from '../store/gameStore'
 import { LoadingOverlay } from './LoadingOverlay'
@@ -70,6 +71,7 @@ function getMatchWinnerId(match) {
 }
 
 export function GameScreen({ toast, onShowSetup, onShowHistory, matchToEdit, onCloseEdit, onSaveEdit }) {
+  const t = useTranslations('game.entry')
   const router = useRouter()
   const pathname = usePathname()
   const didRedirectRef = useRef(false)
@@ -324,20 +326,20 @@ export function GameScreen({ toast, onShowSetup, onShowHistory, matchToEdit, onC
     if (isSaving) return
 
     if (isWinnerOnly && !winnerPlayerId) {
-      toast('Vui lòng chọn người thắng')
+      toast(t('selectWinnerRequired'))
       return
     }
 
     if (hasFactions) {
       const hasUnselectedFaction = players.some((p) => !playerFactions[p.id])
       if (hasUnselectedFaction) {
-        toast('Vui lòng chọn phe cho tất cả người chơi')
+        toast(t('selectAllFactionsRequired'))
         return
       }
 
       const chosenFactions = players.map((p) => playerFactions[p.id]).filter(Boolean)
       if (new Set(chosenFactions).size !== chosenFactions.length) {
-        toast('Mỗi người chơi phải chọn một phe khác nhau')
+        toast(t('duplicateFactionsError'))
         return
       }
     }
@@ -374,7 +376,7 @@ export function GameScreen({ toast, onShowSetup, onShowHistory, matchToEdit, onC
           imageAttachments: finalImageAttachments,
         })
 
-        toast('Đã cập nhật kết quả bảng điểm')
+        toast(t('updatedToast'))
 
         useAppDataStore.getState().invalidateHistory()
         useAppDataStore.getState().invalidateBoardGames()
@@ -421,7 +423,7 @@ export function GameScreen({ toast, onShowSetup, onShowHistory, matchToEdit, onC
           finalImageAttachments,
           playerFactions
         )
-        toast(ok ? 'Đã lưu kết quả' : 'Không thể lưu kết quả')
+        toast(ok ? t('savedToast') : t('saveErrorToast'))
         if (ok) {
           memoryImages.forEach((image) => URL.revokeObjectURL(image.previewUrl))
           setMemoryImages([])
@@ -430,7 +432,7 @@ export function GameScreen({ toast, onShowSetup, onShowHistory, matchToEdit, onC
         }
       }
     } catch (error) {
-      toast(error instanceof Error ? error.message : 'Không thể lưu kết quả')
+      toast(error instanceof Error ? error.message : t('saveErrorToast'))
     } finally {
       setIsSaving(false)
     }
@@ -541,7 +543,7 @@ export function GameScreen({ toast, onShowSetup, onShowHistory, matchToEdit, onC
   return (
     <div className="screen score-screen score-entry-screen" aria-busy={isSaving}>
       <Header
-        title={isEditMode ? 'Chỉnh Sửa Bảng Điểm' : 'Nhập Điểm'}
+        title={isEditMode ? t('editTitle') : t('newTitle')}
         onClose={isEditMode ? handleCloseEdit : handleClose}
         isCloseDisabled={isSaving}
       />
@@ -599,7 +601,7 @@ export function GameScreen({ toast, onShowSetup, onShowHistory, matchToEdit, onC
           className="match-description"
           value={matchDescription}
           onChange={(event) => setMatchDescription(event.target.value)}
-          placeholder="Nhập mô tả ván chơi (tùy chọn)"
+          placeholder={t('descriptionPlaceholder')}
         />
 
         <MemoryImageUploader
@@ -613,10 +615,10 @@ export function GameScreen({ toast, onShowSetup, onShowHistory, matchToEdit, onC
           {isSaving ? (
             <span className="save-btn-content">
               <span className="save-btn-spinner" aria-hidden="true" />
-              <span>Đang lưu...</span>
+              <span>{t('savingBtn')}</span>
             </span>
           ) : (
-            'Lưu kết quả'
+            t('saveBtn')
           )}
         </button>
       </div>
@@ -625,6 +627,7 @@ export function GameScreen({ toast, onShowSetup, onShowHistory, matchToEdit, onC
 }
 
 function MemoryImageUploader({ images, disabled, onAddImages, onRemoveImage }) {
+  const t = useTranslations('game.entry')
   const inputRef = useRef(null)
   const canAddMore = images.length < MAX_MEMORY_IMAGES
 
@@ -634,14 +637,14 @@ function MemoryImageUploader({ images, disabled, onAddImages, onRemoveImage }) {
   }
 
   return (
-    <section className="score-memory-section" aria-label="Hình ảnh kỉ niệm">
-      <h2>Hình ảnh kỉ niệm</h2>
+    <section className="score-memory-section" aria-label={t('memoriesTitle')}>
+      <h2>{t('memoriesTitle')}</h2>
       <div className="score-memory-grid">
         {images.map((image) => (
           <div key={image.id} className="score-memory-card">
-            <img src={image.previewUrl} alt="Hình ảnh kỉ niệm" />
+            <img src={image.previewUrl} alt={t('memoriesTitle')} />
             {image.status === 'uploading' && (
-              <div className="score-memory-uploading" title={`Đang tải lên ${image.progress ?? 0}%`}>
+              <div className="score-memory-uploading" title={t('memoriesUploadingTitle', { progress: image.progress ?? 0 })}>
                 <div className="score-memory-spinner-box">
                   <div className="score-memory-spinner" />
                   <span className="score-memory-progress-percent">{image.progress ?? 0}%</span>
@@ -649,7 +652,7 @@ function MemoryImageUploader({ images, disabled, onAddImages, onRemoveImage }) {
               </div>
             )}
             {image.status === 'error' && (
-              <div className="score-memory-error" title="Tải ảnh thất bại">
+              <div className="score-memory-error" title={t('memoriesUploadFailed')}>
                 <span>!</span>
               </div>
             )}
@@ -658,7 +661,7 @@ function MemoryImageUploader({ images, disabled, onAddImages, onRemoveImage }) {
               className="score-memory-remove"
               onClick={() => onRemoveImage(image.id)}
               disabled={disabled}
-              aria-label="Xóa hình ảnh"
+              aria-label={t('memoriesRemoveAria')}
             >
               <Image src="/black-close-icon.svg" alt="" width={24} height={24} />
             </button>
@@ -671,10 +674,10 @@ function MemoryImageUploader({ images, disabled, onAddImages, onRemoveImage }) {
             className="score-memory-upload"
             onClick={() => inputRef.current?.click()}
             disabled={disabled}
-            aria-label="Tải lên hình ảnh kỉ niệm"
+            aria-label={t('memoriesUploadAria')}
           >
             <Image src="/icon-upload.svg" alt="" width={28} height={28} />
-            <span>Tải lên</span>
+            <span>{t('memoriesUploadBtn')}</span>
           </button>
         ) : null}
       </div>

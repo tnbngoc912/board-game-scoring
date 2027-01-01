@@ -1,9 +1,11 @@
+import { Link } from '../i18n/navigation'
 import Image from "next/image"
-import Link from "next/link"
 import React, { useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { Eye, EyeOff, User as UserIcon } from 'lucide-react'
 import { Header } from './Header'
 import { SwitchTabs } from './ui/SwitchTabs'
+import { LanguageSwitcher } from './ui/LanguageSwitcher'
 
 export function LoginScreen({
   onLogin,
@@ -13,6 +15,7 @@ export function LoginScreen({
   initialMode = 'login',
   onValidationError,
 }) {
+  const t = useTranslations('auth')
   const [mode, setMode] = useState(initialMode === 'register' ? 'register' : 'login')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -27,15 +30,15 @@ export function LoginScreen({
     if (mode === 'register') {
       const cleanName = name.trim()
       if (cleanName.length < 2) {
-        onValidationError?.('Tên hiển thị cần ít nhất 2 ký tự')
+        onValidationError?.(t('validationNameShort'))
         return
       }
       if (password.length < 6) {
-        onValidationError?.('Mật khẩu cần ít nhất 6 ký tự')
+        onValidationError?.(t('validationPasswordShort'))
         return
       }
       if (password !== confirmPassword) {
-        onValidationError?.('Mật khẩu xác nhận không khớp')
+        onValidationError?.(t('validationPasswordMismatch'))
         return
       }
       await onRegister?.({ name: cleanName, email: cleanEmail, password })
@@ -47,22 +50,22 @@ export function LoginScreen({
 
   return (
     <div className="screen login-screen">
-      <Header />
+      <Header rightElement={<LanguageSwitcher variant="header" />} />
 
       <div className="screen-inner login-content">
         <section className="paper-card login-card">
           <SwitchTabs
             options={[
-              { value: 'login', label: 'Đăng nhập' },
-              { value: 'register', label: 'Đăng ký' },
+              { value: 'login', label: t('tabLogin') },
+              { value: 'register', label: t('tabRegister') },
             ]}
             value={mode}
             onChange={(nextMode) => setMode(nextMode)}
             layoutId="auth-tab-pill"
-            ariaLabel="Chế độ xác thực"
+            ariaLabel={t('modeAria')}
           />
 
-          <h1>{mode === 'register' ? 'Đăng ký tài khoản' : 'Đăng nhập'}</h1>
+          <h1>{mode === 'register' ? t('registerHeading') : t('loginHeading')}</h1>
 
           <form className="login-form" onSubmit={handleSubmit}>
             {mode === 'register' ? (
@@ -77,7 +80,7 @@ export function LoginScreen({
                   autoComplete="name"
                   value={name}
                   onChange={(event) => setName(event.target.value)}
-                  placeholder="Tên hiển thị của bạn"
+                  placeholder={t('namePlaceholder')}
                 />
               </label>
             ) : null}
@@ -95,7 +98,7 @@ export function LoginScreen({
                 spellCheck={false}
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
-                placeholder="Nhập email"
+                placeholder={t('emailPlaceholder')}
               />
             </label>
 
@@ -110,13 +113,13 @@ export function LoginScreen({
                 autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                placeholder={mode === 'register' ? 'Mật khẩu (tối thiểu 6 ký tự)' : 'Nhập mật khẩu'}
+                placeholder={mode === 'register' ? t('registerPasswordPlaceholder') : t('passwordPlaceholder')}
               />
               <button
                 type="button"
                 className="input-icon-btn right"
                 onClick={() => setShowPassword((value) => !value)}
-                aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                aria-label={showPassword ? t('hidePasswordAria') : t('showPasswordAria')}
               >
                 {showPassword ? <Eye size={20} strokeWidth={1.8} /> : <EyeOff size={20} strokeWidth={1.8} />}
               </button>
@@ -134,13 +137,13 @@ export function LoginScreen({
                   autoComplete="new-password"
                   value={confirmPassword}
                   onChange={(event) => setConfirmPassword(event.target.value)}
-                  placeholder="Xác nhận lại mật khẩu"
+                  placeholder={t('confirmPasswordPlaceholder')}
                 />
                 <button
                   type="button"
                   className="input-icon-btn right"
                   onClick={() => setShowConfirmPassword((value) => !value)}
-                  aria-label={showConfirmPassword ? 'Ẩn mật khẩu xác nhận' : 'Hiện mật khẩu xác nhận'}
+                  aria-label={showConfirmPassword ? t('hideConfirmAria') : t('showConfirmAria')}
                 >
                   {showConfirmPassword ? <Eye size={20} strokeWidth={1.8} /> : <EyeOff size={20} strokeWidth={1.8} />}
                 </button>
@@ -151,29 +154,29 @@ export function LoginScreen({
               <Image src="/login-icon.svg" aria-hidden="true" width={24} height={24} style={{ marginRight: 8 }} />
               {isSubmitting
                 ? mode === 'register'
-                  ? 'Đang tạo tài khoản...'
-                  : 'Đang đăng nhập...'
+                  ? t('registerSubmitting')
+                  : t('loginSubmitting')
                 : mode === 'register'
-                  ? 'Đăng ký ngay'
-                  : 'Đăng nhập'}
+                  ? t('registerSubmit')
+                  : t('loginSubmit')}
             </button>
           </form>
 
           {mode === 'login' ? (
             <button className="forgot-link-btn" type="button" onClick={onGoForgotPassword}>
-              Quên mật khẩu?
+              {t('forgotLink')}
             </button>
           ) : null}
         </section>
 
-        <nav className="login-footer-links" aria-label="Liên kết thông tin công khai">
-          <Link href="/games">Thư viện Game</Link>
+        <nav className="login-footer-links" aria-label={t('footerNavAria')}>
+          <Link href="/games">{t('footerGames')}</Link>
           <span className="login-footer-sep" aria-hidden="true">·</span>
-          <Link href="/about">Giới thiệu</Link>
+          <Link href="/about">{t('footerAbout')}</Link>
           <span className="login-footer-sep" aria-hidden="true">·</span>
-          <Link href="/privacy-policy">Bảo mật</Link>
+          <Link href="/privacy-policy">{t('footerPrivacy')}</Link>
           <span className="login-footer-sep" aria-hidden="true">·</span>
-          <Link href="/terms">Điều khoản</Link>
+          <Link href="/terms">{t('footerTerms')}</Link>
         </nav>
       </div>
     </div>

@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { Header } from '../Header'
 import { Button } from '../ui/Button'
 import { Input } from '../ui/Input'
@@ -7,6 +8,7 @@ import { useGroupStore } from '../../store/groupStore'
 import { useAuthStore } from '../../store/authStore'
 
 export function GroupOnboardingView({ toast, onClose, isModal = false, onSuccess }) {
+  const t = useTranslations('group.onboarding')
   const [activeTab, setActiveTab] = useState('join')
   const [inviteCode, setInviteCode] = useState('')
   const [groupName, setGroupName] = useState('')
@@ -27,7 +29,7 @@ export function GroupOnboardingView({ toast, onClose, isModal = false, onSuccess
     event.preventDefault()
     const cleanCode = inviteCode.trim().toUpperCase()
     if (!cleanCode) {
-      toast?.('Vui lòng nhập mã nhóm')
+      toast?.(t('inviteCodeRequired'))
       return
     }
 
@@ -38,15 +40,15 @@ export function GroupOnboardingView({ toast, onClose, isModal = false, onSuccess
       toast?.(
         result?.message ||
           (result?.pendingApproval
-            ? 'Đã gửi yêu cầu tham gia. Vui lòng chờ Chủ nhóm phê duyệt'
-            : 'Tham gia nhóm thành công')
+            ? t('joinPendingToast')
+            : t('joinSuccessToast'))
       )
       onSuccess?.()
       if (!result?.pendingApproval && onClose) {
         onClose()
       }
     } catch (error) {
-      toast?.(error?.message || 'Không thể tham gia nhóm bằng mã này')
+      toast?.(error?.message || t('joinErrorToast'))
     } finally {
       setIsSubmitting(false)
     }
@@ -56,7 +58,7 @@ export function GroupOnboardingView({ toast, onClose, isModal = false, onSuccess
     event.preventDefault()
     const cleanName = groupName.trim()
     if (!cleanName) {
-      toast?.('Vui lòng nhập tên nhóm')
+      toast?.(t('groupNameRequired'))
       return
     }
 
@@ -66,13 +68,13 @@ export function GroupOnboardingView({ toast, onClose, isModal = false, onSuccess
         name: cleanName,
         description: groupDesc.trim(),
       })
-      toast?.('Đã tạo nhóm mới thành công!')
+      toast?.(t('createSuccessToast'))
       setGroupName('')
       setGroupDesc('')
       onSuccess?.()
       onClose?.()
     } catch (error) {
-      toast?.(error?.message || 'Không thể tạo nhóm mới')
+      toast?.(error?.message || t('createErrorToast'))
     } finally {
       setIsSubmitting(false)
     }
@@ -84,14 +86,14 @@ export function GroupOnboardingView({ toast, onClose, isModal = false, onSuccess
       const updated = await fetchMyGroups({ force: true })
       const hasActive = updated.some((g) => g.my_status === 'ACTIVE')
       if (hasActive) {
-        toast?.('Yêu cầu của bạn đã được phê duyệt!')
+        toast?.(t('approvedToast'))
         onSuccess?.()
         onClose?.()
       } else {
-        toast?.('Yêu cầu vẫn đang chờ Chủ nhóm phê duyệt')
+        toast?.(t('stillPendingToast'))
       }
     } catch {
-      toast?.('Không thể kiểm tra trạng thái nhóm')
+      toast?.(t('statusCheckError'))
     } finally {
       setIsRefreshing(false)
     }
@@ -102,11 +104,11 @@ export function GroupOnboardingView({ toast, onClose, isModal = false, onSuccess
       {pendingGroups.length > 0 ? (
         <div className="group-pending-banner" role="status" style={isModal ? { margin: 0 } : undefined}>
           <div className="group-pending-banner-title">
-            ⏳ Đang chờ Chủ nhóm phê duyệt ({pendingGroups.length})
+            {t('pendingTitle', { count: pendingGroups.length })}
           </div>
           <div className="group-pending-banner-desc">
-            Bạn đã gửi yêu cầu tham gia nhóm:{' '}
-            <strong>{pendingGroups.map((g) => g.name).join(', ')}</strong>. Sau khi Chủ nhóm duyệt, bạn sẽ truy cập được Tủ game và Lịch sử của nhóm.
+            {t('pendingDescPrefix')}{' '}
+            <strong>{pendingGroups.map((g) => g.name).join(', ')}</strong>{t('pendingDescSuffix')}
           </div>
           <Button
             variant="secondary"
@@ -114,7 +116,7 @@ export function GroupOnboardingView({ toast, onClose, isModal = false, onSuccess
             disabled={isRefreshing}
             style={{ width: '100%', marginTop: 'var(--space-2)' }}
           >
-            {isRefreshing ? 'Đang kiểm tra...' : 'Kiểm tra lại trạng thái'}
+            {isRefreshing ? t('checkingStatus') : t('checkStatusBtn')}
           </Button>
         </div>
       ) : null}
@@ -123,9 +125,9 @@ export function GroupOnboardingView({ toast, onClose, isModal = false, onSuccess
         {isModal ? (
           <div className="group-modal-header-inline">
             <div>
-              <div className="group-onboarding-title">Tham Gia / Tạo Nhóm</div>
+              <div className="group-onboarding-title">{t('modalTitle')}</div>
               <p className="group-onboarding-subtitle">
-                Nhập mã mời từ Chủ nhóm hoặc tự lập nhóm mới cho hội bạn.
+                {t('modalSubtitle')}
               </p>
             </div>
             {onClose ? (
@@ -133,7 +135,7 @@ export function GroupOnboardingView({ toast, onClose, isModal = false, onSuccess
                 type="button"
                 className="group-modal-close-icon"
                 onClick={onClose}
-                aria-label="Đóng popup"
+                aria-label={t('closePopupAria')}
               >
                 ✕
               </button>
@@ -142,35 +144,35 @@ export function GroupOnboardingView({ toast, onClose, isModal = false, onSuccess
         ) : (
           <>
             <div className="group-onboarding-title">
-              Xin chào{user?.name ? `, ${user.name}` : ''}!
+              {t('greeting', { namePart: user?.name ? `, ${user.name}` : '' })}
             </div>
             <p className="group-onboarding-subtitle">
-              Nhập mã mời từ Chủ nhóm để tham gia hội chơi có sẵn, hoặc tự tạo nhóm mới cho hội bạn của mình.
+              {t('pageSubtitle')}
             </p>
           </>
         )}
 
         <SwitchTabs
           options={[
-            { value: 'join', label: 'Nhập mã nhóm' },
-            { value: 'create', label: 'Tạo nhóm mới' },
+            { value: 'join', label: t('tabJoin') },
+            { value: 'create', label: t('tabCreate') },
           ]}
           value={activeTab}
           onChange={(nextTab) => setActiveTab(nextTab)}
           layoutId="group-onboarding-pill"
-          ariaLabel="Chế độ tham gia nhóm"
+          ariaLabel={t('tabsAria')}
         />
 
         {activeTab === 'join' ? (
           <form className="group-form" onSubmit={handleJoinByCode} style={{ marginTop: 'var(--space-3)' }}>
             <div className="group-field">
-              <label htmlFor="invite-code-input">Mã mời nhóm (Do Chủ nhóm cung cấp)</label>
+              <label htmlFor="invite-code-input">{t('inviteCodeLabel')}</label>
               <Input
                 id="invite-code-input"
                 required
                 value={inviteCode}
                 onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
-                placeholder="Nhập mã nhóm..."
+                placeholder={t('inviteCodePlaceholder')}
                 autoCapitalize="characters"
               />
             </div>
@@ -181,29 +183,29 @@ export function GroupOnboardingView({ toast, onClose, isModal = false, onSuccess
               disabled={isSubmitting}
               style={{ width: '100%', marginTop: 'var(--space-2)' }}
             >
-              {isSubmitting ? 'Đang gửi yêu cầu...' : 'Gửi yêu cầu tham gia'}
+              {isSubmitting ? t('joiningBtn') : t('joinBtn')}
             </Button>
           </form>
         ) : (
           <form className="group-form" onSubmit={handleCreateGroup} style={{ marginTop: 'var(--space-3)' }}>
             <div className="group-field">
-              <label htmlFor="group-name-input">Tên nhóm / Câu lạc bộ *</label>
+              <label htmlFor="group-name-input">{t('groupNameLabel')}</label>
               <Input
                 id="group-name-input"
                 required
                 value={groupName}
                 onChange={(e) => setGroupName(e.target.value)}
-                placeholder="Ví dụ: Hội Board Game Cuối Tuần"
+                placeholder={t('groupNamePlaceholder')}
               />
             </div>
 
             <div className="group-field">
-              <label htmlFor="group-desc-input">Mô tả ngắn (Tùy chọn)</label>
+              <label htmlFor="group-desc-input">{t('groupDescLabel')}</label>
               <textarea
                 id="group-desc-input"
                 value={groupDesc}
                 onChange={(e) => setGroupDesc(e.target.value)}
-                placeholder="Ghi chú về nhóm chơi của bạn..."
+                placeholder={t('groupDescPlaceholder')}
                 rows={3}
               />
             </div>
@@ -214,7 +216,7 @@ export function GroupOnboardingView({ toast, onClose, isModal = false, onSuccess
               disabled={isSubmitting}
               style={{ width: '100%', marginTop: 'var(--space-2)' }}
             >
-              {isSubmitting ? 'Đang tạo nhóm...' : 'Tạo nhóm mới & Làm Chủ nhóm'}
+              {isSubmitting ? t('creatingBtn') : t('createBtn')}
             </Button>
           </form>
         )}
@@ -226,7 +228,7 @@ export function GroupOnboardingView({ toast, onClose, isModal = false, onSuccess
           onClick={() => logout()}
           style={{ width: '100%' }}
         >
-          Đăng xuất tài khoản
+          {t('logoutBtn')}
         </Button>
       ) : null}
     </>
@@ -245,7 +247,7 @@ export function GroupOnboardingView({ toast, onClose, isModal = false, onSuccess
   return (
     <div className="group-onboarding-shell">
       <Header
-        title="Chọn Nhóm Chơi"
+        title={t('headerTitle')}
         onClose={onClose}
       />
 

@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { Icon } from './Icon'
 import './PasswordInput.css'
 
@@ -11,6 +12,7 @@ export function PasswordInput({
   required = false,
   autoComplete,
 }) {
+  const t = useTranslations('account.changePasswordPage')
   const [showPassword, setShowPassword] = useState(false)
 
   return (
@@ -33,7 +35,7 @@ export function PasswordInput({
         type="button"
         className="password-input-toggle-btn"
         onClick={() => setShowPassword(!showPassword)}
-        aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+        aria-label={showPassword ? t('hidePasswordAria') : t('showPasswordAria')}
       >
         {showPassword ? (
           <Icon src="/eye-show.png" size={24} color="#38322E" />

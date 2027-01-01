@@ -1,8 +1,10 @@
+import { useRouter } from '../i18n/navigation'
 import React, { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
 import Image from 'next/image'
+import { useLocale, useTranslations } from 'next-intl'
 import { Plus } from 'lucide-react'
 import { getBoardGameOverview, getMyBoardGameRecord } from '../api/backendService'
+import { formatShortDate } from '../utils/formatters'
 import { useGameStore } from '../store/gameStore'
 import { useGameSessionStore } from '../store/gameSessionStore'
 import { LoadingOverlay } from './LoadingOverlay'
@@ -13,15 +15,17 @@ import { Icon } from './ui/Icon';
 import { usePermissions } from '../hooks/usePermissions'
 import { useAuthStore } from '../store/authStore'
 
-function formatLastPlayed(value) {
+function formatLastPlayed(value, locale) {
   if (!value) return '--/--/----'
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return '--/--/----'
-  return date.toLocaleDateString('vi-VN')
+  const formatted = formatShortDate(value, locale)
+  return formatted || '--/--/----'
 }
 
 export function GameOverviewScreen({ boardGameId, onBack, onCreateScore, toast }) {
   const router = useRouter()
+  const locale = useLocale()
+  const t = useTranslations('game.overview')
+  const tCommon = useTranslations('common')
   const currentUser = useAuthStore((state) => state.user)
   const applyBoardGameOverview = useGameStore((state) => state.applyBoardGameOverview)
   const hydrateOverviewIfNeeded = useGameSessionStore((state) => state.hydrateOverviewIfNeeded)
@@ -72,7 +76,7 @@ export function GameOverviewScreen({ boardGameId, onBack, onCreateScore, toast }
       } catch (error) {
         if (!isMounted) return
         if (!cached) {
-          toast(error?.message || 'Không tải được thông tin game')
+          toast(error?.message || t('loadError'))
         }
       } finally {
         if (isMounted) setIsLoading(false)
@@ -83,7 +87,7 @@ export function GameOverviewScreen({ boardGameId, onBack, onCreateScore, toast }
     return () => {
       isMounted = false
     }
-  }, [boardGameId, toast, applyBoardGameOverview, hydrateOverviewIfNeeded, setOverview])
+  }, [boardGameId, toast, applyBoardGameOverview, hydrateOverviewIfNeeded, setOverview, t])
 
   useEffect(() => {
     let isMounted = true
@@ -130,7 +134,7 @@ export function GameOverviewScreen({ boardGameId, onBack, onCreateScore, toast }
   if (isLoading && !activeOverview) {
     return (
       <div className="game-overview-screen loading-shell" aria-busy="true">
-        <LoadingOverlay label="Đang tải..." />
+        <LoadingOverlay label={tCommon('actions.loading')} />
       </div>
     )
   }
@@ -139,7 +143,7 @@ export function GameOverviewScreen({ boardGameId, onBack, onCreateScore, toast }
     return (
       <div className="screen score-screen loading-shell">
         <div className="screen-inner">
-          <EmptyState title="Không có dữ liệu game" description="Vui lòng thử lại." />
+          <EmptyState title={t('noDataTitle')} description={t('noDataDesc')} />
         </div>
       </div>
     )
@@ -167,9 +171,9 @@ export function GameOverviewScreen({ boardGameId, onBack, onCreateScore, toast }
     <button
       className="overview-add-btn"
       onClick={onCreateScore}
-      aria-label="Tạo bảng điểm"
+      aria-label={t('createScoreAria')}
     >
-      <Image src="/plus-white-icon.svg" alt="Tạo bảng điểm" width={32} height={32} />
+      <Image src="/plus-white-icon.svg" alt={t('createScoreAria')} width={32} height={32} />
     </button>
   ) : null
 
@@ -196,23 +200,23 @@ export function GameOverviewScreen({ boardGameId, onBack, onCreateScore, toast }
           <div className="overview-game-details">
             <h2 className="overview-game-title">{overview.name}</h2>
             <p className="overview-game-meta">
-              {overview.minPlayers}-{overview.maxPlayers} người chơi • {overview.maxPlayTime || '--'} phút
+              {t('metaSummary', { min: overview.minPlayers, max: overview.maxPlayers, time: overview.maxPlayTime || '--' })}
             </p>
             <p className="overview-game-genre">
               {overview.category?.name ||
-                (typeof overview.category === 'string' ? overview.category : 'Board game')}
+                (typeof overview.category === 'string' ? overview.category : t('defaultCategory'))}
             </p>
           </div>
         </section>
 
         <section className="overview-stats-grid">
           <div className="overview-stat-card">
-            <span className="overview-stat-label">Tổng ván chơi</span>
+            <span className="overview-stat-label">{t('totalPlays')}</span>
             <strong className="overview-stat-value">{overview.stats?.total_played ?? 0}</strong>
           </div>
           <div className="overview-stat-card">
-            <span className="overview-stat-label">Chơi gần đây</span>
-            <strong className="overview-stat-value">{formatLastPlayed(overview.stats?.last_played_at)}</strong>
+            <span className="overview-stat-label">{t('lastPlayed')}</span>
+            <strong className="overview-stat-value">{formatLastPlayed(overview.stats?.last_played_at, locale)}</strong>
           </div>
           {overview.scoringType !== 'WINNER_ONLY' && (
             <div
@@ -225,20 +229,20 @@ export function GameOverviewScreen({ boardGameId, onBack, onCreateScore, toast }
               }}
             >
               <div className="overview-record-info">
-                <span className="overview-stat-label">Điểm kỷ lục</span>
+                <span className="overview-stat-label">{t('recordScore')}</span>
                 <strong className="overview-stat-value">
                   {overview.highestScore != null && overview.highestScore > 0 ? (
-                    `${overview.highestScore} điểm`
+                    t('scorePoints', { score: overview.highestScore })
                   ) : (
-                    'Chưa có kỷ lục'
+                    t('noRecord')
                   )}
                 </strong>
               </div>
-              <div className="overview-record-avatar" aria-label="Avatar người giữ kỷ lục">
+              <div className="overview-record-avatar" aria-label={t('recordAvatarAria')}>
                 {overview.highestScorePlayer?.avatar_url ? (
                   <Image
                     src={overview.highestScorePlayer.avatar_url}
-                    alt={overview.highestScorePlayer.name || 'Kỷ lục game'}
+                    alt={overview.highestScorePlayer.name || t('recordAvatarAlt')}
                     width={44}
                     height={44}
                   />
@@ -254,8 +258,8 @@ export function GameOverviewScreen({ boardGameId, onBack, onCreateScore, toast }
 
         {leaders.length > 0 && (
           <section className="overview-leaderboard-section">
-            <h3 className="overview-section-title">Bảng xếp hạng</h3>
-            <div className="overview-leaderboard-list" aria-label="Bảng xếp hạng">
+            <h3 className="overview-section-title">{t('leaderboardTitle')}</h3>
+            <div className="overview-leaderboard-list" aria-label={t('leaderboardTitle')}>
               {leaders.map((item) => (
                 <LeaderboardItemCard
                   key={item.user_id}
@@ -271,11 +275,11 @@ export function GameOverviewScreen({ boardGameId, onBack, onCreateScore, toast }
 
         {showUserRanking && (
           <section className="overview-leaderboard-section">
-            <h3 className="overview-section-title">Xếp hạng của bạn</h3>
-            <div className="overview-leaderboard-list" aria-label="Xếp hạng của bạn">
+            <h3 className="overview-section-title">{t('yourRankTitle')}</h3>
+            <div className="overview-leaderboard-list" aria-label={t('yourRankTitle')}>
               <LeaderboardItemCard
                 rank={userRank}
-                name={currentUser?.name || userLeaderboardItem?.name || 'Bạn'}
+                name={currentUser?.name || userLeaderboardItem?.name || t('youLabel')}
                 avatarUrl={currentUser?.avatar_url || currentUser?.avatarUrl || userLeaderboardItem?.avatar_url || userLeaderboardItem?.avatarUrl}
                 wins={userWins}
               />
@@ -284,11 +288,11 @@ export function GameOverviewScreen({ boardGameId, onBack, onCreateScore, toast }
         )}
 
         <section className="overview-leaderboard-section">
-          <h3 className="overview-section-title">Thành tựu của bạn</h3>
-          <div className="overview-achievements-grid" aria-label="Thành tựu của bạn">
+          <h3 className="overview-section-title">{t('yourAchievementsTitle')}</h3>
+          <div className="overview-achievements-grid" aria-label={t('yourAchievementsTitle')}>
             <div className="overview-stat-card overview-stat-card--with-icon">
               <div className="overview-record-info">
-                <span className="overview-stat-label">Số ván thắng</span>
+                <span className="overview-stat-label">{t('winsCount')}</span>
                 <strong className="overview-stat-value">
                   {userWins}
                 </strong>
@@ -300,7 +304,7 @@ export function GameOverviewScreen({ boardGameId, onBack, onCreateScore, toast }
 
             <div className="overview-stat-card overview-stat-card--with-icon">
               <div className="overview-record-info">
-                <span className="overview-stat-label">Số ván chót</span>
+                <span className="overview-stat-label">{t('lastPlacesCount')}</span>
                 <strong className="overview-stat-value">
                   {activeUserRecord?.lastPlaces ?? 0}
                 </strong>
@@ -321,18 +325,18 @@ export function GameOverviewScreen({ boardGameId, onBack, onCreateScore, toast }
                 }}
               >
                 <div className="overview-record-info">
-                  <span className="overview-stat-label">Kỷ lục của bạn</span>
+                  <span className="overview-stat-label">{t('personalBest')}</span>
                   <strong className="overview-stat-value">
                     {isRecordLoading ? (
-                      <span className="overview-record-skeleton" aria-label="Đang tải điểm kỷ lục" />
+                      <span className="overview-record-skeleton" aria-label={t('loadingRecordAria')} />
                     ) : (activeUserRecord?.highestScore ?? overview.userRecord?.highestScore) != null ? (
-                      `${activeUserRecord?.highestScore ?? overview.userRecord?.highestScore} điểm`
+                      t('scorePoints', { score: activeUserRecord?.highestScore ?? overview.userRecord?.highestScore })
                     ) : (
-                      'Chưa có kỷ lục'
+                      t('noRecord')
                     )}
                   </strong>
                 </div>
-                <div className="overview-record-avatar" aria-label="Avatar của bạn">
+                <div className="overview-record-avatar" aria-label={t('yourAvatarAria')}>
                   {(currentUser?.avatar_url || currentUser?.avatarUrl) ? (
                     <Image
                       src={currentUser.avatar_url || currentUser.avatarUrl}
@@ -361,7 +365,7 @@ export function GameOverviewScreen({ boardGameId, onBack, onCreateScore, toast }
               marginBottom: '4px',
             }}
           >
-            Nguồn dữ liệu:{' '}
+            {t('bggAttribution')}{' '}
             <a
               href={`https://boardgamegeek.com/boardgame/${overview.bggId}`}
               target="_blank"

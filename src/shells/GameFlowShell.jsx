@@ -1,7 +1,8 @@
 'use client'
 
+import { useRouter } from '../i18n/navigation'
 import React, { useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 import { useGameStore } from '../store/gameStore'
 import { useGameSessionStore } from '../store/gameSessionStore'
 import { GameOverviewScreen } from '../components/GameOverviewScreen'
@@ -14,6 +15,7 @@ import { LoadingState } from '../components/ui/LoadingState'
 
 export function GameFlowShell() {
   const router = useRouter()
+  const tAuth = useTranslations('auth')
   const { message, visible, show: showToast } = useToast()
   const clearPlayers = useGameStore((state) => state.clearPlayers)
   const boardGameId = useGameStore((state) => state.boardGameId)
@@ -33,7 +35,7 @@ export function GameFlowShell() {
   }
 
   if (!boardGameId) {
-    return <LoadingState label="Đang chuyển hướng..." />
+    return <LoadingState label={tAuth('redirecting')} />
   }
 
   return (
